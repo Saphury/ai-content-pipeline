@@ -1,0 +1,25 @@
+<svg class="layers" aria-hidden="true" viewBox="0 0 440 240" fill="none">
+  <defs>
+    <pattern id="grid" width="84" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 0L84 48M0 48L84 0" stroke="#b4e6cf" stroke-width=".6" opacity=".21"/>
+    </pattern>
+    <linearGradient id="glass" x2=".7" y2="1">
+      <stop stop-color="#b5f9cc"/><stop offset="1" stop-color="#48d4ae"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#1f846c"/><stop offset=".5" stop-color="#5bd3a2"/><stop offset="1" stop-color="#107968"/>
+    </linearGradient>
+    <g id="plate" stroke-linejoin="round">
+      <path d="M-83 -2v9q0 3 5 6l70 40q8 4 16 0l70-40q5-3 5-6v-9" fill="url(#edge)" stroke="#74e2b0"/>
+      <path d="M-78 -8L-8 -48Q0 -52 8 -48L78 -8Q88 -2 78 4L8 44Q0 48 -8 44L-78 4Q-88 -2 -78 -8Z" fill="url(#glass)" stroke="#caffe0" stroke-width="1.3"/>
+    </g>
+  </defs>
+  <rect width="440" height="240" fill="url(#grid)"/>
+  <path d="M21 60L168 144M42 216L378 24M252 96L399 180M126 24L378 168" stroke="#68dcb8" stroke-dasharray="3 6" opacity=".72"/>
+  <g fill="#9ef0c3"><circle cx="84" cy="96" r="3"/><circle cx="126" cy="168" r="3"/><circle cx="336" cy="48" r="3"/><circle cx="378" cy="168" r="3"/></g>
+  <use href="#plate" x="231" y="153" opacity=".43"/>
+  <use href="#plate" x="231" y="119" opacity=".72"/>
+  <use href="#plate" x="231" y="85"/>
+  <path d="M231 49L289 83L231 117L173 83Z" stroke="#e0ffef" opacity=".65"/>
+  <path d="M212 83l13 8 25-15" stroke="#145646" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" {% if not ready %}display="none"{% endif %}/>
+</svg>

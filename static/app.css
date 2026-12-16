@@ -1,0 +1,98 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: #192c28;
+  background: #f5f7f6;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+.wrap { width: min(900px, 90%); margin-inline: auto }
+header { background: #fff; border-bottom: 1px solid #e0e7e3 }
+header .wrap, .brand, .env, .row, .label, .badge, a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header .wrap { justify-content: space-between; height: 80px }
+.brand { font-size: 18px; letter-spacing: -.6px; font-weight: 690 }
+.env, .badge, a { font-size: 13px; font-weight: 550; gap: 7px }
+.env { color: #4f605b; background: #f5f7f6; padding: 6px 12px; border-radius: 20px }
+.icon {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.hero, .services { border-radius: 20px; overflow: hidden }
+.hero {
+  position: relative;
+  isolation: isolate;
+  margin: clamp(26px, 7vh, 80px) 0 24px;
+  padding: 42px 44px;
+  background: radial-gradient(ellipse at 79% 48%, #226453, transparent 45%), #103e35;
+  color: white;
+}
+.layers {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 105%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
+}
+.label { color: #aeefcf; font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: 2px }
+.label span { border: 1px solid #59937e; border-radius: 5px; padding: 2px 7px; letter-spacing: .5px }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: clamp(38px, 5vw, 52px); font-weight: 590; letter-spacing: -.055em; margin: 17px 0 7px; line-height: 1.18 }
+.hero p { color: #c7e3d8; max-width: 52% }
+.services { background: white; border: 1px solid #dde5e1; box-shadow: 0 3px 9px #18392905 }
+.row { padding: 24px 30px; gap: 16px }
+.row + .row { border-top: 1px solid #e8edea }
+.top { justify-content: space-between; padding-block: 19px }
+h2 { font-size: 20px; letter-spacing: -.6px; font-weight: 650 }
+h3 { font-size: 16px; letter-spacing: -.3px; font-weight: 620 }
+.row p { font-size: 14px; color: #62726d; margin-top: 3px }
+.tile { display: grid; place-items: center; width: 46px; height: 46px; background: #f1f6f4; color: #326356; border-radius: 12px }
+.tile svg { width: 23px; height: 23px; stroke-width: 1.6 }
+a { color: #25483e; border: 1px solid #d6dfdb; border-radius: 9px; padding: 8px 13px; text-decoration: none; box-shadow: 0 1px 2px #193f3110 }
+a:hover { background: #eff9f4 }
+a:focus-visible { outline: 3px solid #249680; outline-offset: 3px }
+.badge { margin-left: auto; border-radius: 20px; background: #e6f8ee; color: #0c7048; padding: 6px 12px }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 100%; background: #19a469 }
+.down { color: #993222; background: #fdeae7 }
+.down::before { background: currentColor }
+footer { padding: 17px 3px 28px; text-align: right; color: #61706a; font-size: 13px }
+time { font-variant-numeric: tabular-nums }
+@media (max-width: 860px) {
+  .layers { height: auto; width: 46% }
+  .hero { padding: 32px }
+}
+@media (max-width: 640px) {
+  header .wrap { height: 65px }
+  .brand { font-size: 15px; gap: 7px }
+  .brand svg { width: 28px }
+  .env { font-size: 11px; padding: 5px 8px }
+  .env svg { display: none }
+  .hero, .services { border-radius: 15px }
+  .hero { padding: 24px 20px; margin-bottom: 15px }
+  .hero p { max-width: 73%; font-size: 14px }
+  h1 { font-size: 32px }
+  .layers { width: 51%; right: -13%; top: 27% }
+  .row { padding: 19px 15px; gap: 9px }
+  .top { padding-block: 14px }
+  .tile { width: 35px; height: 38px; border-radius: 9px }
+  .tile svg { width: 20px }
+  h3 { font-size: 14px }
+  h2 { font-size: 18px }
+  .badge, a { font-size: 12px; padding: 6px 9px; gap: 5px }
+  footer { font-size: 12px }
+}
+@media (max-width: 380px) {
+  .env { background: none; padding: 0 }
+  .tile { display: none }
+  .brand { font-size: 14px }
+  .layers { top: 18% }
+}

@@ -1,0 +1,22 @@
+# Project guidance for AI Content Pipeline
+
+## Scope and authority
+
+- Read [the requirements](docs/requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md), [owner clarifications](docs/decisions.md) and the [active plan](docs/milestone-a.md). Treat v1.0 as the agreed business baseline. Preserve it byte for byte. Record proposed changes separately with the affected section, reason, cost or workflow impact and owner decision. Keep approved revisions versioned.
+- Work on one milestone at a time. The owner approved the plan and A1 in Codex Cloud. Stop for review before A2. Keep an early private GitHub checkpoint when access is available. No separate Windows development environment. Record later approvals and their scope as work proceeds. Report changes, evidence, limitations, costs and the next decision in plain language. Obtain owner validation before moving on.
+- The owner requested an early private repository named ai-content-pipeline. Verify its owner and private visibility before uploading. Obtain explicit authorization before other external repository changes, service provisioning, live credential connections, paid calls, deployment or publishing. Use test doubles by default. Never treat a simulated test as a live provider result.
+
+## Engineering rules
+
+- Keep the app standalone. Use PostgreSQL for durable state and private storage keys for files. Check owner authorization on every protected route and object. Separate test and production data. Keep M02 retired permanently and preserve M01 and M03 as specified. Model and reference work starts in B.
+- Keep secrets in protected configuration. Commit placeholders only. Exclude local environments, backups, uploads and credentials from source control and build contexts. Redact logs, signed links, errors and screenshots. Avoid accepting user-supplied URLs in A.
+- Use authorized media only. Preserve source rights, order, AI provenance, disclosure and originals. Never bypass access restrictions. Enforce human approval and model-to-destination checks before scheduling.
+- When first needed, check provider contracts, prices, permissions and limitations against official documentation. Before the first metered integration, implement durable cost records and atomic spend reservations, including concurrent requests. Treat uncertain submissions as unresolved until reconciled. Never blindly retry paid work or posts.
+- Keep credentials server-side. Scope integrations to the selected account and environment. Avoid adding future phases, providers, infrastructure or subscriptions speculatively.
+- Follow [backup and recovery](docs/recovery.md). Reconcile pending jobs and actual publication outcomes after a restore before restarting workers.
+
+## Verification and handoff
+
+- Add reproducible setup, migration, test, deploy and restore commands to README as implementation lands. Document each adapter's supported inputs, failure modes, retry rules and test method.
+- Run relevant checks with real PostgreSQL, including a fresh database and restart. Test authorization failures and failed storage writes as well as success. Check for exposed secrets before sharing any work.
+- Label every acceptance item passed, failed or untested with the environment and evidence. Keep pending live checks visible. Never claim an unrun test passed.
