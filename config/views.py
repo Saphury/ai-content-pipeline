@@ -8,6 +8,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 from django.views.static import serve
 
+from media_assets.uploads import ready_images
 from media_assets.services import owner_check, save_check
 
 
@@ -32,15 +33,18 @@ def health(request):
 @require_safe
 @never_cache
 def index(request):
+    images = []
     try:
         ready = database_ready()
         event = owner_check(request.user) if ready else None
+        if ready:
+            images = list(ready_images(request.user))
     except DatabaseError:
         event, ready = None, False
     return render(
         request,
         "index.html",
-        {"ready": ready, "checked": timezone.now(), "event": event},
+        {"ready": ready, "checked": timezone.now(), "event": event, "images": images},
         status=200 if ready else 503,
     )
 

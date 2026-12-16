@@ -1,0 +1,25 @@
+from django.http import HttpResponse
+from django.utils.cache import add_never_cache_headers
+
+from .storage import MAX_BYTES
+
+
+class UploadLimitMiddleware:
+    """Bound the entire form before CSRF processing can parse multipart data."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.method == "POST":
+            maximum = MAX_BYTES + 65536 if request.path_info == "/media/upload/" else 65536
+            try:
+                length = int(request.META.get("CONTENT_LENGTH") or 0)
+            except ValueError:
+                length = -1
+            if length < 0 or length > maximum:
+                response = HttpResponse("Upload too large. Choose a file up to 5 MiB.",
+                                        status=413, content_type="text/plain")
+                add_never_cache_headers(response)
+                return response
+        return self.get_response(request)

@@ -1,0 +1,35 @@
+<section class="services persistence" id="private-media" aria-labelledby="media-heading">
+  <div class="row top">
+    <h2 id="media-heading">Private media</h2>
+    <span class="privacy">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 8v-3"/></svg>
+      Owner only
+    </span>
+  </div>
+  <form class="picker" method="post" enctype="multipart/form-data" action="{% url 'upload' %}">
+    {% csrf_token %}
+    <label for="image">Choose a test image</label>
+    <p id="limits">Still PNG or JPEG · Up to 5 MiB, 12 megapixels and 6,000 pixels per side</p>
+    <input id="image" name="image" type="file" accept="image/png,image/jpeg" aria-describedby="limits" required>
+    <div class="upload-actions">
+      <button class="save" type="submit">Upload privately</button>
+      <button id="sample" type="button" hidden>Use sample image</button>
+    </div>
+    <p class="location">Private storage on this Cloud computer. Use test images only.</p>
+  </form>
+  {% for image in images %}
+  <article class="row asset">
+    <img src="{% url 'preview' image.id %}" width="120" height="90" loading="lazy" alt="Private preview">
+    <div>
+      <h3>{{ image.filename }}</h3>
+      <p>{{ image.width }} × {{ image.height }} px · {{ image.size_bytes|filesizeformat }}</p>
+      <p>Saved {{ image.created_at|date:"j M Y, H:i:s" }} UTC</p>
+      <details><summary>File details</summary>
+        <p>Record ID</p><code>{{ image.id }}</code>
+        <p>SHA-256</p><code>{{ image.sha256 }}</code>
+      </details>
+    </div>
+    <a href="{% url 'download' image.id %}" aria-label="Download {{ image.filename }}">Download</a>
+  </article>
+  {% endfor %}
+</section>

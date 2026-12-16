@@ -1,9 +1,12 @@
-"""End-to-end PostgreSQL drill. Only synthetic data and disposable databases."""
+"""End-to-end PostgreSQL and private media drill. Only synthetic data and disposable databases."""
 
 import hashlib
 import json
 import os
+from io import BytesIO
+from pathlib import Path
 import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -63,10 +66,13 @@ def exercise(stage, port):
 
     os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
     settings.DATABASES["default"].update(NAME=DB, USER=ROLE, PORT=port)
+    settings.PRIVATE_MEDIA_ROOT = Path(os.environ["DRILL_STORAGE"])
     django.setup()
 
     from django.contrib.sessions.models import Session
     from django.core.management import call_command
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
     from django.db import connection
     from django.test import Client
 
@@ -95,16 +101,34 @@ def exercise(stage, port):
     client = Client(HTTP_HOST="127.0.0.1")
     require(client.get("/").status_code == 302, "Signed-out access was allowed")
     require(client.login(username="owner", password=password), "Could not authenticate")
+    data = BytesIO()
+    Image.new("RGB", (64, 48), "teal").save(data, "PNG")
     if stage == "seed":
+        fixture = SimpleUploadedFile("sample.png", data.getvalue(), "image/png")
+        require(client.post("/media/upload/", {"image": fixture}).status_code == 302,
+                "Private upload failed")
         require(client.post("/check/save/").status_code == 302, "Save failed")
-    record = FileRecord.objects.get()
-    event = AuditEvent.objects.get()
+    asset = FileRecord.objects.get(state="ready")
+    creation = asset.events.get(action="uploaded", actor=owner)
+    require(asset.owner_id == owner.pk, "Media ownership changed")
+    path = f"/media/{asset.id}/download/"
+    require(Client(HTTP_HOST="127.0.0.1").get(path).status_code == 302, "Anonymous file access")
+    response = client.get(path)
+    require(response.status_code == 200 and b"".join(response.streaming_content) == data.getvalue(),
+            "Private original missing or damaged")
+    downloads = asset.events.filter(action="downloaded", actor=owner).count()
+    require(downloads == {"seed": 1, "restart": 2, "restore": 3}[stage], "Download history lost")
+    record = FileRecord.objects.get(state="check")
+    event = AuditEvent.objects.get(file_record=record)
     require(record.owner_id == event.actor_id == owner.pk and event.file_record_id == record.pk,
             "Owner or audit link changed")
     require(str(record.pk).encode() in client.get("/").content, "Dashboard record missing")
     snapshot = [owner.pk, owner.username, record.pk, record.created_at, record.filename,
                 record.object_key, record.content_type, record.size_bytes, record.sha256,
                 record.state, event.pk, event.action, event.occurred_at]
+    snapshot.extend([asset.pk, asset.object_key, asset.created_at, asset.sha256,
+                     asset.width, asset.height, asset.size_bytes, asset.filename,
+                     asset.content_type, creation.pk, creation.occurred_at])
     print(hashlib.sha256(json.dumps(snapshot, default=str).encode()).hexdigest())
 
 
@@ -112,19 +136,25 @@ def main():
     os.environ.update(POSTGRES_PASSWORD=secrets.token_urlsafe(36),
                       DJANGO_SECRET_KEY=secrets.token_urlsafe(48),
                       DRILL_OWNER_PASSWORD=secrets.token_urlsafe(30))
-    with tempfile.TemporaryFile() as archive:
-        with database() as source:
+    with tempfile.TemporaryFile() as archive, tempfile.TemporaryDirectory() as copies:
+        backup = Path(copies) / "backup"
+        with database() as source, tempfile.TemporaryDirectory() as storage:
+            os.environ["DRILL_STORAGE"] = storage
             original = check(source, "seed")
             docker("restart", source)
             wait_ready(source)
             if check(source, "restart") != original:
                 raise RuntimeError("Restart changed persistent data")
-            print("Restart passed. Owner, file record and event match.")
+            print("Restart passed. Owner, original image, records and events match.")
+            shutil.copytree(storage, backup)
             subprocess.run(
                 [*DOCKER, "exec", source, "pg_dump", "-U", ROLE, "-d", DB, "-Fc",
                  "--exclude-table-data=public.django_session"], stdout=archive, check=True,
             )
-        # The source has been removed. Only the private archive can supply the rows.
+        # The source database and source media directory have both been removed.
+        restored = Path(copies) / "restored"
+        shutil.copytree(backup, restored)
+        os.environ["DRILL_STORAGE"] = str(restored)
         archive.seek(0)
         with database() as target:
             docker("exec", "-i", target, "pg_restore", "-U", ROLE, "-d", DB,
@@ -132,7 +162,7 @@ def main():
                    stdin=archive)
             if check(target, "restore") != original:
                 raise RuntimeError("Restored data differs")
-            print("Restore passed. Records match, sign-in works and no sessions were restored.")
+            print("Restore passed. Original bytes and history match. Sign-in required. No sessions restored.")
 
 
 if __name__ == "__main__":

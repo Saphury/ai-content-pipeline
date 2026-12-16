@@ -1,6 +1,6 @@
 # Milestone A · Foundation
 
-**Plan approved** · [A1](a1.md) and [A2](a2.md) accepted. [A3](a3.md) is ready for owner review. Stop before A4. [Owner clarifications](decisions.md) supplement v1.0.
+**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) is ready for owner review. Stop before A5. [Owner clarifications](decisions.md) supplement v1.0.
 
 The first build should answer one question. Can the owner sign in, save a private file and recover the same file after a restart while everyone else stays locked out?
 
@@ -14,7 +14,7 @@ Use one small storage interface for saving, reading and removing test objects. A
 
 ## Repository roadmap
 
-A1 includes the project configuration, startup script, development database, templates, tests and documentation. A2 adds owner access, authenticated sessions, private account setup and the protected dashboard. A3 adds file metadata, audit events and a database recovery drill. Storage adapters and hosting files remain planned.
+A1 includes the project configuration, startup script, development database, templates, tests and documentation. A2 adds owner access, authenticated sessions, private account setup and the protected dashboard. A3 adds file metadata, audit events and a database recovery drill. A4 adds local and R2 adapters, authorized upload and retrieval, and combined recovery tests. The [Railway configuration draft](railway.toml.example) remains inactive.
 
 ```text
 ai-content-pipeline/
@@ -42,7 +42,7 @@ ai-content-pipeline/
 
 ## Acceptance record
 
-The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. A3 owner review, storage, full media recovery and deployment checks remain open. Keep any unapproved external checks open.
+The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. Owner review, live R2 and deployment checks remain open. Keep any unapproved external checks open.
 
 | Check | Evidence required |
 | --- | --- |

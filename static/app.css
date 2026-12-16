@@ -185,3 +185,30 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
   .persistence dl div { grid-template-columns: 1fr }
   .save { font-size: 13px; padding: 9px }
 }
+
+/* Owner-only media */
+#private-media { scroll-margin-top: 20px }
+.privacy, .upload-actions { display: flex; align-items: center; gap: 6px; color: #145844; font-size: 13px; font-weight: 600 }
+.picker, .asset { border-top: 1px solid #e8edea }
+.picker { padding: 22px 30px }
+.picker label { font-weight: 600 }
+.picker p { font-size: 14px; color: #536961; margin-top: 5px }
+.picker .location { font-size: 13px; margin-top: 14px }
+#image { display: block; width: 100%; background: #f5faf7; border: 1px dashed #9bb9af; padding: 16px; border-radius: 10px; margin: 15px 0; font-size: 14px }
+#image::file-selector-button, #sample { border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: #214e40 }
+#image::file-selector-button { margin-right: 12px; background: white; border: 1px solid #ccdcd5 }
+#image::file-selector-button:hover, #sample:hover { background: #e6f4ed }
+.upload-actions { flex-wrap: wrap }
+.asset img { border-radius: 9px; object-fit: contain; background: #eef4f1 }
+.asset div { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.asset details { color: #326356; font-size: 13px; margin-top: 5px }
+.asset summary { font-weight: 600; cursor: pointer; width: fit-content }
+@media (max-width: 640px) {
+  .picker { padding: 16px 15px }
+  .upload-actions > button { flex-grow: 1 }
+  #image { padding: 10px }
+  .asset { flex-wrap: wrap }
+  .asset img { width: 72px; height: 64px }
+  .asset a { width: 100%; justify-content: center }
+  .privacy { font-size: 12px }
+}

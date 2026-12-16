@@ -1,6 +1,6 @@
 # Owner guide · Accounts and costs
 
-**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. For private account setup and dashboard checks, see the [A2 owner guide](a2.md). Use the existing account for [A3 acceptance](a3.md).
+**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. For private account setup and dashboard checks, see the [A2 owner guide](a2.md). Use the existing account for [A4 acceptance](a4.md). No Cloudflare setup is needed now.
 
 ## Before we connect anything
 
@@ -12,7 +12,7 @@ The existing [private repository](https://github.com/Saphury/ai-content-pipeline
 
 ### 2. Cloudflare for private files
 
-Only after approving storage activation, open the [Cloudflare dashboard](https://dash.cloudflare.com/) and select **Storage & databases → R2 → Overview**. Review the checkout and billing terms before confirming. [R2 requires a subscription](https://developers.cloudflare.com/r2/get-started/) even when usage stays within its free allowance.
+The following is a planning reference. We will work through setup one action at a time. Only after approving storage activation, open the [Cloudflare dashboard](https://dash.cloudflare.com/) and select **Storage & databases → R2 → Overview**. Review the checkout and billing terms before confirming. [R2 requires a subscription](https://developers.cloudflare.com/r2/get-started/) even when usage stays within its free allowance.
 
 Create a Standard test bucket with a unique name. Leave both the public development URL and custom domains disabled. Create an R2 API credential with **Object Read & Write** for this bucket alone. Save its access key ID and secret key securely when displayed. Record the bucket name and S3 endpoint. Use separate production credentials and storage later.
 

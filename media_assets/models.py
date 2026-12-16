@@ -9,7 +9,12 @@ class FileRecord(models.Model):
 
     class State(models.TextChoices):
         CHECK = "check", "Persistence check"
+        PENDING = "pending", "Saving"
+        READY = "ready", "Private"
+        FAILED = "failed", "Upload failed"
 
+    width = models.PositiveIntegerField(null=True)
+    height = models.PositiveIntegerField(null=True)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     state = models.CharField(max_length=24, choices=State)
@@ -22,6 +27,18 @@ class FileRecord(models.Model):
 
     class Meta:
         constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "sha256"], condition=models.Q(state__in=["pending", "ready"]),
+                name="one_active_original_per_owner",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(state="check") | (
+                    models.Q(state__in=["pending", "ready", "failed"],
+                             object_key__regex=r"^media/[0-9a-f]{32}$", size_bytes__gt=0,
+                             content_type__in=["image/jpeg", "image/png"],
+                             width__isnull=False, height__isnull=False, width__gt=0, height__gt=0)
+                ), name="valid_media_metadata",
+            ),
             models.UniqueConstraint(
                 fields=["owner"], condition=models.Q(state="check"), name="one_check_per_owner"
             ),

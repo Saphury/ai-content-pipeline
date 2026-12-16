@@ -7,6 +7,10 @@ from django.db import models
 class AuditEvent(models.Model):
     class Action(models.TextChoices):
         CHECK_SAVED = "check_saved", "Test record saved"
+        UPLOADED = "uploaded", "Private image saved"
+        FAILED = "failed", "Image upload failed"
+        DOWNLOADED = "downloaded", "Original downloaded"
+        LINK_ISSUED = "link_issued", "Temporary read authorized"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

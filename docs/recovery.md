@@ -1,8 +1,8 @@
 # Backup and recovery
 
-**A3 status** — A clean checkout recovers the source, dependency lock, schema migrations and documentation. Personal data, owner credentials and media stay outside Git. A persistent development volume survives normal restarts but cannot recover a lost volume. A3 verified a separate PostgreSQL export and restore with synthetic data. No lasting copy of the owner's database was created. Scheduled backups and media recovery remain open.
+**A4 status** — A clean checkout recovers the source, dependency lock, schema migrations and documentation. Personal data, owner credentials and media stay outside Git. A persistent development volume survives normal restarts but cannot recover a lost volume. A4 verified a separate PostgreSQL export and a protected copy of an original image using synthetic data. No lasting copy of the owner's database was created. Scheduled backups, off-site retention and live R2 recovery remain open.
 
-## Repeat the A3 database drill
+## Repeat the A4 database and media drill
 
 From the repository root in Codex Cloud, use Python 3.12, uv and the local Docker socket with PostgreSQL 17. The development stack can stay running.
 
@@ -11,11 +11,21 @@ uv sync --locked --system-certs
 uv run --locked python -m scripts.verify_recovery
 ```
 
-The script generates temporary credentials, starts an isolated container on a random loopback port and creates a synthetic A2 owner. It applies A3 twice, signs in and saves a sample record. It restarts PostgreSQL and starts a fresh Django process. The owner, record and event must still match. The script checks the saved fields together using a SHA-256 digest.
+The script generates temporary credentials, starts an isolated container on a random loopback port and creates a synthetic A2 owner. It applies the full schema twice, signs in and saves the A3 check and an A4 image through the upload endpoint. It restarts PostgreSQL and starts a fresh Django process. The owner, records, original image bytes and creation events must still match. The script checks the saved fields together using a SHA-256 digest.
 
-The drill uses `pg_dump -Fc --exclude-table-data=public.django_session` to write a private temporary archive, removes the source container, then restores into another empty container with `pg_restore --no-owner --no-privileges --exit-on-error --single-transaction`. It checks the digest again, verifies old sessions are absent and tests access before and after sign-in. Expect both **Restart passed** and **Restore passed** with a zero exit code. Any failure needs investigation before relying on recovery. The drill closes the archive and stops its disposable containers on normal completion or handled failure. It never mounts the development database volume.
+The drill uses `pg_dump -Fc --exclude-table-data=public.django_session` to write a private temporary archive, copies the private media tree into a separate protected temporary directory, removes both sources, then restores into a fresh directory and another empty container with `pg_restore --no-owner --no-privileges --exit-on-error --single-transaction`. It checks the digest again, verifies old sessions are absent, checks anonymous file denial, signs in, compares every byte to the generated original and checks download history. Expect both **Restart passed** and **Restore passed** with a zero exit code. Any failure needs investigation before relying on recovery. The drill closes the archive and stops its disposable containers on normal completion or handled failure. It never mounts the development database volume.
 
 For a real restore use only trusted, encrypted backups and a fresh isolated target with appropriate privileges. Reapply grants for that target. Invalidate any sessions from other backup formats before reconnecting. Bootstrap an owner only on an empty new installation. Never replace an existing owner during recovery.
+
+## Private media recovery
+
+Pause writes for a consistent copy. Pair the PostgreSQL export with the matching private object directory and inventory of IDs, relative keys, byte counts and SHA-256 hashes. A database export alone cannot reconstruct original files. The drill uses separate temporary locations on one computer. It demonstrates restoration only. It provides no protection against loss of that computer.
+
+For a real recovery, use verified, encrypted copies with restricted access. Restore the entire object tree under a fresh private root with its relative keys intact. Never publish the directory or replay provider links. Verify the inventory and compare each original to its recorded hash before opening access. Check a missing or changed object remains unreadable. Investigate differences before deleting or overwriting anything. When R2 is approved, test the same process in an isolated private bucket with separately scoped credentials.
+
+## A4 rollback
+
+Pause writes and preserve both the private directory and database. If necessary, switch to the `a3-review` application using the existing configuration and database. Leave the A4 migrations and object tree intact. A3 displays the check record only. Do not reverse migrations with uploaded data present. Verify owner access and the A3 check, then test the repair against an isolated copy before resuming media writes.
 
 ## A3 rollback
 
@@ -40,4 +50,4 @@ Prefer existing independent storage. Agree on retention, access, deletion and co
 4. When integrations exist, reconcile pending jobs and every action since the backup against provider history using saved identifiers, times, account mappings and submission references. Compare actual charges and reservations, scheduled posts, cancellations, published links and per-platform outcomes. Reclaim completed outputs where available. Hold ambiguous work for owner review. Never automatically resubmit or republish missing records.
 5. Review differences and verify the intended recovery point. After approval, switch over, re-enable work gradually and monitor for duplicate actions. Record elapsed time, lost data, checks and outstanding decisions.
 
-In A4 add media commands and repeat the combined restore with disposable files. Verify live backup settings separately in A5. Repeat the reconciliation drill with simulated providers as jobs and publishing become available.
+Verify live backup settings separately in A5. Repeat the reconciliation drill with simulated providers as jobs and publishing become available.

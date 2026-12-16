@@ -57,9 +57,11 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
+    "media_assets.limits.UploadLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.OwnerRequiredMiddleware",
+    # Deny unauthorized private requests before parsing multipart form bodies.
+    "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 TEMPLATES = [
@@ -83,3 +85,11 @@ DATABASES = {
 }
 USE_TZ = True
 TIME_ZONE = "UTC"
+
+# This build must never silently fall back to a simulated or local production store.
+if (os.environ.get("PIPELINE_ENV", "development") != "development"
+        or os.environ.get("MEDIA_BACKEND", "local") != "local"
+        or os.environ.get("RAILWAY_ENVIRONMENT_ID")):
+    raise ImproperlyConfigured("A4 supports private local development only.")
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private" / "objects"
+DATA_UPLOAD_MAX_NUMBER_FILES = 1

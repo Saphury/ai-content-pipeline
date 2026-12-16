@@ -2,12 +2,12 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**A3 · Persistent data** is ready for [owner acceptance](docs/a3.md). A1 and A2 were formally accepted in Cloud Desktop. Use Chrome there with your existing owner account. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. A4 awaits approval.
+**A4 · Private media storage** is ready for [owner acceptance](docs/a4.md). The owner accepted A1 through A3. Use Chrome in Cloud Desktop with your existing account. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. A5 awaits approval.
 
 ## Project documents
 
 - [Agreed requirements v1.0](docs/requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md) and [owner clarifications](docs/decisions.md)
-- [Foundation plan](docs/milestone-a.md), [A1 acceptance](docs/a1.md), [A2 acceptance](docs/a2.md) and [A3 validation record](docs/a3.md)
+- [Foundation plan](docs/milestone-a.md), [A1 acceptance](docs/a1.md), [A2 acceptance](docs/a2.md), [A3 acceptance](docs/a3.md) and [A4 validation record](docs/a4.md)
 - [Account setup and cost guide](docs/owner-setup.md) and [recovery plan](docs/recovery.md)
 - [Development guidance](AGENTS.md)
 
@@ -52,10 +52,14 @@ Use Ctrl+C to stop the server. Stop PostgreSQL with `docker --host=unix:///var/r
 
 - `.env.example` lists names only. The initialization script creates a private .env once with random development values for `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`. Never reuse them in production. Leave the optional `PREVIEW_HOST` unset for Cloud Desktop.
 - PostgreSQL 17 runs on loopback port 55432 with a named development volume. Tests create and dispose of a separate test database. Never use production data here.
-- A3 adds file metadata and audit events to the A2 schema. Run the [isolated PostgreSQL restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. A4 introduces private storage. A5 covers Railway configuration and separately approved live checks.
+- A4 adds private image storage and file history. Run the [isolated PostgreSQL and media restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. The [Railway configuration draft](docs/railway.toml.example) is inactive. This build refuses to run in production or on Railway. A5 requires separate authorization.
 - Use the lock file for repeatable builds. Keep all secrets, data, exported files and media outside Git. Verify staged changes before any commit or push.
 
-The dashboard saves one sample record per owner with a matching activity entry. It stores no media bytes. GitHub holds the code and database structure. Private data requires separate backups.
+### Private media
+
+The dashboard keeps the A3 sample record separate from A4 images. Use **Use sample image** followed by **Upload privately** to exercise the actual upload form. The development store writes under `private/objects/media/`, outside static serving and excluded from Git. Keep this directory with the corresponding database. Only synthetic or authorized test images belong here.
+
+Run `uv run --locked --env-file .env python manage.py test tests.test_media` for the local and simulated R2 checks. Run `uv run --locked --env-file .env python manage.py cleanup_uploads` to remove abandoned pending objects older than one hour after an interrupted save. Review [storage safeguards and limitations](docs/a4.md) first. No external service, bucket or key is required. GitHub holds the code and database structure. Private data requires separate backups.
 
 The original requirements file has the following SHA-256 checksum.
 
