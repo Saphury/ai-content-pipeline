@@ -1,6 +1,6 @@
 # Owner guide · Accounts and costs
 
-**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. For private account setup and dashboard checks, see the [A2 owner guide](a2.md).
+**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. For private account setup and dashboard checks, see the [A2 owner guide](a2.md). Use the existing account for [A3 acceptance](a3.md).
 
 ## Before we connect anything
 

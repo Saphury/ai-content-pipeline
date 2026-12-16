@@ -2,11 +2,13 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_POST, require_safe
 from django.views.static import serve
+
+from media_assets.services import owner_check, save_check
 
 
 def database_ready():
@@ -30,11 +32,15 @@ def health(request):
 @require_safe
 @never_cache
 def index(request):
-    ready = database_ready()
+    try:
+        ready = database_ready()
+        event = owner_check(request.user) if ready else None
+    except DatabaseError:
+        event, ready = None, False
     return render(
         request,
         "index.html",
-        {"ready": ready, "checked": timezone.now()},
+        {"ready": ready, "checked": timezone.now(), "event": event},
         status=200 if ready else 503,
     )
 
@@ -43,3 +49,13 @@ def index(request):
 @require_safe
 def static_asset(request, path):
     return serve(request, path, document_root=settings.BASE_DIR / "static")
+
+
+@require_POST
+@never_cache
+def save_record(request):
+    try:
+        save_check(request.user)
+    except DatabaseError:
+        return render(request, "save_error.html", status=503)
+    return redirect("index")

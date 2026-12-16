@@ -7,6 +7,7 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("login/", sign_in, name="login"),
     path("logout/", sign_out, name="logout"),
+    path("check/save/", views.save_record, name="save_record"),
     path("health/", views.health, name="health"),
     # Public development assets are individually allowlisted.
     path("static/app.css", views.static_asset, {"path": "app.css"}, name="css"),

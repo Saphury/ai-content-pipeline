@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Save unconfirmed{% endblock %}
+{% block content %}
+<section class="services problem">
+  <h1>Save unconfirmed</h1>
+  <p>Return to the dashboard to check whether your test record was saved. You can safely retry if it is missing.</p>
+  <a href="{% url 'index' %}">Return to dashboard</a>
+</section>
+{% endblock %}

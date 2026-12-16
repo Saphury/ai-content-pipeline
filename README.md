@@ -2,12 +2,12 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**A2 · Owner authentication and protected dashboard** — Ready for [owner acceptance](docs/a2.md). A1 was formally accepted using Cloud Desktop. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. Use Chrome inside Cloud Desktop for A2. Stop before A3.
+**A3 · Persistent data** is ready for [owner acceptance](docs/a3.md). A1 and A2 were formally accepted in Cloud Desktop. Use Chrome there with your existing owner account. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. A4 awaits approval.
 
 ## Project documents
 
 - [Agreed requirements v1.0](docs/requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md) and [owner clarifications](docs/decisions.md)
-- [Foundation plan](docs/milestone-a.md), [A1 acceptance](docs/a1.md) and [A2 validation record](docs/a2.md)
+- [Foundation plan](docs/milestone-a.md), [A1 acceptance](docs/a1.md), [A2 acceptance](docs/a2.md) and [A3 validation record](docs/a3.md)
 - [Account setup and cost guide](docs/owner-setup.md) and [recovery plan](docs/recovery.md)
 - [Development guidance](AGENTS.md)
 
@@ -30,7 +30,7 @@ Open `http://127.0.0.1:3000/` **inside Cloud Desktop**. The dashboard redirects 
 
 ## Private setup and recovery
 
-In another interactive Cloud Desktop terminal from the repository root, run this once to set the development owner's password.
+Only for an empty installation, open another interactive Cloud Desktop terminal at the repository root and run this once to set the development owner's password. Skip this step when upgrading or restoring an existing owner.
 
 ```sh
 ./scripts/setup-owner.sh
@@ -52,8 +52,10 @@ Use Ctrl+C to stop the server. Stop PostgreSQL with `docker --host=unix:///var/r
 
 - `.env.example` lists names only. The initialization script creates a private .env once with random development values for `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`. Never reuse them in production. Leave the optional `PREVIEW_HOST` unset for Cloud Desktop.
 - PostgreSQL 17 runs on loopback port 55432 with a named development volume. Tests create and dispose of a separate test database. Never use production data here.
-- A2 migrations are limited to authentication, session storage and login throttling. A3 covers persistent application records and migration and restore tests. A4 introduces private storage. A5 covers Railway configuration and separately approved live checks.
+- A3 adds file metadata and audit events to the A2 schema. Run the [isolated PostgreSQL restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. A4 introduces private storage. A5 covers Railway configuration and separately approved live checks.
 - Use the lock file for repeatable builds. Keep all secrets, data, exported files and media outside Git. Verify staged changes before any commit or push.
+
+The dashboard saves one sample record per owner with a matching activity entry. It stores no media bytes. GitHub holds the code and database structure. Private data requires separate backups.
 
 The original requirements file has the following SHA-256 checksum.
 

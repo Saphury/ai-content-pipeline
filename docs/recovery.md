@@ -1,6 +1,25 @@
 # Backup and recovery
 
-**A2 status** — The Git checkpoint can be restored in a clean working directory. It contains source, schema migrations and documentation. Restoring a checkout onto a new empty database requires private owner setup. Never bootstrap a replacement owner over an existing database. A restored database may contain sessions that were later revoked. Invalidate restored sessions before reconnecting the application. A development volume can survive a database restart but cannot replace independent backups. No production data exists. The following operational safeguards are planned and require verification before relying on them.
+**A3 status** — A clean checkout recovers the source, dependency lock, schema migrations and documentation. Personal data, owner credentials and media stay outside Git. A persistent development volume survives normal restarts but cannot recover a lost volume. A3 verified a separate PostgreSQL export and restore with synthetic data. No lasting copy of the owner's database was created. Scheduled backups and media recovery remain open.
+
+## Repeat the A3 database drill
+
+From the repository root in Codex Cloud, use Python 3.12, uv and the local Docker socket with PostgreSQL 17. The development stack can stay running.
+
+```sh
+uv sync --locked --system-certs
+uv run --locked python -m scripts.verify_recovery
+```
+
+The script generates temporary credentials, starts an isolated container on a random loopback port and creates a synthetic A2 owner. It applies A3 twice, signs in and saves a sample record. It restarts PostgreSQL and starts a fresh Django process. The owner, record and event must still match. The script checks the saved fields together using a SHA-256 digest.
+
+The drill uses `pg_dump -Fc --exclude-table-data=public.django_session` to write a private temporary archive, removes the source container, then restores into another empty container with `pg_restore --no-owner --no-privileges --exit-on-error --single-transaction`. It checks the digest again, verifies old sessions are absent and tests access before and after sign-in. Expect both **Restart passed** and **Restore passed** with a zero exit code. Any failure needs investigation before relying on recovery. The drill closes the archive and stops its disposable containers on normal completion or handled failure. It never mounts the development database volume.
+
+For a real restore use only trusted, encrypted backups and a fresh isolated target with appropriate privileges. Reapply grants for that target. Invalidate any sessions from other backup formats before reconnecting. Bootstrap an owner only on an empty new installation. Never replace an existing owner during recovery.
+
+## A3 rollback
+
+If the A3 application fails, pause writes and preserve the database. The A3 tables are additive. Run the `a2-review` code in a separate checkout with the original private configuration and existing database. Leave both new tables in place to preserve history. Verify owner access and the A2 dashboard before resuming. Avoid reversing the migrations on a database containing records. Test any repair on an isolated copy first.
 
 ## Backup schedule
 
@@ -21,4 +40,4 @@ Prefer existing independent storage. Agree on retention, access, deletion and co
 4. When integrations exist, reconcile pending jobs and every action since the backup against provider history using saved identifiers, times, account mappings and submission references. Compare actual charges and reservations, scheduled posts, cancellations, published links and per-platform outcomes. Reclaim completed outputs where available. Hold ambiguous work for owner review. Never automatically resubmit or republish missing records.
 5. Review differences and verify the intended recovery point. After approval, switch over, re-enable work gradually and monitor for duplicate actions. Record elapsed time, lost data, checks and outstanding decisions.
 
-In A3 and A4 add reproducible database and media commands and test these steps with disposable fixtures. Verify live backup settings separately in A5. Repeat the reconciliation drill with simulated providers as jobs and publishing become available.
+In A4 add media commands and repeat the combined restore with disposable files. Verify live backup settings separately in A5. Repeat the reconciliation drill with simulated providers as jobs and publishing become available.

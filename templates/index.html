@@ -11,7 +11,7 @@
 {% block content %}
     <section class="hero">
       <div>
-        <div class="label"><span>A2</span> Foundation</div>
+        <div class="label"><span>A3</span> Foundation</div>
         <h1>Owner dashboard</h1>
         <p>{% if ready %}The application and database are ready.{% else %}The application is running. Check the database connection.{% endif %}</p>
       </div>
@@ -40,6 +40,30 @@
         {% if ready %}<span class="badge">Connected</span>{% else %}<span class="badge down">Unavailable</span>{% endif %}
       </div>
     </section>
+    {% if ready %}
+    <section class="services persistence" aria-labelledby="persistence">
+      <div class="row top">
+        <h2 id="persistence">Data persistence</h2>
+        {% if event %}
+          <span class="badge">Saved</span>
+        {% else %}
+          <form method="post" action="{% url 'save_record' %}">
+            {% csrf_token %}
+            <button class="save">Save test record</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if event %}
+        <dl>
+          <div><dt>Record ID</dt><dd><code>{{ event.file_record_id }}</code></dd></div>
+          <div><dt>Saved at</dt><dd><time datetime="{{ event.file_record.created_at|date:'c' }}">{{ event.file_record.created_at|date:"j M Y, H:i:s" }} UTC</time></dd></div>
+          <div><dt>Activity</dt><dd>{{ event.get_action_display }} by {{ event.actor.username }}</dd></div>
+        </dl>
+      {% else %}
+        <p class="hint">Save one sample record and its history. No file is uploaded.</p>
+      {% endif %}
+    </section>
+    {% endif %}
     <footer class="session">
       <span>Signed in as <strong>{{ user.username }}</strong></span>
       <span>Last checked <time datetime="{{ checked|date:'c' }}">{{ checked|date:"H:i:s" }} UTC</time></span>

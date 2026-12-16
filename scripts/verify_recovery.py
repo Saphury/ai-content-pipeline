@@ -1,0 +1,142 @@
+"""End-to-end PostgreSQL drill. Only synthetic data and disposable databases."""
+
+import hashlib
+import json
+import os
+import secrets
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import contextmanager
+
+DOCKER = ["docker", "--host=unix:///var/run/docker.sock"]
+ROLE = "pipeline_drill"
+DB = "recovery_drill"
+
+
+def docker(*args, **kwargs):
+    return subprocess.check_output([*DOCKER, *args], **kwargs)
+
+
+def wait_ready(container):
+    for _ in range(60):
+        probe = subprocess.run(
+            [*DOCKER, "exec", container, "pg_isready", "-q", "-h", "127.0.0.1",
+             "-U", ROLE, "-d", DB]
+        )
+        if not probe.returncode:
+            return
+        time.sleep(0.5)
+    raise RuntimeError("Disposable PostgreSQL did not start")
+
+
+@contextmanager
+def database():
+    # Docker chooses a free loopback port. No project volumes or .env are mounted.
+    container = docker(
+        "run", "--rm", "-d", "-p", "127.0.0.1::5432",
+        "-e", "POSTGRES_PASSWORD", "-e", f"POSTGRES_USER={ROLE}",
+        "-e", f"POSTGRES_DB={DB}", "postgres:17-bookworm",
+    ).decode().strip()
+    try:
+        wait_ready(container)
+        yield container
+    finally:
+        docker("stop", container)
+
+
+def check(container, stage):
+    # Each run starts a new Django process, with a fresh connection.
+    address = docker("port", container, "5432/tcp").decode().strip()
+    host, port = address.rsplit(":", 1)
+    if host != "127.0.0.1" or not port.isdigit() or port == "55432":
+        raise RuntimeError("Refusing an unexpected database address")
+    return subprocess.check_output(
+        [sys.executable, "-m", "scripts.verify_recovery", stage, port]
+    ).strip()
+
+
+def exercise(stage, port):
+    import django
+    from config import settings
+
+    os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
+    settings.DATABASES["default"].update(NAME=DB, USER=ROLE, PORT=port)
+    django.setup()
+
+    from django.contrib.sessions.models import Session
+    from django.core.management import call_command
+    from django.db import connection
+    from django.test import Client
+
+    from accounts.models import User
+    from audit.models import AuditEvent
+    from media_assets.models import FileRecord
+
+    def require(condition, message):
+        if not condition:
+            raise RuntimeError(message)
+
+    require(connection.settings_dict["NAME"] == DB and port != "55432", "Unsafe target")
+    password = os.environ["DRILL_OWNER_PASSWORD"]
+    if stage == "seed":
+        # Create the A2 account before applying the new tables.
+        for app in ("accounts", "sessions"):
+            call_command("migrate", app, interactive=False, verbosity=0)
+        User.objects.create_user("owner", password=password, is_owner=True)
+        call_command("migrate", interactive=False, verbosity=0)
+        call_command("migrate", interactive=False, verbosity=0)
+    call_command("migrate", check_unapplied=True, interactive=False, verbosity=0)
+
+    owner = User.objects.get(is_owner=True)
+    require(owner.is_active and owner.check_password(password), "Owner credentials changed")
+    require(Session.objects.exists() == (stage == "restart"), "Unexpected session state")
+    client = Client(HTTP_HOST="127.0.0.1")
+    require(client.get("/").status_code == 302, "Signed-out access was allowed")
+    require(client.login(username="owner", password=password), "Could not authenticate")
+    if stage == "seed":
+        require(client.post("/check/save/").status_code == 302, "Save failed")
+    record = FileRecord.objects.get()
+    event = AuditEvent.objects.get()
+    require(record.owner_id == event.actor_id == owner.pk and event.file_record_id == record.pk,
+            "Owner or audit link changed")
+    require(str(record.pk).encode() in client.get("/").content, "Dashboard record missing")
+    snapshot = [owner.pk, owner.username, record.pk, record.created_at, record.filename,
+                record.object_key, record.content_type, record.size_bytes, record.sha256,
+                record.state, event.pk, event.action, event.occurred_at]
+    print(hashlib.sha256(json.dumps(snapshot, default=str).encode()).hexdigest())
+
+
+def main():
+    os.environ.update(POSTGRES_PASSWORD=secrets.token_urlsafe(36),
+                      DJANGO_SECRET_KEY=secrets.token_urlsafe(48),
+                      DRILL_OWNER_PASSWORD=secrets.token_urlsafe(30))
+    with tempfile.TemporaryFile() as archive:
+        with database() as source:
+            original = check(source, "seed")
+            docker("restart", source)
+            wait_ready(source)
+            if check(source, "restart") != original:
+                raise RuntimeError("Restart changed persistent data")
+            print("Restart passed. Owner, file record and event match.")
+            subprocess.run(
+                [*DOCKER, "exec", source, "pg_dump", "-U", ROLE, "-d", DB, "-Fc",
+                 "--exclude-table-data=public.django_session"], stdout=archive, check=True,
+            )
+        # The source has been removed. Only the private archive can supply the rows.
+        archive.seek(0)
+        with database() as target:
+            docker("exec", "-i", target, "pg_restore", "-U", ROLE, "-d", DB,
+                   "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction",
+                   stdin=archive)
+            if check(target, "restore") != original:
+                raise RuntimeError("Restored data differs")
+            print("Restore passed. Records match, sign-in works and no sessions were restored.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        main()
+    else:
+        exercise(*sys.argv[1:])
