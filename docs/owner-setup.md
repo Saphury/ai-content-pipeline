@@ -1,6 +1,6 @@
 # Owner guide · Accounts and costs
 
-**A1 needs only private GitHub access for an off-workspace checkpoint.** No subscription purchase, production credentials or Windows setup is needed. App sign-in follows in A2.
+**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. App sign-in follows in A2.
 
 ## Before we connect anything
 
@@ -8,7 +8,7 @@ Use accounts you control. Enable two-factor authentication on each service and k
 
 ### 1. GitHub for private source code
 
-To establish the requested early checkpoint, sign in to [GitHub](https://github.com/) or create a free account. Choose **New repository**, use the proposed name `ai-content-pipeline` and select **Private**. Leave it empty so we can add the reviewed files without conflicting copies. Grant the development connection access only to this repository. Share the repository URL so we can verify the owner, private visibility and access. There is no need to send a personal token. [GitHub Free includes private repositories](https://github.com/pricing).
+The existing [private repository](https://github.com/Saphury/ai-content-pipeline) holds the application and its history. Keep access limited to the people and services that need it. [GitHub Free includes private repositories](https://github.com/pricing). No personal access token needs to be shared.
 
 ### 2. Cloudflare for private files
 

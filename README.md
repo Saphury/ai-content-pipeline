@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**A1 · Foundation** — The development system check is ready for review. It displays the real status of Django and PostgreSQL. Select **Check again** to repeat the check. There are no user accounts, content records, uploads or live integrations at this step. A2 awaits owner review.
+**A1 · Foundation** — The [private A1 checkpoint](https://github.com/Saphury/ai-content-pipeline/tree/a1-review) passed a clean restore from GitHub. The development system check is ready for owner confirmation. It displays the real status of Django and PostgreSQL. Select **Check again** to repeat the check. There are no user accounts, content records, uploads or live integrations at this step. A2 awaits owner review.
 
 ## Project documents
 
