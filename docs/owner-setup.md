@@ -1,6 +1,6 @@
 # Owner guide · Accounts and costs
 
-**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. For private account setup and dashboard checks, see the [A2 owner guide](a2.md). Use the existing account for [A4 acceptance](a4.md). No Cloudflare setup is needed now.
+**The private GitHub checkpoint is verified.** No production credentials or Windows setup are needed. Review the separate R2 subscription before activation. For private account setup and dashboard checks, see the [A2 owner guide](a2.md). Use the existing account for [A4 acceptance](a4.md). Follow the [A4 validation record](r2-validation.md) for the isolated test. Keep production credentials separate.
 
 ## Before we connect anything
 

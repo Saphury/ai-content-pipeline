@@ -1,6 +1,6 @@
 # Owner decisions · Foundation
 
-These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. The owner formally accepted A2 after all Cloud Desktop acceptance checks passed. The owner accepted A3 after the private record and persistence checks. A4 and continued private GitHub checkpoints are authorized. Stop at A4 for owner review. No paid infrastructure, new subscriptions or live production integrations are authorized.
+These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. The owner formally accepted A2 after all Cloud Desktop acceptance checks passed. The owner accepted A3 after the private record and persistence checks. The owner approved A4 development and requested guided live R2 testing before formal A4 acceptance. Continue private GitHub checkpoints. Hold A5 pending that validation and explicit owner acceptance.
 
 ## Architecture
 
@@ -18,7 +18,20 @@ These clarifications supplement [Functional Requirements v1.0](requirements/AI_C
 
 ## A4 storage boundary
 
-Private Cloudflare R2 remains the approved media store. A4 uses local private bytes and simulated R2 tests. Continue to check authorization on each file. For later external providers, sign access to a single required object for the minimum necessary time. When live setup is authorized, guide the owner one step at a time through any account, subscription, isolated test bucket and credential setup. Never request secrets in chat. Production credentials require separate approval.
+Private Cloudflare R2 remains the approved media store. A4 uses local private bytes and simulated R2 tests. Continue to check authorization on each file. For later external providers, sign access to a single required object for the minimum necessary time. For [live test setup](r2-validation.md), guide the owner one step at a time through any account, subscription, isolated test bucket and credential setup. Never request secrets in chat. Production credentials require separate approval.
+
+## Temporary Foundation limits
+
+These development settings are provisional. Revisit each with the owner at the relevant workflow milestone. This record does not increase current limits or change the v1.0 baseline.
+
+| A4 setting | Review point |
+| --- | --- |
+| 5 MiB per file | B for larger reference originals, C and D for larger source and generated files, including video. Review transfer, memory and cost limits. |
+| 12 megapixels and 6,000 pixels per side | B and D for reference and output resolutions. Preserve safe decoding limits. |
+| Still JPG, JPEG and PNG only | B for WebP references. C and D for video storage, supported formats, duration and validation. |
+| One file per upload | B for six references per model and batch upload. C for ordered multi-file imports and partial failures. |
+| Signed GET valid for five minutes | D and F, or the first external consumer if earlier. Match validity to actual fetch delays while retaining one-object, read-only access. |
+| Manual failed-upload cleanup | Revisit automated cleanup as batch uploads and background work arrive in B–D. Verify safe retries and protection of active uploads before production in G. |
 
 ## Deferred session decision
 
@@ -26,6 +39,6 @@ Keep the current fixed 30 minutes from sign-in throughout development pending re
 
 ## Before hosting
 
-Railway Pro is the preferred production plan with a $20 monthly minimum, subject to final A5 approval. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. No paid provisioning, live credential connection or deployment is authorized in A4.
+Railway Pro is the preferred production plan with a $20 monthly minimum, subject to final A5 approval. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. Keep Railway, production credentials and deployment on hold. Review R2 billing before the owner activates any subscription.
 
 Follow the [recovery plan](recovery.md). Never commit credentials, production media, personal data, database contents, exports or backups, even to private GitHub.

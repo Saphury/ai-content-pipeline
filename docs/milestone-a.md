@@ -1,6 +1,6 @@
 # Milestone A · Foundation
 
-**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) is ready for owner review. Stop before A5. [Owner clarifications](decisions.md) supplement v1.0.
+**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) development approved. [Live R2 validation](r2-validation.md) and formal A4 acceptance remain open. Stop before A5. [Owner clarifications](decisions.md) supplement v1.0.
 
 The first build should answer one question. Can the owner sign in, save a private file and recover the same file after a restart while everyone else stays locked out?
 
@@ -37,12 +37,12 @@ ai-content-pipeline/
 2. **A2 · Owner access.** Define the owner model before the first authentication migrations. Create a single owner privately. Disable registration. Add login throttling, session expiry, logout, request forgery protection and secure production cookies. Protect the home page.
 3. **A3 · Persistent data.** Test versioned database changes, record persistence, restart and independent export and restore.
 4. **A4 · Private storage.** Use a small generated test fixture. Check actual image format, file size and decoded dimensions. Generate the storage key on the server. Mark uploads pending until storage succeeds. Hide incomplete files, record safe errors and clean up abandoned objects. Run the same tests against the local adapter and a simulated R2 client. Production must refuse to start with missing secrets or simulated storage.
-   **Review the demonstration.** Show the owner the checks below, including an access denial. Prepare a reproducible Railway configuration and recovery instructions. Stop before external setup unless authorized.
+   **Review the demonstration.** Show the owner the checks below, including an access denial. Prepare a reproducible Railway configuration and recovery instructions. The owner has requested guided live R2 validation before A4 closure. Review cost before activation. Do not begin hosting.
 5. **A5 · Hosting with separate authorization.** Follow the [owner guide](owner-setup.md). Verify the early private GitHub checkpoint. Use an isolated Railway test environment with one web service and private PostgreSQL, plus a dedicated private R2 test bucket. Build the image with static assets, run database migrations once before deployment and start Gunicorn on Railway's assigned port. Require HTTPS, trusted host settings and debug mode off. Keep automatic deployment disabled. Verify an approved revision, capture estimated costs and record whether to keep or remove test services. Review the deferred maximum session length and inactivity timeout before production. Production release is a separate decision.
 
 ## Acceptance record
 
-The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. Owner review, live R2 and deployment checks remain open. Keep any unapproved external checks open.
+The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. The owner passed all A4 development checks. Live R2, formal A4 acceptance and deployment checks remain open. Keep any unapproved external checks open.
 
 | Check | Evidence required |
 | --- | --- |
