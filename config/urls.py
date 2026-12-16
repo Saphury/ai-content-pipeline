@@ -1,12 +1,14 @@
 from django.urls import path
-from django.views.static import serve
 
+from accounts.views import sign_in, sign_out
 from . import views
-from .settings import BASE_DIR
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("login/", sign_in, name="login"),
+    path("logout/", sign_out, name="logout"),
     path("health/", views.health, name="health"),
-    # Only serve the development page's own stylesheet.
-    path("static/app.css", serve, {"document_root": BASE_DIR / "static", "path": "app.css"}, name="css"),
+    # Public development assets are individually allowlisted.
+    path("static/app.css", views.static_asset, {"path": "app.css"}, name="css"),
+    path("static/app.js", views.static_asset, {"path": "app.js"}, name="js"),
 ]

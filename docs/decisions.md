@@ -1,6 +1,6 @@
-# Owner decisions · A1
+# Owner decisions · Foundation
 
-These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner approved the Foundation plan and authorized implementation through A1 only. Pause for review before A2.
+These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. A2 and continued private GitHub checkpoints are authorized. Stop at A2 for owner review. No paid infrastructure, new subscriptions or live production integrations are authorized.
 
 ## Architecture
 
@@ -18,6 +18,6 @@ These clarifications supplement [Functional Requirements v1.0](requirements/AI_C
 
 ## Before hosting
 
-Railway Pro is the preferred production plan with a $20 monthly minimum, subject to final A5 approval. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. No paid provisioning, live credential connection or deployment is authorized in A1.
+Railway Pro is the preferred production plan with a $20 monthly minimum, subject to final A5 approval. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. No paid provisioning, live credential connection or deployment is authorized in A2.
 
 Follow the [recovery plan](recovery.md). Never commit credentials, production media, personal data, database contents, exports or backups, even to private GitHub.

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Request expired{% endblock %}
+{% block content %}
+<section class="services problem">
+  <h1>Request expired</h1>
+  <p>Reopen the page and try again.</p>
+  <a href="{% url 'index' %}">Return to the application</a>
+</section>
+{% endblock %}

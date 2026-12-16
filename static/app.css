@@ -96,3 +96,74 @@ time { font-variant-numeric: tabular-nums }
   .brand { font-size: 14px }
   .layers { top: 18% }
 }
+
+/* Owner access */
+button, input { font: inherit; color: inherit }
+button { border: 0; background: none; cursor: pointer }
+button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-offset: 3px }
+.actions, .signout, .submit, .session { display: flex; align-items: center; gap: 12px }
+.signout { font-size: 14px; font-weight: 600; gap: 7px; padding: 8px; border-radius: 8px }
+.signout:hover, #reveal:hover { background: #eff9f4 }
+.session { justify-content: space-between }
+.access {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  margin: clamp(36px, 12vh, 130px) 0 32px;
+  background: white;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 12px 42px #0c422f0b, 0 0 0 1px #153b3010;
+}
+.intro {
+  background: radial-gradient(ellipse at center, #226453, #103e35 73%);
+  color: white;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 40px 0;
+  align-items: center;
+}
+.intro .label, .intro-copy { padding-inline: 10% }
+.intro .layers {
+  position: static;
+  width: 100%;
+  height: auto;
+  transform: none;
+  mask-image: linear-gradient(transparent, black 14%, black 86%, transparent);
+  z-index: auto;
+}
+.intro h2 { font-size: 26px; letter-spacing: -1px }
+.intro p { color: #c7e3d8; font-size: 15px; margin-top: 5px }
+.panel { padding: 54px 12% 58px }
+.panel h1, .problem h1 { font-size: 36px; margin-top: 0; font-weight: 650 }
+.panel p, .problem p { color: #5e6e68; font-size: 15px; margin-bottom: 30px }
+.panel label { display: block; font-size: 14px; font-weight: 600; margin: 20px 0 8px }
+.panel input { border: 1px solid #bccbc5; width: 100%; padding: 11px 14px; border-radius: 9px }
+.password { position: relative }
+#password { padding-right: 52px }
+#reveal { position: absolute; right: 5px; top: 4px; height: 39px; width: 40px; border-radius: 7px; color: #4a675e }
+#reveal svg { width: 21px; height: 21px; vertical-align: middle }
+#password[type="password"] + #reveal .slash { display: none }
+.submit { margin-top: 30px; width: 100%; background: #145844; color: white; font-size: 16px; padding: 13px; border-radius: 10px; justify-content: center; font-weight: 600 }
+.submit:hover { background: #103e35 }
+[role="alert"] { padding: 12px; color: #872c20; background: #fff0ee; border-radius: 8px; font-size: 14px }
+.problem { padding: 32px; margin-top: 10vh }
+.problem a { width: fit-content }
+@media (max-width: 760px) {
+  .access { display: block; max-width: 480px; margin: 32px auto }
+  .intro { display: block; position: relative; padding: 24px; overflow: hidden }
+  .intro-copy, .intro .label { padding: 0 }
+  .intro .layers { position: absolute; width: 170px; right: -31px; top: 6px }
+  .intro-copy h2 { margin-top: 10px; font-size: 20px }
+  .intro-copy p { display: none }
+  .panel { padding: 32px 7% }
+  .panel h1 { font-size: 30px }
+  .panel p { margin-bottom: 24px }
+  .actions:has(.signout) .env { display: none }
+  .session { font-size: 12px; flex-wrap: wrap }
+  .hero h1 { max-width: 70% }
+}
+@media (max-width: 380px) {
+  .intro .layers { width: 130px; right: -25px; top: 17px }
+  .intro { padding: 20px 18px }
+  .signout { font-size: 13px; padding-inline: 0 }
+}

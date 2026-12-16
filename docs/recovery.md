@@ -1,6 +1,6 @@
 # Backup and recovery
 
-**A1 status** — The Git checkpoint can be restored in a clean working directory. It contains source and documentation only. A development volume can survive a database restart but cannot replace independent backups. No production data exists. The following operational safeguards are planned and require verification before relying on them.
+**A2 status** — The Git checkpoint can be restored in a clean working directory. It contains source, schema migrations and documentation. Restoring a checkout onto a new empty database requires private owner setup. Never bootstrap a replacement owner over an existing database. A restored database may contain sessions that were later revoked. Invalidate restored sessions before reconnecting the application. A development volume can survive a database restart but cannot replace independent backups. No production data exists. The following operational safeguards are planned and require verification before relying on them.
 
 ## Backup schedule
 

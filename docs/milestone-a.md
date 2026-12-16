@@ -1,6 +1,6 @@
 # Milestone A · Foundation
 
-**Plan approved** · [A1](a1.md) is ready for review. Stop before A2. [Owner clarifications](decisions.md) supplement v1.0.
+**Plan approved** · [A1](a1.md) accepted. [A2](a2.md) is ready for review. Stop before A3. [Owner clarifications](decisions.md) supplement v1.0.
 
 The first build should answer one question. Can the owner sign in, save a private file and recover the same file after a restart while everyone else stays locked out?
 
@@ -14,7 +14,7 @@ Use one small storage interface for saving, reading and removing test objects. A
 
 ## Repository roadmap
 
-A1 includes the project configuration, startup script, development database, templates, tests and documentation. Add later components only as their steps begin.
+A1 includes the project configuration, startup script, development database, templates, tests and documentation. A2 adds owner access, authenticated sessions, private account setup and the protected dashboard. Add later components only as their steps begin.
 
 ```text
 ai-content-pipeline/
@@ -42,7 +42,7 @@ ai-content-pipeline/
 
 ## Acceptance record
 
-A1 establishes application startup and database connectivity. The complete Foundation acceptance gates below remain open. Keep any unapproved external checks open.
+The private GitHub restore and A1 checks passed. A2 owner access passed technical tests and awaits owner review. Complete media, data recovery and deployment checks remain open. Keep any unapproved external checks open.
 
 | Check | Evidence required |
 | --- | --- |

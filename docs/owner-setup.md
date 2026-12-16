@@ -1,6 +1,6 @@
 # Owner guide · Accounts and costs
 
-**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. App sign-in follows in A2.
+**The private GitHub checkpoint is verified.** No subscription purchase, production credentials or Windows setup is needed. For private account setup and dashboard checks, see the [A2 owner guide](a2.md).
 
 ## Before we connect anything
 
@@ -32,7 +32,7 @@ I will prepare the configuration and guide the private entries. Railway should s
 | `R2_ENDPOINT_URL`, `R2_BUCKET_NAME` | Test bucket settings |
 | `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Approved application host and HTTPS origin |
 
-Create the app owner through a private administrative session. Use a unique password stored in your password manager. A public sign-up page, email subscription and custom domain are unnecessary for A. Document how the owner can recover access without an email provider.
+Create the app owner through a private administrative session. Use a unique password stored in your password manager. A public sign-up page, email subscription and custom domain are unnecessary for A. See the [private password recovery procedure](../README.md).
 
 [Database setup](https://docs.railway.com/databases/postgresql) · [Pre-deploy migrations](https://docs.railway.com/deployments/pre-deploy-command) · [Deployment controls](https://docs.railway.com/deployments/github-autodeploys)
 

@@ -4,8 +4,13 @@ from django.conf import settings
 from django.db import OperationalError, connection
 from django.test import TestCase
 
+from accounts.models import User
+
 
 class FoundationTests(TestCase):
+    def as_owner(self):
+        self.client.force_login(User.objects.create_user(username="owner", is_owner=True))
+
     def test_postgresql_is_reachable(self):
         self.assertEqual(connection.vendor, "postgresql")
         with self.assertNumQueries(1):
@@ -15,6 +20,7 @@ class FoundationTests(TestCase):
         self.assertIn("no-store", response.headers["Cache-Control"])
 
     def test_system_check(self):
+        self.as_owner()
         response = self.client.get("/")
         self.assertContains(response, "Development")
         self.assertContains(response, "Connected")
@@ -22,8 +28,10 @@ class FoundationTests(TestCase):
         self.assertIn("no-store", response.headers["Cache-Control"])
 
     def test_database_error_is_redacted(self):
+        self.as_owner()
         error = OperationalError("private-connection-details")
-        with patch("config.views.connection.cursor", side_effect=error):
+        with patch("config.views.connection") as service:
+            service.cursor.side_effect = error
             page = self.client.get("/")
             health = self.client.get("/health/")
         self.assertContains(page, "Unavailable", status_code=503)
@@ -32,6 +40,7 @@ class FoundationTests(TestCase):
         self.assertEqual(health.json(), {"status": "unavailable"})
 
     def test_read_only(self):
+        self.as_owner()
         for url in ("/", "/health/"):
             self.assertEqual(self.client.head(url).status_code, 200)
             self.assertEqual(self.client.post(url).status_code, 405)
@@ -39,6 +48,7 @@ class FoundationTests(TestCase):
     def test_configuration_is_private(self):
         self.assertNotIn("*", settings.ALLOWED_HOSTS)
         self.assertEqual(self.client.get("/", HTTP_HOST="unknown.invalid").status_code, 400)
+        self.as_owner()
         for url in ("/", "/health/", "/.env", "/static/.env", "/config/settings.py"):
             response = self.client.get(url)
             if url not in ("/", "/health/"):
