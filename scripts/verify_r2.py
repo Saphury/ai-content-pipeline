@@ -1,0 +1,147 @@
+"""Opt-in A4 live check. No Django database, environment keys or persistent configuration."""
+import getpass
+import hashlib
+import http.client
+from io import BytesIO
+import logging
+import re
+import secrets
+import sys
+import tempfile
+import time
+from urllib.parse import parse_qs, urlsplit
+import warnings
+
+from botocore.exceptions import ClientError
+from PIL import Image
+
+from media_assets.storage import R2Store, StorageError
+
+BUCKET = "pipeline-a4-private-test"
+
+
+class CheckFailed(Exception):
+    pass
+
+
+def require(ok):
+    if not ok:
+        raise CheckFailed
+
+
+def request(endpoint, path):
+    # Use the same TLS host for every probe. Never follow a redirect or log a query.
+    conn = http.client.HTTPSConnection(urlsplit(endpoint).hostname, timeout=15)
+    try:
+        conn.request("GET", path, headers={"Cache-Control": "no-cache"})
+        response = conn.getresponse()
+        return response.status, response.read(8192)
+    finally:
+        conn.close()
+
+
+def check_read(label, endpoint, path, allowed, expected=None):
+    status, body = request(endpoint, path)
+    print(f"{label} returned HTTP {int(status)}.", flush=True)
+    require(status in allowed)
+    if expected is not None:
+        require(body == expected)
+
+
+def absent(store, key):
+    try:
+        store.client.head_object(Bucket=store.bucket, Key=key)
+    except ClientError as exc:
+        require(exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode") == 404)
+    else:
+        raise CheckFailed
+
+
+def verify(store, endpoint):
+    require(store.bucket == BUCKET)
+    key = "media/" + secrets.token_hex(16)
+    path = f"/{BUCKET}/{key}"
+    output = BytesIO()
+    Image.new("RGB", (64, 48), "teal").save(output, "PNG")
+    data = output.getvalue()
+    fingerprint = hashlib.sha256(data).digest()
+    with tempfile.TemporaryFile() as backup:
+        print("Checking the dedicated test bucket is empty.", flush=True)
+        listing = store.client.list_objects_v2(Bucket=BUCKET, MaxKeys=1)
+        require(listing.get("KeyCount") == 0 and not listing.get("Contents"))
+        print("Uploading the generated PNG and checking its fingerprint.", flush=True)
+        store.put(key, data, "image/png")
+        owned = True
+        try:
+            retrieved = store.read(key)
+            require(retrieved == data and hashlib.sha256(retrieved).digest() == fingerprint)
+            backup.write(retrieved)
+            print("Original verified. Checking private and signed reads.", flush=True)
+            signed = urlsplit(store.temporary_get(key))
+            require(signed.scheme == "https" and signed.netloc == urlsplit(endpoint).netloc
+                    and signed.path == path and not signed.fragment)
+            params = parse_qs(signed.query)
+            require(params.get("X-Amz-Expires") == ["300"])
+            signature = params["X-Amz-Signature"][0]
+            require(re.fullmatch("[0-9a-f]{64}", signature))
+            target = path + "?" + signed.query
+            altered = target.replace(signature, ("1" if signature[0] == "0" else "0") + signature[1:])
+            require(altered != target)
+            check_read("Unsigned read", endpoint, path, (401, 403))
+            check_read("Signed read", endpoint, target, (200,), data)
+            check_read("Altered signature", endpoint, altered, (403,))
+            print("Unsigned and altered reads denied. Signed read passed. Waiting 310 seconds.",
+                  flush=True)
+            time.sleep(310)
+            check_read("Expired signature", endpoint, target, (403,))
+            require(store.read(key) == data)
+            print("Expired read denied. Authenticated read passed. Checking recovery.", flush=True)
+            store.remove(key)
+            owned = False
+            absent(store, key)
+            backup.seek(0)
+            store.put(key, backup.read(), "image/png")
+            owned = True
+            restored = store.read(key)
+            require(restored == data and hashlib.sha256(restored).digest() == fingerprint)
+            check_read("Unsigned read", endpoint, path, (401, 403))
+            print("Restored bytes and privacy verified.", flush=True)
+        finally:
+            if owned:
+                store.remove(key)
+                absent(store, key)
+                print("Temporary object removed and absence verified.", flush=True)
+
+
+def main():
+    logging.disable(logging.CRITICAL)
+    warnings.simplefilter("error", getpass.GetPassWarning)
+    if not sys.stdin.isatty() or len(sys.argv) != 1:
+        raise SystemExit("Use an interactive terminal without arguments.")
+    print(f"Private A4 check for {BUCKET} only. All entries are hidden.", flush=True)
+    try:
+        account = getpass.getpass("Cloudflare account ID: ").strip()
+        require(re.fullmatch("[0-9a-f]{32}", account))
+        access = getpass.getpass("Test Access Key ID: ").strip()
+        secret = getpass.getpass("Test Secret Access Key: ").strip()
+        endpoint = f"https://{account}.r2.cloudflarestorage.com"
+        store = R2Store.configured(endpoint, BUCKET, access, secret)
+        require(getpass.getpass("Type RUN to start the approved test: ") == "RUN")
+        verify(store, endpoint)
+    except (Exception, KeyboardInterrupt) as exc:
+        # Only report predefined categories. Never format raw SDK errors, keys or URLs.
+        error = exc.__cause__ if isinstance(exc, StorageError) else exc
+        if isinstance(error, ClientError):
+            status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            if type(status) is int:
+                print(f"Storage service returned HTTP {status}.", flush=True)
+        elif isinstance(error, OSError):
+            print("Check the network connection and TLS settings.", flush=True)
+        print("Incomplete. Check the last stage and bucket contents before retrying.", flush=True)
+        return 1
+    print("Live A4 object checks passed. Revoke the test token.", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
