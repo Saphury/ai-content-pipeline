@@ -1,7 +1,8 @@
 """Opt-in A4 live check. No Django database, environment keys or persistent configuration."""
 import getpass
 import hashlib
-import http.client
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from io import BytesIO
 import logging
 import re
@@ -29,20 +30,31 @@ def require(ok):
         raise CheckFailed
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
 def request(endpoint, path):
-    # Use the same TLS host for every probe. Never follow a redirect or log a query.
-    conn = http.client.HTTPSConnection(urlsplit(endpoint).hostname, timeout=15)
+    # Honor the Cloud network proxy and normal TLS checks without forwarding signed URLs.
+    opener = build_opener(NoRedirect())
+    req = Request(endpoint + path, headers={"Cache-Control": "no-cache"})
     try:
-        conn.request("GET", path, headers={"Cache-Control": "no-cache"})
-        response = conn.getresponse()
+        response = opener.open(req, timeout=15)
+    except HTTPError as error:
+        response = error
+    with response:
         return response.status, response.read(8192)
-    finally:
-        conn.close()
 
 
 def check_read(label, endpoint, path, allowed, expected=None):
     status, body = request(endpoint, path)
     print(f"{label} returned HTTP {int(status)}.", flush=True)
+    # R2 also rejects a missing authorization header with this specific XML error.
+    if label == "Unsigned read" and status == 400:
+        require(b"<Code>InvalidArgument</Code>" in body and
+                b"<Message>Authorization</Message>" in body)
+        return
     require(status in allowed)
     if expected is not None:
         require(body == expected)

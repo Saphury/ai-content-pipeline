@@ -76,3 +76,13 @@ class DrillTests(SimpleTestCase):
         with self.assertRaises(TimeoutError):
             drill.verify(self.store, self.endpoint)
         self.store.remove.assert_not_called()
+
+    def test_unsigned_requires_specific_authorization_error_for_400(self):
+        with patch.object(drill, "request", return_value=(400, b"bad request")):
+            with self.assertRaises(drill.CheckFailed):
+                drill.check_read("Unsigned read", self.endpoint, "/", (401, 403))
+        body = b"<Error><Code>InvalidArgument</Code><Message>Authorization</Message></Error>"
+        with patch.object(drill, "request", return_value=(400, body)):
+            drill.check_read("Unsigned read", self.endpoint, "/", (401, 403))
+            with self.assertRaises(drill.CheckFailed):
+                drill.check_read("Expired signature", self.endpoint, "/", (403,))
