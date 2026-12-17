@@ -1,6 +1,6 @@
 # A4 · Live Cloudflare R2 validation
 
-**Open.** The owner approved all A4 Cloud Desktop development tests. The owner confirmed account verification and R2 activation. Live object tests passed on 17 December 2026. Token revocation and formal acceptance remain pending. No R2 result can be inferred from the [offline tests](a4.md). A5 stays on hold until all live checks pass and the owner formally accepts A4.
+**Accepted.** The owner approved the development implementation and live tests, verified the checkpoint and confirmed revocation of the temporary token.
 
 ## Billing and policy review
 
@@ -23,8 +23,8 @@ Guide the owner one action at a time. Use only a dedicated Standard test bucket,
 | Upload and retrieval | Passed on live R2 through the application adapter. Generated PNG bytes and SHA-256 matched. |
 | Authorization | Passed. R2 rejected missing authorization with HTTP 400 and an authorization-specific XML error. Signed GET returned 200 with the correct image. Altered signature returned 403. After 310 seconds the same five-minute link returned 403 while authenticated retrieval still worked. |
 | Recovery | Passed. Verified deletion, restored the original key from a separate temporary copy and verified bytes, hash and unsigned denial again. Database and audit recovery tested separately in the local drill. |
-| Cleanup | Test object removed and absence verified. Revoke the temporary user token. |
-| Formal A4 acceptance | Pending owner decision after live evidence. No Railway deployment. |
+| Cleanup | Test object removed and absence verified. Owner confirmed revocation. |
+| Formal A4 acceptance | Accepted by owner. |
 
 ## Isolated test procedure
 
@@ -42,4 +42,4 @@ The owner reported zero billable usage before testing. Dashboard evidence confir
 
 ## Completed live rerun
 
-The corrected proxy-aware test passed on 17 December 2026. All 61 automated tests also passed offline. The live run used the isolated adapter. The dashboard still uses local development storage. A5 remains on hold.
+The corrected proxy-aware test passed on 17 December 2026. All 61 automated tests also passed offline. The live run used the isolated adapter. The dashboard still uses local development storage. A5 is underway.

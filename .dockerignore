@@ -1,2 +1,15 @@
-# No project files are needed in a build context during A1.
 **
+!pyproject.toml
+!uv.lock
+!manage.py
+!accounts/
+!audit/
+!config/
+!media_assets/
+!static/
+!templates/
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pem
+**/*.key

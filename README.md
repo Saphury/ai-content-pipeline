@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**A4 · Private media storage** passed [development acceptance](docs/a4.md). [Live R2 validation](docs/r2-validation.md) passed. Formal A4 closure is pending. The owner accepted A1 through A3. Use Chrome in Cloud Desktop with your existing account. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. A5 awaits approval.
+**[A5 · Hosting and deployment](docs/a5.md)** is in progress. A1 through A4 accepted, including live R2 validation. Keep Cloud Desktop development separate from Railway production. Stop before B.
 
 ## Project documents
 
@@ -52,7 +52,7 @@ Use Ctrl+C to stop the server. Stop PostgreSQL with `docker --host=unix:///var/r
 
 - `.env.example` lists names only. The initialization script creates a private .env once with random development values for `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`. Never reuse them in production. Leave the optional `PREVIEW_HOST` unset for Cloud Desktop.
 - PostgreSQL 17 runs on loopback port 55432 with a named development volume. Tests create and dispose of a separate test database. Never use production data here.
-- A4 adds private image storage and file history. Run the [isolated PostgreSQL and media restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. The [Railway configuration draft](docs/railway.toml.example) is inactive. This build refuses to run in production or on Railway. A5 requires separate authorization.
+- A4 adds private image storage and file history. Run the [isolated PostgreSQL and media restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. Production uses [Railway configuration](railway.toml) and the [deployment runbook](docs/a5.md).
 - Use the lock file for repeatable builds. Keep all secrets, data, exported files and media outside Git. Verify staged changes before any commit or push.
 
 ### Private media

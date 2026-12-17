@@ -1,3 +1,4 @@
+from django.conf import settings
 from datetime import timedelta
 from math import ceil
 
@@ -54,6 +55,9 @@ def sign_in(request):
         user, retry = authenticate_owner(request)
         if user:
             login(request, user)
+            if settings.PRODUCTION:
+                now = int(timezone.now().timestamp())
+                request.session.update({"started": now, "active": now})
             return redirect("index")
         error = (
             "Too many attempts. Please wait five minutes before trying again."

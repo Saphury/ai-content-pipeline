@@ -21,7 +21,7 @@ class Command(BaseCommand):
         owner = User(username="owner", is_owner=True)
         self.stdout.write("AI Content Pipeline  /  Owner setup\n")
         self.stdout.write("Username   owner")
-        self.stdout.write("Choose a unique development password of at least 12 characters.")
+        self.stdout.write("Choose a unique password of at least 12 characters.")
         self.stdout.write("Typing stays hidden. Press Enter after each entry.\n")
         while True:
             password = getpass("New password: ")

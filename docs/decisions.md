@@ -1,6 +1,6 @@
 # Owner decisions · Foundation
 
-These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. The owner formally accepted A2 after all Cloud Desktop acceptance checks passed. The owner accepted A3 after the private record and persistence checks. The owner approved A4 development and requested guided live R2 testing before formal A4 acceptance. Continue private GitHub checkpoints. Hold A5 pending that validation and explicit owner acceptance.
+These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. The owner formally accepted A2 after all Cloud Desktop acceptance checks passed. The owner accepted A3 after the private record and persistence checks. A4 passed live testing and the owner formally accepted it and revoked the test token. A5 is authorized. Preserve private checkpoints and pause before B.
 
 ## Architecture
 
@@ -35,10 +35,10 @@ These development settings are provisional. Revisit each with the owner at the r
 
 ## Deferred session decision
 
-Keep the current fixed 30 minutes from sign-in throughout development pending review. Before production deployment, evaluate an eight-hour maximum with a separate inactivity timeout for extended content production. Decide the idle period with the owner after considering unattended sessions and work in progress. Test both limits, sign-out and reauthentication before rollout. No change has been approved yet.
+Development retains 30 minutes. A5 proposes an eight-hour absolute limit with 30 minutes idle for production. Verify both in the deployment review.
 
 ## Before hosting
 
-Railway Pro is the preferred production plan with a $20 monthly minimum, subject to final A5 approval. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. Keep Railway, production credentials and deployment on hold. Review R2 billing before the owner activates any subscription.
+Railway Pro is the preferred production plan with a $20 monthly minimum, approved by the owner during A5. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. The owner reports Pro signup. Configure a compute usage alert and pause for owner review if projected monthly infrastructure exceeds $25.
 
 Follow the [recovery plan](recovery.md). Never commit credentials, production media, personal data, database contents, exports or backups, even to private GitHub.

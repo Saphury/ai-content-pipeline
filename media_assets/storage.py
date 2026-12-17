@@ -109,5 +109,6 @@ class R2Store:
 
 
 def private_store():
-    # Live configuration is gated until separately approved hosting work.
+    if settings.PRODUCTION:
+        return R2Store.configured(*settings.PRIVATE_R2)
     return LocalStore(settings.PRIVATE_MEDIA_ROOT)

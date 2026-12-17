@@ -226,7 +226,7 @@ class LocalMediaTests(MediaChecks, TestCase):
             result = subprocess.run([sys.executable, "-c", "import config.settings"],
                                     env={**os.environ, **override}, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn(b"private local development only", result.stderr)
+            self.assertIn(b"Missing RAILWAY_PUBLIC_DOMAIN" if "PIPELINE_ENV" in override else b"private local development only", result.stderr)
 
 
 class SimulatedR2Tests(MediaChecks, TestCase):

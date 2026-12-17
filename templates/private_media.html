@@ -15,7 +15,7 @@
       <button class="save" type="submit">Upload privately</button>
       <button id="sample" type="button" hidden>Use sample image</button>
     </div>
-    <p class="location">Private storage on this Cloud computer. Use test images only.</p>
+    <p class="location">{% if production %}Private Cloudflare R2 storage.{% else %}Private storage on this Cloud computer.{% endif %} Use test images only.</p>
   </form>
   {% for image in images %}
   <article class="row asset">

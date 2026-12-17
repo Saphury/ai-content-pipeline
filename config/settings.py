@@ -1,4 +1,4 @@
-"""Development only. Use the isolated Codex Cloud database."""
+"""Shared Django settings with explicit environment separation."""
 import os
 from pathlib import Path
 import re
@@ -7,17 +7,6 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = False
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
-if not SECRET_KEY or not os.environ.get("POSTGRES_PASSWORD"):
-    raise ImproperlyConfigured("Initialize development settings and load .env first.")
-
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
-preview = os.environ.get("PREVIEW_HOST")
-if preview:
-    if not re.fullmatch(r"[a-z0-9-]+\.chatgpt\.site", preview):
-        raise ImproperlyConfigured("Use the exact Codex Cloud preview hostname.")
-    ALLOWED_HOSTS.append(preview)
-
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 INSTALLED_APPS = [
@@ -69,27 +58,48 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
-        "OPTIONS": {"context_processors": ["django.contrib.auth.context_processors.auth"]},
+        "OPTIONS": {"context_processors": ["django.contrib.auth.context_processors.auth", "config.settings.environment"]},
     }
 ]
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "HOST": "127.0.0.1",
-        "PORT": "55432",
-        "NAME": "pipeline_dev",
-        "USER": "pipeline_dev",
-        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
-        "OPTIONS": {"connect_timeout": 3},
-    }
-}
 USE_TZ = True
 TIME_ZONE = "UTC"
-
-# This build must never silently fall back to a simulated or local production store.
-if (os.environ.get("PIPELINE_ENV", "development") != "development"
-        or os.environ.get("MEDIA_BACKEND", "local") != "local"
-        or os.environ.get("RAILWAY_ENVIRONMENT_ID")):
-    raise ImproperlyConfigured("A4 supports private local development only.")
-PRIVATE_MEDIA_ROOT = BASE_DIR / "private" / "objects"
 DATA_UPLOAD_MAX_NUMBER_FILES = 1
+PRODUCTION = os.environ.get("PIPELINE_ENV") == "production"
+if PRODUCTION:
+    from .production import production
+    globals().update(production())
+    MIDDLEWARE.insert(0, "accounts.middleware.RailwayEdge")
+    MIDDLEWARE.insert(MIDDLEWARE.index("accounts.middleware.OwnerRequiredMiddleware"),
+                      "accounts.middleware.SessionLimits")
+else:
+    if (os.environ.get("PIPELINE_ENV", "development") != "development"
+            or os.environ.get("MEDIA_BACKEND", "local") != "local"
+            or os.environ.get("RAILWAY_ENVIRONMENT_ID")):
+        raise ImproperlyConfigured("Invalid development settings. Use private local development only.")
+    SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+    if not SECRET_KEY or not os.environ.get("POSTGRES_PASSWORD"):
+        raise ImproperlyConfigured("Initialize development settings and load .env first.")
+
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+    preview = os.environ.get("PREVIEW_HOST")
+    if preview:
+        if not re.fullmatch(r"[a-z0-9-]+\.chatgpt\.site", preview):
+            raise ImproperlyConfigured("Use the exact Codex Cloud preview hostname.")
+        ALLOWED_HOSTS.append(preview)
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "HOST": "127.0.0.1",
+            "PORT": "55432",
+            "NAME": "pipeline_dev",
+            "USER": "pipeline_dev",
+            "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+            "OPTIONS": {"connect_timeout": 3},
+        }
+    }
+    PRIVATE_MEDIA_ROOT = BASE_DIR / "private" / "objects"
+
+
+def environment(request):
+    return {"production": PRODUCTION}

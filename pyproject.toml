@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "boto3>=1.40,<2",
     "Django>=5.2,<5.3",
+    "gunicorn>=27.0.1",
     "pillow>=12",
     "psycopg[binary]>=3.2,<4",
 ]
