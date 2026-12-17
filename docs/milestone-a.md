@@ -1,6 +1,6 @@
 # Milestone A · Foundation
 
-**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) development approved. [Live R2 validation](r2-validation.md) and formal A4 acceptance remain open. Stop before A5. [Owner clarifications](decisions.md) supplement v1.0.
+**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) development approved. [Live R2 validation](r2-validation.md) passed. Formal A4 acceptance remains open. Stop before A5. [Owner clarifications](decisions.md) supplement v1.0.
 
 The first build should answer one question. Can the owner sign in, save a private file and recover the same file after a restart while everyone else stays locked out?
 
@@ -42,7 +42,7 @@ ai-content-pipeline/
 
 ## Acceptance record
 
-The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. The owner passed all A4 development checks. Live R2, formal A4 acceptance and deployment checks remain open. Keep any unapproved external checks open.
+The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. The owner passed all A4 development checks. Live R2 passed. Formal acceptance and deployment remain open. Keep any unapproved external checks open.
 
 | Check | Evidence required |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Backup and recovery
 
-**A4 status** — A clean checkout recovers the source, dependency lock, schema migrations and documentation. Personal data, owner credentials and media stay outside Git. A persistent development volume survives normal restarts but cannot recover a lost volume. A4 verified a separate PostgreSQL export and a protected copy of an original image using synthetic data. No lasting copy of the owner's database was created. Scheduled backups, off-site retention and live R2 recovery remain open.
+**A4 status** — A clean checkout recovers the source, dependency lock, schema migrations and documentation. Personal data, owner credentials and media stay outside Git. A persistent development volume survives normal restarts but cannot recover a lost volume. A4 verified a separate PostgreSQL export and a protected copy of an original image using synthetic data. No lasting copy of the owner's database was created. Live R2 object recovery passed separately. Scheduled backups and off-site retention remain open.
 
 ## Repeat the A4 database and media drill
 

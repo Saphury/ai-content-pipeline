@@ -1,6 +1,6 @@
 # A4 · Live Cloudflare R2 validation
 
-**Open.** The owner approved all A4 Cloud Desktop development tests. The owner confirmed account verification and R2 activation. Subscription and usage review are pending. No R2 result can be inferred from the [offline tests](a4.md). A5 stays on hold until all live checks pass and the owner formally accepts A4.
+**Open.** The owner approved all A4 Cloud Desktop development tests. The owner confirmed account verification and R2 activation. Live object tests passed on 17 December 2026. Token revocation and formal acceptance remain pending. No R2 result can be inferred from the [offline tests](a4.md). A5 stays on hold until all live checks pass and the owner formally accepts A4.
 
 ## Billing and policy review
 
@@ -17,18 +17,18 @@ Guide the owner one action at a time. Use only a dedicated Standard test bucket,
 
 | Check | Evidence and status |
 | --- | --- |
-| Billing | Owner reports active R2. Check fixed charges in Billing → Subscriptions and overages in [Billable Usage](https://developers.cloudflare.com/billing/manage/billable-usage/). |
-| Bucket isolation | Pending. Confirm [public development URL and custom domains](https://developers.cloudflare.com/r2/buckets/public-buckets/) disabled. No public routes or policies. A denied S3 request alone cannot prove other endpoints are disabled. |
-| Credentials | Pending. Confirm access limited to objects in this test bucket. Keep keys out of chat, Git, command arguments and logs. |
-| Upload and retrieval | Untested. Compare byte counts and SHA-256 after an authenticated upload and download through the adapter. |
-| Authorization | Untested live. Require denial without authorization and for a modified signature. Verify a [signed GET](https://developers.cloudflare.com/r2/api/s3/presigned-urls/) returns the exact image before expiry, fails after five minutes and leaves authenticated reads working. |
-| Recovery | Untested live. Restore the test original from a separate protected copy and recheck content and privacy. The [combined PostgreSQL and local recovery drill](recovery.md) covers persistence of ownership and audit history separately. |
-| Cleanup | Pending. Remove only the test objects created during the run, verify absence and revoke the temporary token. Record any residual resources and owner decision. |
+| Billing | Owner reported zero billable usage before testing. Final invoice unverified. |
+| Bucket isolation | Standard bucket verified empty before testing. Dashboard showed public access disabled, no custom domain and disabled public development URL. |
+| Credentials | Temporary object read/write token scoped to the test bucket. No credentials installed in the app. |
+| Upload and retrieval | Passed on live R2 through the application adapter. Generated PNG bytes and SHA-256 matched. |
+| Authorization | Passed. R2 rejected missing authorization with HTTP 400 and an authorization-specific XML error. Signed GET returned 200 with the correct image. Altered signature returned 403. After 310 seconds the same five-minute link returned 403 while authenticated retrieval still worked. |
+| Recovery | Passed. Verified deletion, restored the original key from a separate temporary copy and verified bytes, hash and unsigned denial again. Database and audit recovery tested separately in the local drill. |
+| Cleanup | Test object removed and absence verified. Revoke the temporary user token. |
 | Formal A4 acceptance | Pending owner decision after live evidence. No Railway deployment. |
 
 ## Isolated test procedure
 
-The normal suite runs offline against local storage and a simulated R2 client. Five additional tests in `tests/test_r2_drill.py` simulate the validation procedure, including rejection of a nonempty or wrong bucket, failed expiration, corruption and uncertain writes. Simulated success does not establish live access.
+The normal suite runs offline against local storage and a simulated R2 client. Six additional tests in `tests/test_r2_drill.py` simulate the validation procedure, including rejection of a nonempty or wrong bucket, failed expiration, corruption and uncertain writes. Simulated success does not establish live access.
 
 Only after the account, costs, bucket privacy and token scope have been checked, use a private interactive terminal at the repository root. The live command is `uv run --locked python -m scripts.verify_r2`. It accepts no command arguments. The prompts hide the account ID and two S3 credentials. Enter them only at their respective prompts. Keep terminal recording disabled. The final RUN confirmation starts network requests. Credentials are used in memory for this process and never installed in the application.
 
@@ -39,3 +39,7 @@ After any interruption, review the test bucket before retrying. An unconfirmed w
 ## 17 December 2026 · First authenticated run
 
 The owner reported zero billable usage before testing. Dashboard evidence confirmed Standard storage, public access disabled, no custom domain, public development URL disabled and a temporary bucket-specific Object Read & Write token. The live adapter confirmed an empty bucket, wrote the synthetic PNG, read matching bytes and SHA-256, removed the test object and verified absence. The direct HTTP probe could not reach R2 from the Cloud network. Signed access, expiry and restoration remain open. The corrected probe uses the configured proxy with TLS verification and refuses redirects. An unsigned probe of a nonexistent key returned the R2 missing authorization error. Repeat against an existing object before accepting the privacy check.
+
+## Completed live rerun
+
+The corrected proxy-aware test passed on 17 December 2026. All 61 automated tests also passed offline. The live run used the isolated adapter. The dashboard still uses local development storage. A5 remains on hold.

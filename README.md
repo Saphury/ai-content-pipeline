@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**A4 · Private media storage** passed [development acceptance](docs/a4.md). [Live R2 validation](docs/r2-validation.md) and formal A4 closure are pending. The owner accepted A1 through A3. Use Chrome in Cloud Desktop with your existing account. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. A5 awaits approval.
+**A4 · Private media storage** passed [development acceptance](docs/a4.md). [Live R2 validation](docs/r2-validation.md) passed. Formal A4 closure is pending. The owner accepted A1 through A3. Use Chrome in Cloud Desktop with your existing account. External and embedded Web Preview returned HTTP 400 during A1 and remain a known development environment limitation. A5 awaits approval.
 
 ## Project documents
 
