@@ -1,14 +1,22 @@
 import os
 import secrets
 import time
+from pathlib import Path
 from unittest.mock import patch
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
 from config.production import production
+
+
+class RailwayBuildTests(SimpleTestCase):
+    def test_production_build_requires_no_mounts(self):
+        # Railway rejected the local certificate mount before starting the build.
+        dockerfile = (Path(settings.BASE_DIR) / "Dockerfile").read_text()
+        self.assertNotIn("--mount", dockerfile.lower())
 
 
 def config():
