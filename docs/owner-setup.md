@@ -1,8 +1,8 @@
 # Owner guide · Accounts and costs
 
-**The private GitHub checkpoint is verified.** No production credentials or Windows setup are needed. Review the separate R2 subscription before activation. For private account setup and dashboard checks, see the [A2 owner guide](a2.md). Use the existing account for [A4 acceptance](a4.md). Follow the [A4 validation record](r2-validation.md) for the isolated test. Keep production credentials separate.
+A4 is accepted and A5 commissioning is in progress. Follow the [hosting guide](a5.md) for the current production steps. No Windows development setup is required. The [A2 owner guide](a2.md) and [A4 validation record](r2-validation.md) describe separate development and test environments.
 
-## Before we connect anything
+## Account security
 
 Use accounts you control. Enable two-factor authentication on each service and keep recovery codes in a password manager. I will guide you through each provider's screens when we reach that step. Enter sensitive values directly in the protected settings. Never paste passwords, keys, recovery codes, database links or screenshots containing them into chat.
 
@@ -12,25 +12,24 @@ The existing [private repository](https://github.com/Saphury/ai-content-pipeline
 
 ### 2. Cloudflare for private files
 
-The following is a planning reference. We will work through setup one action at a time. Only after approving storage activation, open the [Cloudflare dashboard](https://dash.cloudflare.com/) and select **Storage & databases → R2 → Overview**. Review the checkout and billing terms before confirming. [R2 requires a subscription](https://developers.cloudflare.com/r2/get-started/) even when usage stays within its free allowance.
-
-Create a Standard test bucket with a unique name. Leave both the public development URL and custom domains disabled. Create an R2 API credential with **Object Read & Write** for this bucket alone. Save its access key ID and secret key securely when displayed. Record the bucket name and S3 endpoint. Use separate production credentials and storage later.
+R2 is active. Keep the production Standard bucket private with the public development URL disabled and no custom domain. Use a separate Account API token with **Object Read & Write** for the production bucket alone. Save both S3 keys in a password manager when displayed. For rotation, add the replacement to Railway, deploy and verify private upload and retrieval before revoking the old credential. The A4 test token was revoked.
 
 [Bucket privacy](https://developers.cloudflare.com/r2/buckets/public-buckets/) · [Scoped credentials](https://developers.cloudflare.com/r2/api/tokens/)
 
 ### 3. Railway for hosting and the database
 
-Railway Pro is preferred, subject to final approval in A5. Confirm hosting and storage policies for non-explicit social media content, check current prices and agree usage alerts first. After authorizing deployment, use [Railway](https://railway.com/) with access limited to the private repository. Creating or linking a service can start a billable deployment. Begin with an isolated test project. Set an email usage alert, then configure PostgreSQL with persistent storage and no public database connection. Configure the application service and check the exact revision before releasing it.
+Railway Pro was approved for A5. The owner saved a $20 resource alert. Pause for review if projected monthly infrastructure exceeds $25. Keep the PostgreSQL service private and GitHub automatic deployment disabled. Check the reviewed revision and [service settings](a5.md#railway-web-service-settings) before each release.
 
-I will prepare the configuration and guide the private entries. Railway should supply the database connection internally. Store these values only in protected service variables.
+Railway should supply the database connection internally. Store these values only in protected service variables.
 
 | Setting | Source |
 | --- | --- |
 | `DATABASE_URL` | Reference to Railway PostgreSQL's private connection |
 | `DJANGO_SECRET_KEY` | Randomly generated separately for each environment |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Restricted R2 credential |
-| `R2_ENDPOINT_URL`, `R2_BUCKET_NAME` | Test bucket settings |
-| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Approved application host and HTTPS origin |
+| `R2_ENDPOINT_URL`, `R2_BUCKET_NAME` | Private production bucket and account endpoint without bucket path |
+| `PIPELINE_ENV`, `MEDIA_BACKEND` | `production` and `r2` |
+| `RAILWAY_PUBLIC_DOMAIN`, `PORT` | Railway provides these for the web service |
 
 Create the app owner through a private administrative session. Use a unique password stored in your password manager. A public sign-up page, email subscription and custom domain are unnecessary for A. See the [private password recovery procedure](../README.md).
 

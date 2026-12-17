@@ -12,11 +12,23 @@ from media_assets.uploads import ready_images
 from media_assets.services import owner_check, save_check
 
 
+# PostgreSQL can answer SELECT 1 before the first migration has run.
+# Check the tables needed for sign-in and the dashboard without reading rows.
+REQUIRED_TABLES = (
+    "accounts_loginwindow", "accounts_user", "django_session",
+    "media_assets_filerecord", "audit_auditevent",
+)
+
+
 def database_ready():
     try:
         with connection.cursor() as cursor:
-            cursor.execute("SELECT 1")
-            return cursor.fetchone() == (1,)
+            cursor.execute(
+                "SELECT bool_and(to_regclass(name) IS NOT NULL) "
+                "FROM unnest(%s::text[]) AS required(name)",
+                [list(REQUIRED_TABLES)],
+            )
+            return cursor.fetchone() == (True,)
     except DatabaseError:
         return False
 

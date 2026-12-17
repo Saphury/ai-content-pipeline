@@ -19,6 +19,14 @@ class FoundationTests(TestCase):
         self.assertEqual(response.json(), {"status": "ok"})
         self.assertIn("no-store", response.headers["Cache-Control"])
 
+    def test_health_fails_when_login_table_missing(self):
+        # TestCase rolls this schema change back on the isolated test database.
+        with connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE accounts_loginwindow RENAME TO missing_login_table")
+        response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "unavailable"})
+
     def test_system_check(self):
         self.as_owner()
         response = self.client.get("/")

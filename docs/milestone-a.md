@@ -14,7 +14,7 @@ Use one small storage interface for saving, reading and removing test objects. A
 
 ## Repository roadmap
 
-A1 includes the project configuration, startup script, development database, templates, tests and documentation. A2 adds owner access, authenticated sessions, private account setup and the protected dashboard. A3 adds file metadata, audit events and a database recovery drill. A4 adds local and R2 adapters, authorized upload and retrieval, and combined recovery tests. A5 uses [Railway configuration](../railway.toml).
+A1 includes the project configuration, startup script, development database, templates, tests and documentation. A2 adds owner access, authenticated sessions, private account setup and the protected dashboard. A3 adds file metadata, audit events and a database recovery drill. A4 adds local and R2 adapters, authorized upload and retrieval, and combined recovery tests. A5 uses [Railway service settings](a5.md#railway-web-service-settings).
 
 ```text
 ai-content-pipeline/

@@ -1,3 +1,4 @@
+# Legacy reference only. For new services use the dashboard settings in docs/a5.md.
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"

@@ -26,7 +26,7 @@ uv run --locked --env-file .env python manage.py test
 uv run --locked --env-file .env python manage.py runserver 127.0.0.1:3000 --noreload
 ```
 
-Open `http://127.0.0.1:3000/` **inside Cloud Desktop**. The dashboard redirects anonymous visitors to `/login/`. The minimal readiness endpoint `/health/` returns 200 when PostgreSQL responds and 503 on query failure. The development server listens only on loopback and must not be used for production.
+Open `http://127.0.0.1:3000/` **inside Cloud Desktop**. The dashboard redirects anonymous visitors to `/login/`. The minimal readiness endpoint `/health/` returns 200 when PostgreSQL can resolve the core application tables and 503 if a table is missing or the query fails. Check pending migrations separately. The development server listens only on loopback and must not be used for production.
 
 ## Private setup and recovery
 
@@ -52,7 +52,7 @@ Use Ctrl+C to stop the server. Stop PostgreSQL with `docker --host=unix:///var/r
 
 - `.env.example` lists names only. The initialization script creates a private .env once with random development values for `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`. Never reuse them in production. Leave the optional `PREVIEW_HOST` unset for Cloud Desktop.
 - PostgreSQL 17 runs on loopback port 55432 with a named development volume. Tests create and dispose of a separate test database. Never use production data here.
-- A4 adds private image storage and file history. Run the [isolated PostgreSQL and media restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. Production uses [Railway configuration](railway.toml) and the [deployment runbook](docs/a5.md).
+- A4 adds private image storage and file history. Run the [isolated PostgreSQL and media restart and restore drill](docs/recovery.md) from the project root with `uv run --locked python -m scripts.verify_recovery`. Configure migrations and health checks in the Railway web service settings using the [deployment runbook](docs/a5.md).
 - Use the lock file for repeatable builds. Keep all secrets, data, exported files and media outside Git. Verify staged changes before any commit or push.
 
 ### Private media
