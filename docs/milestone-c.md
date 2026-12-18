@@ -19,4 +19,4 @@ Video, ordered multi-file and carousel import, multi-selection, intentional reus
 
 ## C1 evidence
 
-90 automated tests passed against local PostgreSQL. Chromium imported and previewed synthetic samples at 1280, 390 and 320 pixels. The disposable restart and restore drill matched source metadata, owner audit link and original bytes. Signed-out access redirected to login. Live C1 R2 validation and owner review remain pending.
+90 automated tests passed against local PostgreSQL. Chromium imported and previewed synthetic samples at 1280, 390 and 320 pixels. The disposable restart and restore drill matched source metadata, owner audit link and original bytes. Signed-out access redirected to login. The owner passed all C1 checks and accepted C1. Consolidate live R2 validation before production deployment.
