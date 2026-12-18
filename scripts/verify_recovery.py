@@ -150,7 +150,21 @@ def exercise(stage, port):
     reference_ids.extend([extra.original_id, hashlib.sha256(b"".join(response.streaming_content)).hexdigest()])
     reference_ids.extend([profile.instagramdraft.account, profile.instagramdraft.zernio_profile,
                           list(profile.settings_events.order_by("pk").values_list("actor_id", "action"))])
-    asset = FileRecord.objects.get(state="ready", reference__isnull=True)
+    from media_assets.models import Source
+    source_bytes = BytesIO()
+    Image.new("RGB", (64, 48), "navy").save(source_bytes, "PNG")
+    if stage == "seed":
+        result = client.post("/sources/", dict(profile=3, route="review", platform="manual",
+            rights="own", authorized="on", attribution="Fixture",
+            image=SimpleUploadedFile("source.png", source_bytes.getvalue(), "image/png")))
+        require(result.status_code == 302, "Source import failed")
+    source = Source.objects.get(profile_id=3, rights="own", attribution="Fixture", route="review")
+    response = client.get(f"/sources/{source.original_id}/download/")
+    require(response.status_code == 200 and b"".join(response.streaming_content) == source_bytes.getvalue(),
+            "Source original changed")
+    reference_ids.extend([source.pk, source.original_id,
+                          source.original.events.get(action="uploaded", actor=owner).pk])
+    asset = FileRecord.objects.get(state="ready", reference__isnull=True, source__isnull=True)
     creation = asset.events.get(action="uploaded", actor=owner)
     require(asset.owner_id == owner.pk, "Media ownership changed")
     path = f"/media/{asset.id}/download/"

@@ -42,6 +42,7 @@ if (sample && window.DataTransfer) {
       ctx.fillStyle = color;
       ctx.fill(new Path2D(path));
     }
+    if (sample.dataset.source) { ctx.fillStyle = "#fff"; ctx.font = "bold 32px sans-serif"; ctx.fillText("Source study " + sample.dataset.source, 40, 540); }
     canvas.toBlob((blob) => {
       const files = new DataTransfer();
       files.items.add(new File([blob], "green-hills.png", { type: "image/png" }));

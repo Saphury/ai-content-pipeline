@@ -82,7 +82,7 @@ def references(request, profile_id):
                 raise InvalidImage("Choose an active profile and a valid reference category.")
             if list(request.FILES) != ["image"] or len(request.FILES.getlist("image")) != 1:
                 raise InvalidImage("Choose exactly one image.")
-            record = upload_image(request.user, request.FILES["image"], attach_reference=reserve)
+            record = upload_image(request.user, request.FILES["image"], attach_record=reserve)
         except InvalidImage as exc:
             error, status = str(exc), 400
         except (StorageError, DatabaseError):

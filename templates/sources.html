@@ -1,0 +1,47 @@
+{% extends "index.html" %}
+{% block title %}Source media · AI Content Pipeline{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/models/">Model profiles</a></nav>
+<section class="reference-heading">
+  <div class="label"><span>C1</span> Manual import</div>
+  <h1>Source media</h1>
+  <p>Private to owner · {{ page.paginator.count }} image{{ page.paginator.count|pluralize }}</p>
+</section>
+<div class="preferences source-layout">
+<section class="services editor">
+  <h2>Import an image</h2>
+  <p>Choose a still PNG or JPEG up to 5 MiB, 12 megapixels and 6,000 pixels per side. {% if not production %}Use sample images only.{% endif %}</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors %}<p role="alert" class="ref-error">Check the details below and choose the file again.</p>{% endif %}
+    <label for="image">Original image</label>
+    <input type="file" id="image" name="image" accept="image/png,image/jpeg" required>
+    {% if not production %}<button type="button" class="ref-sample" id="sample" data-source="{{ page.paginator.count|add:1 }}" hidden>Use sample image</button>{% endif %}
+    {{ form.as_div }}
+    <p>Links are stored only. Importing does not start generation, publish content or mark it used.</p>
+    <button class="submit">Import privately</button>
+  </form>
+</section>
+<section class="services editor">
+  <h2>Recent imports</h2>
+  {% for item in page %}
+  <article>
+    <a class="ref-preview" href="{% url 'source_preview' item.original_id %}"><img loading="lazy" src="{% url 'source_preview' item.original_id %}" alt="{{ item.original.filename }}"></a>
+    <strong>{{ item.profile.code }} · {{ item.profile.name }}</strong>
+    <p>{{ item.get_route_display }} · Unused</p>
+    <p>{{ item.get_platform_display }} · {{ item.original.created_at|date:"M j, Y · H:i T" }}</p>
+    <details class="ref-info">
+      <summary>Source details</summary>
+      <p>{{ item.original.filename }} · {{ item.original.width }} × {{ item.original.height }} · {{ item.original.size_bytes|filesizeformat }}</p>
+      <p>{{ item.get_rights_display }}</p>
+      {% if item.url %}<p>{{ item.url }}</p>{% endif %}
+      {% if item.attribution %}<p>{{ item.attribution }}</p>{% endif %}
+      <small>SHA-256 {{ item.original.sha256 }}</small>
+      <a href="{% url 'source_download' item.original_id %}">Download original</a>
+    </details>
+  </article>
+  {% empty %}<p>Your authorized images will appear here with their model, source details and intended use.</p>{% endfor %}
+  <nav class="profile-nav">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>
+</section>
+</div>
+{% endblock %}

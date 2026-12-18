@@ -3,6 +3,7 @@ from profiles.views import workspace, references
 from django.urls import path, re_path
 
 from accounts.views import sign_in, sign_out
+from media_assets.sources import sources
 from media_assets import views as media
 from . import views
 
@@ -10,6 +11,9 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    path("sources/", sources, name="sources"),
+    path("sources/<uuid:pk>/preview/", media.retrieve, {"source": True}, name="source_preview"),
+    path("sources/<uuid:pk>/download/", media.retrieve, {"source": True, "download": True}, name="source_download"),
     re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/settings/$", preferences, name="preferences"),
     re_path(reference_path + "$", references, name="references"),
     re_path(original_path + "preview/$", media.retrieve, name="reference_preview"),

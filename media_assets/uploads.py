@@ -18,9 +18,12 @@ def require_owner(owner):
         raise PermissionDenied
 
 
-def ready_images(owner, *, profile_id=None):
+def ready_images(owner, *, profile_id=None, source=False):
     require_owner(owner)
     images = FileRecord.objects.filter(owner=owner, state=FileRecord.State.READY).order_by("-created_at")
+    if source:
+        return images.filter(source__isnull=False)
+    images = images.filter(source__isnull=True)
     if profile_id is None:
         return images.filter(reference__isnull=True)
     return images.filter(reference__profile_id=profile_id)
@@ -57,7 +60,7 @@ def cleanup_pending():
         discard_pending(pk, store)
 
 
-def upload_image(owner, upload, *, attach_reference=None):
+def upload_image(owner, upload, *, attach_record=None):
     require_owner(owner)
     data, name, mime, width, height = inspect_upload(upload)
     store = private_store()
@@ -73,16 +76,16 @@ def upload_image(owner, upload, *, attach_reference=None):
     if not created:
         if record.state == FileRecord.State.PENDING:
             raise StorageError
-        if attach_reference or hasattr(record, "reference"):
+        if attach_record or hasattr(record, "reference") or hasattr(record, "source"):
             raise InvalidImage("This file is already saved. Choose a different original.")
         verified_bytes(store, record)
         return record
     try:
         with transaction.atomic():
             record = FileRecord.objects.select_for_update().get(pk=record.pk, state="pending")
-            # Reserve the version in the same transaction as the audit event.
-            if attach_reference:
-                attach_reference(record)
+            # Reserve the association in the same transaction as the audit event.
+            if attach_record:
+                attach_record(record)
             store.put(record.object_key, data, mime)
             verified_bytes(store, record)
             record.state = FileRecord.State.READY
@@ -97,8 +100,8 @@ def upload_image(owner, upload, *, attach_reference=None):
     return record
 
 
-def fetch_image(owner, pk, *, download=False, profile_id=None):
-    record = ready_images(owner, profile_id=profile_id).filter(pk=pk).first()
+def fetch_image(owner, pk, *, download=False, profile_id=None, source=False):
+    record = ready_images(owner, profile_id=profile_id, source=source).filter(pk=pk).first()
     if not record:
         raise Http404
     data = verified_bytes(private_store(), record)

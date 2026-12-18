@@ -14,7 +14,7 @@ class UploadLimitMiddleware:
 
     def __call__(self, request):
         if request.method == "POST":
-            upload = request.path_info == "/media/upload/" or re.fullmatch(
+            upload = request.path_info in ("/media/upload/", "/sources/") or re.fullmatch(
                 r"/models/[1-9][0-9]{0,17}/references/", request.path_info
             )
             maximum = MAX_BYTES + 65536 if upload else 65536

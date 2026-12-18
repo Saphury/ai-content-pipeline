@@ -27,9 +27,9 @@ def upload(request):
 
 @never_cache
 @require_GET
-def retrieve(request, pk, download=False, profile_id=None):
+def retrieve(request, pk, download=False, profile_id=None, source=False):
     try:
-        record, data = fetch_image(request.user, pk, download=download, profile_id=profile_id)
+        record, data = fetch_image(request.user, pk, download=download, profile_id=profile_id, source=source)
         if download:
             response = FileResponse(BytesIO(data), content_type=record.content_type,
                                     as_attachment=True, filename=record.filename)

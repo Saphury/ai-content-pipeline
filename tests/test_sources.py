@@ -1,0 +1,63 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from django.core.exceptions import PermissionDenied
+from django.test import Client, TestCase
+
+from accounts.models import User
+from media_assets.models import Source
+from media_assets.storage import StorageError
+from media_assets.uploads import provider_read_url
+from profiles.models import Profile
+from .test_media import image
+
+
+class SourceTests(TestCase):
+    def setUp(self):
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=Path(self.enterContext(TemporaryDirectory()))))
+        self.owner = User.objects.create_user("owner", is_owner=True)
+        self.client.force_login(self.owner)
+
+    def send(self, **changes):
+        data = dict(profile=1, route="review", platform="manual", rights="own", authorized="on",
+                    attribution="Demo", image=image())
+        return self.client.post("/sources/", {**data, **changes})
+
+    def test_import(self):
+        self.assertRedirects(self.send(), "/sources/")
+        item = Source.objects.get()
+        self.assertEqual(item.profile_id, 1)
+        self.assertTrue(item.original.events.filter(actor=self.owner, action="uploaded").exists())
+        self.assertContains(self.client.get("/sources/"), "Demo")
+        self.assertEqual(self.send(profile=3).status_code, 400)
+        self.assertEqual(Source.objects.count(), 1)
+        path = f"/sources/{item.original_id}/download/"
+        self.assertEqual(b"".join(self.client.get(path).streaming_content), image().read())
+        self.assertRedirects(Client().get(path), "/login/")
+        self.assertEqual(self.client.get(path.replace("sources", "media")).status_code, 404)
+        with self.assertRaises(PermissionDenied):
+            provider_read_url(self.owner, item.original_id)
+
+    def test_invalid(self):
+        for changes in [dict(authorized=""), dict(rights=""), dict(route="publish"),
+                        dict(url="https://example.org/?key=demo"), dict(image=image(b"bad")),
+                        dict(image=[image(), image()])]:
+            self.assertEqual(self.send(**changes).status_code, 400)
+        Profile.objects.filter(pk=1).update(active=False)
+        self.assertEqual(self.send().status_code, 400)
+        self.assertFalse(Source.objects.exists())
+
+    def test_protection(self):
+        csrf = Client(enforce_csrf_checks=True)
+        csrf.force_login(self.owner)
+        self.assertEqual(csrf.post("/sources/").status_code, 403)
+        self.client.force_login(User.objects.create_user("other"))
+        self.assertEqual(self.client.get("/sources/").status_code, 403)
+        self.assertEqual(self.send().status_code, 403)
+
+    def test_failure(self):
+        with patch("media_assets.storage.LocalStore.put", side_effect=StorageError):
+            self.assertEqual(self.send().status_code, 503)
+        self.assertFalse(Source.objects.exists())
+        self.assertEqual(self.send(route="generate").status_code, 302)
