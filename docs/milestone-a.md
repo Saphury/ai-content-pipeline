@@ -1,6 +1,6 @@
 # Milestone A · Foundation
 
-**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) development approved. [Live R2 validation](r2-validation.md) passed. A4 formally accepted. [A5](a5.md) in progress. Stop before B. [Owner clarifications](decisions.md) supplement v1.0.
+**Plan approved** · [A1](a1.md), [A2](a2.md) and [A3](a3.md) accepted. [A4](a4.md) development approved. [Live R2 validation](r2-validation.md) passed. A4 formally accepted. [A5](a5.md) accepted. Foundation closed. Continue with [B1](milestone-b.md). [Owner clarifications](decisions.md) supplement v1.0.
 
 The first build should answer one question. Can the owner sign in, save a private file and recover the same file after a restart while everyone else stays locked out?
 

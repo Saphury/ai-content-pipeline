@@ -2,7 +2,9 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**[A5 · Hosting and deployment](docs/a5.md)** is ready for owner review. See the [acceptance record](docs/a5.md#owner-review). A1 through A4 accepted, including live R2 validation. Keep Cloud Desktop development separate from Railway production. Stop before B.
+**Milestone A accepted and closed. [B1 · Model profiles](docs/milestone-b.md) is ready for development review.** Sign in at `http://127.0.0.1:3000/models/` inside Cloud Desktop after the setup below. Use fictional test data. Production remains on A5 with manual deployments.
+
+- [Approved addendum v1.1](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.1.md) and [technical backlog](docs/backlog.md)
 
 ## Project documents
 

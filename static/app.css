@@ -212,3 +212,21 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
   .asset a { width: 100%; justify-content: center }
   .privacy { font-size: 12px }
 }
+
+.profile-entry { margin-bottom: 18px; flex-wrap: wrap }
+.profile-nav { display: flex; justify-content: space-between; margin-top: 32px }
+.profile-grid { display: grid; grid-template-columns: 2fr 3fr; gap: 20px; align-items: start; margin: 24px 0 }
+.profile-grid > * { min-width: 0; overflow-wrap: anywhere }
+.roster a { padding: 20px; border: 0; border-radius: 0; gap: 14px; font-size: 16px }
+.roster a + a { border-top: 1px solid #dde5e1 }
+.roster a[aria-current], .roster a:hover { background: #e4f5ed; box-shadow: inset 4px 0 #168063 }
+.roster strong { color: white; background: #145844; padding: 12px 8px; border-radius: 12px; font-size: 14px }
+.roster span:last-child { margin-left: auto; font-size: 22px }
+.profile-grid small { display: block; color: #54665d; font-size: 13px; margin-top: 3px }
+.editor { padding: 26px }
+.editor p { margin-top: 12px; color: #455d54; font-size: 14px }
+.editor h3 { margin-top: 28px }
+.editor label { display: block; margin: 20px 0 6px; font-weight: 600; font-size: 14px }
+.editor input, .editor select { width: 100%; padding: 12px; background: white; color: inherit; font: inherit; border: 1px solid #b4c8c0; border-radius: 9px }
+.editor .errorlist { color: #a52124; padding-left: 18px }
+@media(max-width: 690px) { .profile-grid { grid-template-columns: 1fr } .roster a { padding: 12px 16px } }

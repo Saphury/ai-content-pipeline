@@ -1,10 +1,13 @@
-from django.urls import path
+from profiles.views import workspace
+from django.urls import path, re_path
 
 from accounts.views import sign_in, sign_out
 from media_assets import views as media
 from . import views
 
 urlpatterns = [
+    path("models/", workspace, name="profiles"),
+    re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/$", workspace, name="profile"),
     path("", views.index, name="index"),
     path("login/", sign_in, name="login"),
     path("logout/", sign_out, name="logout"),

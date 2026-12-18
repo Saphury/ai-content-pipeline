@@ -3,6 +3,7 @@
 !uv.lock
 !manage.py
 !accounts/
+!profiles/
 !audit/
 !config/
 !media_assets/

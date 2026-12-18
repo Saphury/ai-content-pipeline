@@ -1,6 +1,6 @@
 # Owner decisions · Foundation
 
-These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. The owner formally accepted A2 after all Cloud Desktop acceptance checks passed. The owner accepted A3 after the private record and persistence checks. A4 passed live testing and the owner formally accepted it and revoked the test token. A5 is authorized. Preserve private checkpoints and pause before B.
+These clarifications supplement [Functional Requirements v1.0](requirements/AI_Content_Pipeline_Functional_Requirements_v1.0.md). They preserve its scope and acceptance gates. The owner formally accepted A1 after the private GitHub restore and Cloud Desktop checks. The owner formally accepted A2 after all Cloud Desktop acceptance checks passed. The owner accepted A3 after the private record and persistence checks. A4 passed live testing and the owner formally accepted it and revoked the test token. A5 accepted. Foundation closed. [B1](milestone-b.md) authorized in development.
 
 ## Architecture
 
@@ -35,7 +35,7 @@ These development settings are provisional. Revisit each with the owner at the r
 
 ## Deferred session decision
 
-Development retains 30 minutes. A5 proposes an eight-hour absolute limit with 30 minutes idle for production. Verify both in the deployment review.
+Development retains 30 minutes. A5 uses an eight-hour absolute limit with 30 minutes idle for production. Verify both in the deployment review.
 
 ## Before hosting
 

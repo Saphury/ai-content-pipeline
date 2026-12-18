@@ -1,0 +1,32 @@
+{% extends "index.html" %}
+{% block title %}Model profiles{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="{% url 'profiles' %}">+ New profile</a></nav>
+<h1>Model profiles</h1>
+<div class="profile-grid">
+  <nav class="services roster" aria-label="Select a profile">
+    {% for item in profiles %}
+    <a href="{% url 'profile' item.pk %}" {% if item == selected %}aria-current="page"{% endif %}>
+      <strong>{{ item.code }}</strong>
+      <span>{{ item.name }}<small>{{ item.active|yesno:"Active,Inactive" }}</small></span>
+      <span aria-hidden="true">›</span>
+    </a>
+    {% endfor %}
+  </nav>
+  <section class="services editor">
+    <h2>{% if selected %}{{ selected.code }} · {{ selected.name }}{% else %}New profile{% endif %}</h2>
+    <p>{% if selected %}The identifier stays the same when you rename a profile.{% else %}A permanent identifier is assigned when you save.{% endif %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="submit">{% if selected %}Save changes{% else %}Create profile{% endif %}</button>
+    </form>
+    {% if changes %}
+    <h3>Recent changes</h3>
+    {% for change in changes %}
+    <p>{{ change.name }} · {{ change.active|yesno:"Active,Inactive" }}<small>{{ change.recorded_at|date:"j M Y · H:i:s" }} UTC</small></p>
+    {% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
