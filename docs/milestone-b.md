@@ -21,4 +21,4 @@ One owner manages a shared catalog. Selection is explicit in each page URL so ed
 
 ## B1 evidence
 
-73 automated tests passed on isolated PostgreSQL. Chromium completed sign-in, selection, status changes, creation and width checks at 1280, 390 and 320 pixels on a disposable database. Development migrations applied and the migration check passed. Anonymous access redirected to login. Owner review pending. No production changes.
+73 automated tests passed on isolated PostgreSQL. Chromium completed sign-in, selection, status changes, creation and width checks at 1280, 390 and 320 pixels on a disposable database. Development migrations applied and the migration check passed. Anonymous access redirected to login. The owner confirmed all ten development acceptance checks passed at b1-review, including M02 retirement, stable identifiers, status persistence, history, duplicate prevention, profile separation and signed-out access denial. No production changes.
