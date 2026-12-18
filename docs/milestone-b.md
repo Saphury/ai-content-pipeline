@@ -42,4 +42,4 @@ For recovery, restore the reference table with media records, audit and private 
 
 ### Evidence
 
-80 automated tests passed with PostgreSQL, including simulated R2, corruption, stale replacements, access control and failed writes. Chromium used disposable data to verify upload, replacement and old-version download at 1280, 390 and 320 pixels. The isolated restart and restore drill verified both synthetic face versions, audit links, exact original bytes, profile isolation and signed-out denial. B2 live R2, production deployment and owner acceptance remain untested.
+80 automated tests passed with PostgreSQL, including simulated R2, corruption, stale replacements, access control and failed writes. Chromium used disposable data to verify upload, replacement and old-version download at 1280, 390 and 320 pixels. The isolated restart and restore drill verified both synthetic face versions, audit links, exact original bytes, profile isolation and signed-out denial. The owner accepted B2 in development at b2-review. B2 live R2 testing and production deployment remain pending.
