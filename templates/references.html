@@ -5,18 +5,34 @@
 <section class="reference-heading">
   <div class="label"><span>{{ profile.code }}</span> Master references</div>
   <h1>{{ profile.name }}</h1>
-  <p>{{ count }} of 6 saved · {% if profile.active %}Private to owner{% else %}Inactive · View only{% endif %}</p>
+  <p>{{ count }} of 6 saved · {{ extras }} additional · {% if profile.active %}Private to owner{% else %}Inactive · View only{% endif %}</p>
 </section>
 {% if profile.active %}
 <p class="ref-guide">{% if not production %}Use sample images for development. {% endif %}Choose one PNG or JPEG per category, up to 5 MiB, 12 megapixels and 6,000 pixels per side. Replacing an image keeps the previous version.</p>
 {% endif %}
 {% if error %}<p class="ref-error" role="alert">{{ error }}</p>{% endif %}
+{% if profile.active %}
+<details class="services editor extra-reference" {% if error and request.POST.pose == 'new' %}open{% endif %}>
+  <summary>+ Add master reference</summary>
+  <form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="pose" value="new">
+    <input type="hidden" name="previous" value="0">
+    <label for="extra-name">Reference name</label>
+    <input id="extra-name" name="label" required maxlength="48" placeholder="e.g. Outdoor portrait" value="{{ request.POST.label }}">
+    <label for="extra-image">New master image</label>
+    <input id="extra-image" type="file" name="image" accept="image/jpeg,image/png" required>
+    {% if not production %}<button type="button" class="ref-sample" data-caption="{{ profile.code }} · Extra {{ extras|add:1 }}" hidden>Use sample image</button>{% endif %}
+    <button class="submit">Add reference</button>
+  </form>
+</details>
+{% endif %}
 <div class="ref-grid">
-{% for pose, current, history in slots %}
-<section class="services ref-card" id="{{ pose.value }}">
-  <div class="ref-title"><h2>{{ pose.label }}</h2><strong>{% if current %}v{{ current.version }}{% else %}0{{ forloop.counter }}{% endif %}</strong></div>
+{% for key, label, current, history in slots %}
+<section class="services ref-card" id="ref-{% if current %}{{ current.original_id.hex }}{% else %}{{ key }}{% endif %}">
+  <div class="ref-title"><h2>{{ label }}</h2><strong>{% if current %}v{{ current.version }}{% else %}0{{ forloop.counter }}{% endif %}</strong></div>
   {% if current %}
-    <a class="ref-preview" href="{% url 'reference_preview' profile.pk current.original_id.hex %}"><img src="{% url 'reference_preview' profile.pk current.original_id.hex %}" alt="{{ pose.label }} preview"></a>
+    <a class="ref-preview" href="{% url 'reference_preview' profile.pk current.original_id.hex %}"><img src="{% url 'reference_preview' profile.pk current.original_id.hex %}" alt="{{ label }} preview"></a>
     <details>
       <summary>File details · {{ current.version }} version{{ current.version|pluralize }}</summary>
       {% include "reference_file.html" with ref=current %}
@@ -28,10 +44,10 @@
   {% if profile.active %}
   <form enctype="multipart/form-data" method="post">
     {% csrf_token %}
-    <input type="hidden" name="pose" value="{{ pose.value }}">
+    <input type="hidden" name="pose" value="{{ key }}">
     <input type="hidden" name="previous" value="{{ current.version|default:0 }}">
-    <input type="file" name="image" aria-label="{{ pose.label }} image" accept="image/jpeg,image/png" required>
-    {% if not production %}<button type="button" class="ref-sample" data-caption="{{ profile.code }} · {{ pose.label }}" hidden>Use sample image</button>{% endif %}
+    <input type="file" name="image" aria-label="{{ label }} image" accept="image/jpeg,image/png" required>
+    {% if not production %}<button type="button" class="ref-sample" data-caption="{{ profile.code }} · {{ label }}" hidden>Use sample image</button>{% endif %}
     <button class="submit">{% if current %}Replace reference{% else %}Save reference{% endif %}</button>
   </form>
   {% endif %}

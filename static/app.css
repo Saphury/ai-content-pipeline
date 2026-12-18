@@ -257,3 +257,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
   .preferences { grid-template-columns:minmax(0,1fr) }
   .preferences .editor { padding:18px }
 }
+.extra-reference summary { color:#145844; font-weight:600; cursor:pointer }
+.extra-reference input { min-width:0; max-width:100% }
+.ref-title h2 { overflow-wrap:anywhere; min-width:0 }

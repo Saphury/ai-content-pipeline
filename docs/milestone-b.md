@@ -56,3 +56,11 @@ For recovery, restore the reference table with media records, audit and private 
 Each model can reserve one Instagram destination. Both IDs must be unique within their respective columns. Publishing verification remains deferred. No production changes. Stop before C for owner review.
 
 Revised review evidence — 85 PostgreSQL tests passed. Chromium checked the simplified page and draft save at 1280, 390 and 320 pixels. Synthetic restart and restore checks preserved category selections, mappings and audit history.
+
+## B3 additional master references
+
+The owner expanded the six standard categories to allow more named master images per model. Apply profiles migration 0006. The six original keys and existing preferences stay unchanged. Extra categories use a stable extra: prefix plus a unique normalized name within the profile. Each name is fixed after creation. Use a distinct name for another angle or variant. Replacement preserves prior versions, audit links and the preferred selection. Restore matching code and database together because older versions only support six keys.
+
+In development select Master references → Add master reference. Enter a name up to 48 characters and use a sample image. Add a second named image. Confirm both are selectable in References & accounts, persist after reload and stay separate from other profiles. Replace one and verify the earlier version downloads. Try a duplicate name and expect rejection. File restrictions and private storage remain unchanged. Future provider input limits are independent of the number saved.
+
+86 automated tests passed. Chromium added and selected extra references at 1280, 390 and 320 pixels. Disposable PostgreSQL restart and restore matched the extra original and preferred selections. Live storage and owner acceptance remain pending for this change.

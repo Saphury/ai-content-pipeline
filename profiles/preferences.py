@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from .models import InstagramDraft, Pose, Profile
+from .models import InstagramDraft, Profile, reference_choices
 
 
 class PoseForm(forms.Form):
@@ -14,10 +14,7 @@ class PoseForm(forms.Form):
 
     def __init__(self, data, profile, owner):
         super().__init__(data, initial={"poses": profile.preferred_poses})
-        available = set(profile.references.filter(
-            original__owner=owner, original__state="ready"
-        ).values_list("pose", flat=True))
-        self.fields["poses"].choices = [(p.value, p.label) for p in Pose if p in available]
+        self.fields["poses"].choices = reference_choices(profile, owner)
 
 
 class DraftForm(forms.Form):

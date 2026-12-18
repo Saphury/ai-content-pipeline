@@ -4,7 +4,7 @@ Owner-approved revision during B3 review. Read with [v1.0](AI_Content_Pipeline_F
 
 ## B — Model Management
 
-Manage profiles, versioned master images, preferred reference categories and social account mappings through Zernio. Remove standalone prompt libraries, reusable prompt templates (shared, custom or model-specific) and default prompts throughout the application. Each source and creative request generally needs its own prompt. Keep historical data and audit events. Move caption creation and management to Phase 04 publishing.
+Manage profiles, versioned master images in six standard categories plus additional owner-named categories, preferred reference categories and social account mappings through Zernio. Remove standalone prompt libraries, reusable prompt templates (shared, custom or model-specific) and default prompts throughout the application. Each source and creative request generally needs its own prompt. Keep historical data and audit events. Move caption creation and management to Phase 04 publishing.
 
 ## D — Content Generation
 

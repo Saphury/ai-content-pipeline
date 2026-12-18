@@ -93,3 +93,24 @@ class References(TestCase):
             self.assertEqual(self.send().status_code, 302)
             ref = ReferenceVersion.objects.get()
             self.assertEqual(self.client.get(f"{self.url}{ref.original_id.hex}/preview/").status_code, 200)
+
+    def test_extra_references(self):
+        for i, label in enumerate(["Back view", "Side angle"]):
+            response = self.client.post(self.url, dict(pose="new", label=label, previous=0,
+                                                       image=image(picture(size=(50+i, 29)))))
+            self.assertEqual(response.status_code, 302)
+        self.assertContains(self.client.get(self.url), "2 additional")
+        key = "extra:Back view"
+        self.assertEqual(self.send(key, 1).status_code, 302)
+        self.assertContains(self.client.get(self.url), "2 versions")
+        self.assertNotContains(self.client.get("/models/3/references/"), "Back view")
+        data = dict(action="poses", poses=[key])
+        self.assertEqual(self.client.post("/models/3/settings/", data).status_code, 400)
+        self.assertEqual(self.client.post("/models/1/settings/", data).status_code, 302)
+        self.assertEqual(Profile.objects.get(pk=1).preferred_poses, [key])
+        self.assertEqual(self.send(key, 0, picture(size=(59, 29)), "/models/3/references/").status_code, 400)
+        for label in ["back  VIEW", "Smile", "", "x"*49]:
+            result = self.client.post(self.url, dict(pose="new", label=label, previous=0,
+                                                      image=image(picture(size=(54, 33)))))
+            self.assertEqual(result.status_code, 400)
+        self.assertEqual(ReferenceVersion.objects.count(), 3)

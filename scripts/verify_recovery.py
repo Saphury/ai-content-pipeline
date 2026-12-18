@@ -131,13 +131,23 @@ def exercise(stage, port):
     from profiles.models import Profile
 
     if stage == "seed":
-        for payload in [dict(action="poses", poses=["face"]),
+        sample = BytesIO()
+        Image.new("RGB", (64, 48), "purple").save(sample, "PNG")
+        result = client.post("/models/1/references/", dict(
+            pose="new", label="Back", previous=0,
+            image=SimpleUploadedFile("back.png", sample.getvalue(), "image/png")))
+        require(result.status_code == 302, "Extra master failed")
+        for payload in [dict(action="poses", poses=["face", "extra:Back"]),
                         dict(action="mapping", zernio_profile="demo", account="demo_ig")]:
             require(client.post("/models/1/settings/", payload).status_code == 302,
                     "Settings save failed")
     profile = Profile.objects.get(pk=1)
-    require(profile.preferred_poses == ["face"] and profile.settings_events.count() == 2,
+    require(profile.preferred_poses == ["face", "extra:Back"] and profile.settings_events.count() == 2,
             "Settings history or defaults lost")
+    extra = profile.references.get(pose="extra:Back")
+    response = client.get(f"/models/1/references/{extra.original_id.hex}/download/")
+    require(response.status_code == 200, "Extra master unavailable")
+    reference_ids.extend([extra.original_id, hashlib.sha256(b"".join(response.streaming_content)).hexdigest()])
     reference_ids.extend([profile.instagramdraft.account, profile.instagramdraft.zernio_profile,
                           list(profile.settings_events.order_by("pk").values_list("actor_id", "action"))])
     asset = FileRecord.objects.get(state="ready", reference__isnull=True)

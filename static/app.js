@@ -73,7 +73,7 @@ if (window.DataTransfer) {
       ctx.fillText("Development sample · v" + version, 40, 375);
       canvas.toBlob(blob => {
         const files = new DataTransfer();
-        files.items.add(new File([blob], form.elements.pose.value + "-" + version + ".png", { type: "image/png" }));
+        files.items.add(new File([blob], "reference-" + version + ".png", { type: "image/png" }));
         form.elements.image.files = files.files;
       });
     });

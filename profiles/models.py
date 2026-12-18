@@ -41,9 +41,17 @@ class Pose(models.TextChoices):
     SMILE = "smile", "Smile"
 
 
+def reference_choices(profile, owner):
+    ready = set(profile.references.filter(original__owner=owner, original__state="ready")
+                .values_list("pose", flat=True))
+    return [(p.value, p.label) for p in Pose if p in ready] + [
+        (key, key.removeprefix("extra:")) for key in sorted(ready) if key.startswith("extra:")
+    ]
+
+
 class ReferenceVersion(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.PROTECT, related_name="references")
-    pose = models.CharField(max_length=16, choices=Pose)
+    pose = models.CharField(max_length=54)
     version = models.PositiveIntegerField()
     original = models.OneToOneField("media_assets.FileRecord", on_delete=models.PROTECT,
                                     related_name="reference")
@@ -52,7 +60,8 @@ class ReferenceVersion(models.Model):
         ordering = ["-version"]
         constraints = [
             models.UniqueConstraint(fields=["profile", "pose", "version"], name="unique_pose_version"),
-            models.CheckConstraint(condition=models.Q(pose__in=Pose.values, version__gt=0),
+            models.CheckConstraint(condition=models.Q(version__gt=0) & (
+                models.Q(pose__in=Pose.values) | models.Q(pose__regex=r"^extra:.+")),
                                    name="valid_reference_version"),
         ]
 
