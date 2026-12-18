@@ -3,7 +3,7 @@ import re
 from django.http import HttpResponse
 from django.utils.cache import add_never_cache_headers
 
-from .storage import MAX_BYTES
+from .storage import MAX_BYTES, MAX_VIDEO_BYTES
 
 
 class UploadLimitMiddleware:
@@ -18,12 +18,14 @@ class UploadLimitMiddleware:
                 r"/models/[1-9][0-9]{0,17}/references/", request.path_info
             )
             maximum = MAX_BYTES + 65536 if upload else 65536
+            if request.path_info == "/sources/":
+                maximum = MAX_VIDEO_BYTES + 65536
             try:
                 length = int(request.META.get("CONTENT_LENGTH") or 0)
             except ValueError:
                 length = -1
             if length < 0 or length > maximum:
-                response = HttpResponse("Upload too large. Choose a file up to 5 MiB.",
+                response = HttpResponse("Upload too large. Check the file size limit.",
                                         status=413, content_type="text/plain")
                 add_never_cache_headers(response)
                 return response

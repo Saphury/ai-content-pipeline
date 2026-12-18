@@ -11,6 +11,7 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    path("sources/sample/", media.video_sample, name="video_sample"),
     path("sources/", sources, name="sources"),
     path("sources/<uuid:pk>/preview/", media.retrieve, {"source": True}, name="source_preview"),
     path("sources/<uuid:pk>/download/", media.retrieve, {"source": True, "download": True}, name="source_download"),

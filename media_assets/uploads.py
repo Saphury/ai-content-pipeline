@@ -63,6 +63,11 @@ def cleanup_pending():
 def upload_image(owner, upload, *, attach_record=None):
     require_owner(owner)
     data, name, mime, width, height = inspect_upload(upload)
+    return save_original(owner, data, name, mime, width, height, attach_record=attach_record)
+
+
+def save_original(owner, data, name, mime, width, height, duration_ms=None, *, attach_record):
+    require_owner(owner)
     store = private_store()
     digest = hashlib.sha256(data).hexdigest()
     # The partial unique constraint also covers two simultaneous submissions.
@@ -70,7 +75,7 @@ def upload_image(owner, upload, *, attach_record=None):
         owner=owner, sha256=digest, defaults={
             "filename": name, "state": FileRecord.State.PENDING,
             "object_key": lambda: f"media/{uuid.uuid4().hex}", "size_bytes": len(data),
-            "content_type": mime, "width": width, "height": height,
+            "duration_ms": duration_ms, "content_type": mime, "width": width, "height": height,
         },
     )
     if not created:

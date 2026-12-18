@@ -12,6 +12,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 MAX_BYTES = 5 * 1024 * 1024
+MAX_VIDEO_BYTES = 25 * 1024 * 1024
 
 
 class StorageError(Exception):
@@ -57,7 +58,7 @@ class LocalStore:
     def read(self, key):
         with open(self.root / key, "rb", opener=lambda p, flags: os.open(
                 p, flags | os.O_NOFOLLOW)) as stream:
-            return stream.read(MAX_BYTES + 1)
+            return stream.read(MAX_VIDEO_BYTES + 1)
 
     @operation
     def remove(self, key):
@@ -94,7 +95,7 @@ class R2Store:
     @operation
     def read(self, key):
         with closing(self.client.get_object(Bucket=self.bucket, Key=key)["Body"]) as body:
-            return body.read(MAX_BYTES + 1)
+            return body.read(MAX_VIDEO_BYTES + 1)
 
     @operation
     def remove(self, key):

@@ -264,3 +264,5 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
 .source-layout summary { color:#145844; cursor:pointer; font-weight:600 }
 .source-layout input, .source-layout select { min-width:0; max-width:100% }
 .source-layout .ref-preview { margin-bottom:12px }
+.source-layout video { display:block; width:100%; aspect-ratio:16/9; background:#102b25; border-radius:12px }
+#video-sample { margin-left:12px }

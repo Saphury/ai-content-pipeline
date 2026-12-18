@@ -3,20 +3,22 @@
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/models/">Model profiles</a></nav>
 <section class="reference-heading">
-  <div class="label"><span>C1</span> Manual import</div>
+  <div class="label"><span>C2</span> Manual import</div>
   <h1>Source media</h1>
-  <p>Private to owner · {{ page.paginator.count }} image{{ page.paginator.count|pluralize }}</p>
+  <p>Private to owner · {{ page.paginator.count }} file{{ page.paginator.count|pluralize }}</p>
 </section>
 <div class="preferences source-layout">
 <section class="services editor">
-  <h2>Import an image</h2>
-  <p>Choose a still PNG or JPEG up to 5 MiB, 12 megapixels and 6,000 pixels per side. {% if not production %}Use sample images only.{% endif %}</p>
+  <h2>Import an image or video</h2>
+  <p>Choose a still PNG or JPEG up to 5 MiB, 12 megapixels and 6,000 pixels per side. {% if not production %}Use sample files only.{% endif %}</p>
+  <p>MP4 · H.264 with optional AAC audio · up to 25 MiB, 1080p and 2 minutes.</p>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {% if form.errors %}<p role="alert" class="ref-error">Check the details below and choose the file again.</p>{% endif %}
-    <label for="image">Original image</label>
-    <input type="file" id="image" name="image" accept="image/png,image/jpeg" required>
+    <label for="image">Original file</label>
+    <input type="file" id="image" name="image" accept="image/png,image/jpeg,video/mp4" required>
     {% if not production %}<button type="button" class="ref-sample" id="sample" data-source="{{ page.paginator.count|add:1 }}" hidden>Use sample image</button>{% endif %}
+    {% if not production %}<button type="button" id="video-sample" class="ref-sample" hidden>Use sample video</button>{% endif %}
     {{ form.as_div }}
     <p>Links are stored only. Importing does not start generation, publish content or mark it used.</p>
     <button class="submit">Import privately</button>
@@ -26,7 +28,12 @@
   <h2>Recent imports</h2>
   {% for item in page %}
   <article>
+    {% if item.original.duration_ms %}
+    <video controls playsinline preload="none" src="{% url 'source_preview' item.original_id %}" aria-label="{{ item.original.filename }}"></video>
+    <p>MP4 · {{ item.original.duration_seconds|floatformat:1 }} seconds</p>
+    {% else %}
     <a class="ref-preview" href="{% url 'source_preview' item.original_id %}"><img loading="lazy" src="{% url 'source_preview' item.original_id %}" alt="{{ item.original.filename }}"></a>
+    {% endif %}
     <strong>{{ item.profile.code }} · {{ item.profile.name }}</strong>
     <p>{{ item.get_route_display }} · Unused</p>
     <p>{{ item.get_platform_display }} · {{ item.original.created_at|date:"M j, Y · H:i T" }}</p>
@@ -40,7 +47,7 @@
       <a href="{% url 'source_download' item.original_id %}">Download original</a>
     </details>
   </article>
-  {% empty %}<p>Your authorized images will appear here with their model, source details and intended use.</p>{% endfor %}
+  {% empty %}<p>Your authorized files will appear here with their model, source details and intended use.</p>{% endfor %}
   <nav class="profile-nav">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>
 </section>
 </div>

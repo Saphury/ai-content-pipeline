@@ -11,7 +11,8 @@ from profiles.models import Profile
 from .images import InvalidImage
 from .models import Source
 from .storage import StorageError
-from .uploads import upload_image
+from .uploads import save_original, upload_image
+from .videos import inspect_video
 
 
 class ModelChoice(forms.ModelChoiceField):
@@ -23,7 +24,7 @@ class SourceForm(forms.ModelForm):
     profile = ModelChoice(Profile.objects.filter(active=True), label="Destination model")
     url = forms.URLField(required=False, label="Source URL (optional)", assume_scheme="https",
                          max_length=500)
-    authorized = forms.BooleanField(label="I have permission to use this image for the selected purpose.")
+    authorized = forms.BooleanField(label="I have permission to use this file for the selected purpose.")
 
     class Meta:
         model = Source
@@ -55,8 +56,12 @@ def sources(request):
 
         try:
             if list(request.FILES) != ["image"] or len(request.FILES.getlist("image")) != 1:
-                raise InvalidImage("Choose exactly one image.")
-            upload_image(request.user, request.FILES["image"], attach_record=attach)
+                raise InvalidImage("Choose one image or video.")
+            upload = request.FILES["image"]
+            if upload.name.lower().endswith(".mp4") or upload.content_type == "video/mp4":
+                save_original(request.user, *inspect_video(upload), attach_record=attach)
+            else:
+                upload_image(request.user, upload, attach_record=attach)
         except InvalidImage as exc:
             form.add_error(None, str(exc))
         except (DatabaseError, StorageError):

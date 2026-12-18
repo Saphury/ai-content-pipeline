@@ -2,6 +2,8 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
+**[C2 · Manual video import](docs/milestone-c.md#c2-manual-video-import)** awaits development review. Install FFmpeg and FFprobe (Debian package `ffmpeg`, including libx264 for samples) before running the setup, tests and recovery drill below. Apply migrations through media_assets 0005. Restore the matching code and database together.
+
 **[C1 · Manual source image import](docs/milestone-c.md)** was accepted in development. After local migration, open `http://127.0.0.1:3000/sources/` in Cloud Desktop. Use sample files only.
 
 **Milestone A accepted and closed. [B1 · Model profiles](docs/milestone-b.md) has passed owner acceptance testing. [B2 · Master references](docs/milestone-b.md#b2-review) was accepted in development. [B3 · Model settings](docs/milestone-b.md#b3-review) including extra master references was accepted in development. Milestone B is closed. Choose Master references to add named images and References & accounts to select preferred views.** Sign in at `http://127.0.0.1:3000/models/` inside Cloud Desktop after the setup below. Use fictional test data. Production remains on A5 with manual deployments.

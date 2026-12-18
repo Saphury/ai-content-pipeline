@@ -61,3 +61,33 @@ class SourceTests(TestCase):
             self.assertEqual(self.send().status_code, 503)
         self.assertFalse(Source.objects.exists())
         self.assertEqual(self.send(route="generate").status_code, 302)
+
+    def test_video(self):
+        data = self.client.get("/sources/sample/").content
+        clip = lambda: image(data, "clip.mp4", "video/mp4")
+        self.assertEqual(self.send(image=clip()).status_code, 302)
+        item = Source.objects.get()
+        self.assertEqual(item.original.duration_ms, 4000)
+        self.assertEqual(self.send(image=clip()).status_code, 400)
+        path = f"/sources/{item.original_id}/preview/"
+        self.assertRedirects(Client().get(path), "/login/")
+        self.assertEqual(self.client.get(path.replace("sources", "media")).status_code, 404)
+        response = self.client.get(path, HTTP_RANGE="bytes=5-20")
+        self.assertEqual(response.status_code, 206)
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertEqual(response.content, data[5:21])
+        self.assertEqual(self.client.get(path, HTTP_RANGE="bytes=-4").content, data[-4:])
+        self.assertEqual(self.client.get(path, HTTP_RANGE="bytes=99999999-").status_code, 416)
+        original = self.client.get(path.replace("preview", "download"))
+        self.assertEqual(b"".join(original.streaming_content), data)
+        self.assertTrue(item.original.events.filter(action="downloaded").exists())
+        with self.settings(PRODUCTION=True):
+            self.assertEqual(self.client.get("/sources/sample/").status_code, 404)
+
+    def test_video_validation(self):
+        data = self.client.get("/sources/sample/").content
+        for raw, mime in [(data, "image/png"), (data[:200], "video/mp4"), (b"bad", "video/mp4")]:
+            self.assertEqual(self.send(image=image(raw, "clip.mp4", mime)).status_code, 400)
+        self.assertEqual(self.client.post("/models/1/references/", dict(
+            pose="face", previous=0, image=image(data, "clip.mp4", "video/mp4"))).status_code, 400)
+        self.assertFalse(Source.objects.exists())

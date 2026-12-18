@@ -80,3 +80,26 @@ if (window.DataTransfer) {
     });
   });
 }
+
+const videoSample = document.querySelector("#video-sample");
+if (videoSample && window.DataTransfer) {
+  videoSample.hidden = false;
+  videoSample.addEventListener("click", async () => {
+    videoSample.disabled = true;
+    const field = document.querySelector("#image");
+    field.value = "";
+    try {
+      const color = ["blue", "green", "orange"][Number(sample.dataset.source) % 3];
+      const response = await fetch("/sources/sample/?color=" + color);
+      if (!response.ok || response.headers.get("Content-Type") !== "video/mp4") throw Error();
+      const files = new DataTransfer();
+      files.items.add(new File([await response.blob()], "sample.mp4", {type: "video/mp4"}));
+      field.files = files.files;
+      videoSample.textContent = "Use sample video";
+    } catch {
+      videoSample.textContent = "Sample failed. Try again";
+    } finally {
+      videoSample.disabled = false;
+    }
+  });
+}

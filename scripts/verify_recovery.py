@@ -164,6 +164,16 @@ def exercise(stage, port):
             "Source original changed")
     reference_ids.extend([source.pk, source.original_id,
                           source.original.events.get(action="uploaded", actor=owner).pk])
+    if stage == "seed":
+        from media_assets.videos import sample_clip
+        result = client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            rights="own", authorized="on", image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
+        require(result.status_code == 302, "Video import failed")
+    clip = Source.objects.get(profile_id=1, original__duration_ms=4000, route="generate")
+    response = client.get(f"/sources/{clip.original_id}/download/")
+    require(response.status_code == 200, "Video unavailable")
+    reference_ids.extend([clip.pk, clip.original_id, hashlib.sha256(b"".join(response.streaming_content)).hexdigest(),
+                          clip.original.events.get(action="uploaded", actor=owner).pk])
     asset = FileRecord.objects.get(state="ready", reference__isnull=True, source__isnull=True)
     creation = asset.events.get(action="uploaded", actor=owner)
     require(asset.owner_id == owner.pk, "Media ownership changed")

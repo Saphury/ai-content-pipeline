@@ -15,8 +15,23 @@ A source links its active destination, attribution, permission and route to a pr
 
 ## Remaining C work
 
-Video, ordered multi-file and carousel import, multi-selection, intentional reuse and production usage history remain pending. Bounded Instagram and TikTok retrieval requires provider terms, availability, pricing and cost checks first. Preserve manual import. No analysis, generation, publishing or live provider requests in C1.
+Ordered multi-file and carousel import, multi-selection, intentional reuse and production usage history remain pending. Bounded Instagram and TikTok retrieval requires provider terms, availability, pricing and cost checks first. Preserve manual import. No analysis, generation, publishing or live provider requests in C1.
 
 ## C1 evidence
 
 90 automated tests passed against local PostgreSQL. Chromium imported and previewed synthetic samples at 1280, 390 and 320 pixels. The disposable restart and restore drill matched source metadata, owner audit link and original bytes. Signed-out access redirected to login. The owner passed all C1 checks and accepted C1. Consolidate live R2 validation before production deployment.
+
+## C2 manual video import
+
+Development scope is one original MP4 per import. Temporary validation limits are 25 MiB, two minutes, at most 7,200 frames, up to 1,920 pixels per side and 2,073,600 pixels total. Use H.264 8-bit 4:2:0 with optional AAC audio. Unindexed or fragmented clips without duration and frame counts can fail validation. Other formats and multi-file imports remain deferred. Image limits are unchanged.
+
+FFprobe checks container metadata and FFmpeg decodes to a null output with external data references disabled. The checks run locally with timeouts. Originals remain unchanged. Use short clips if validation times out. Record the original duration in milliseconds. The file, source and upload event use the existing verified storage transaction. Check recent imports before retrying uncertain saves. Only owners can play or download. Each byte-range request verifies the full bounded original, so frequent seeking may increase storage reads. No automatic playback or provider access.
+
+1. Open Import media and choose Use sample video. Select an active model, Generation and ownership for the synthetic fixture. Confirm authorization and import.
+2. Play and seek the four-second clip. Verify duration, model, route, rights and unused status. Refresh and check playback again.
+3. Download and reimport the exact file. Expect duplicate rejection. Sign out and revisit the download URL. Expect login.
+4. Confirm earlier source images still preview. No generation, publication or platform import occurs.
+
+Three development sample variants are available. The sample button cycles by source count. Previously saved variants can trigger duplicate protection. Use only synthetic files. Before production validate private R2 playback, download, integrity and recovery together with outstanding B and C1 storage checks. Verify the deployment image and runtime limits first. Keep production deployments manual.
+
+C2 evidence — 92 automated tests passed on PostgreSQL. Chromium confirmed playback at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched video bytes, duration, source association and upload event. Live R2, production image build and owner review remain pending.

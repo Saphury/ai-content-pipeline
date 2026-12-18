@@ -13,6 +13,12 @@ class FileRecord(models.Model):
         READY = "ready", "Private"
         FAILED = "failed", "Upload failed"
 
+    duration_ms = models.PositiveIntegerField(null=True)
+
+    @property
+    def duration_seconds(self):
+        return (self.duration_ms or 0) / 1000
+
     width = models.PositiveIntegerField(null=True)
     height = models.PositiveIntegerField(null=True)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -35,7 +41,7 @@ class FileRecord(models.Model):
                 condition=models.Q(state="check") | (
                     models.Q(state__in=["pending", "ready", "failed"],
                              object_key__regex=r"^media/[0-9a-f]{32}$", size_bytes__gt=0,
-                             content_type__in=["image/jpeg", "image/png"],
+                             content_type__in=["image/jpeg", "image/png", "video/mp4"],
                              width__isnull=False, height__isnull=False, width__gt=0, height__gt=0)
                 ), name="valid_media_metadata",
             ),
