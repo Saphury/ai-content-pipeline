@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**[A5 · Hosting and deployment](docs/a5.md)** is in progress. A1 through A4 accepted, including live R2 validation. Keep Cloud Desktop development separate from Railway production. Stop before B.
+**[A5 · Hosting and deployment](docs/a5.md)** is ready for owner review. See the [acceptance record](docs/a5.md#owner-review). A1 through A4 accepted, including live R2 validation. Keep Cloud Desktop development separate from Railway production. Stop before B.
 
 ## Project documents
 

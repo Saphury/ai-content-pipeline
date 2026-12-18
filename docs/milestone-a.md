@@ -42,7 +42,7 @@ ai-content-pipeline/
 
 ## Acceptance record
 
-The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. The owner passed all A4 development checks. Live R2 passed. A4 accepted. Hosted verification remains open. Keep any unapproved external checks open.
+The private GitHub restore and A1 checks passed. The owner accepted A2. A3 migration, restart and isolated PostgreSQL recovery tests passed with synthetic data. The owner accepted A3. A4 passed local storage, simulated R2 and combined recovery checks. The owner passed all A4 development checks. Live R2 passed. A4 accepted. See the [hosted checks and remaining risks](a5.md#owner-review). Keep any unapproved external checks open.
 
 | Check | Evidence required |
 | --- | --- |

@@ -51,3 +51,13 @@ Prefer existing independent storage. Agree on retention, access, deletion and co
 5. Review differences and verify the intended recovery point. After approval, switch over, re-enable work gradually and monitor for duplicate actions. Record elapsed time, lost data, checks and outstanding decisions.
 
 Verify live backup settings separately in A5. Repeat the reconciliation drill with simulated providers as jobs and publishing become available.
+
+## A5 recovery evidence and operating procedure
+
+The isolated PostgreSQL 17 drill passed again after freeing temporary build space. A fresh restore matched the synthetic original byte for byte, retained owner and history, denied anonymous retrieval and restored no sessions. A4 separately verified [live test-bucket recovery](r2-validation.md). The production PostgreSQL 18 logical restore checked counts only. Neither drill establishes an off-provider production backup.
+
+Before storing real originals, designate encrypted storage controlled by the owner outside Railway and R2. Pause writes. Export using a private PostgreSQL 18 connection with pg_dump in custom format, excluding data for public.django_session and public.accounts_loginwindow. Encrypt immediately and check the archive inventory. Repeat weekly and before risky changes. Keep decryption keys separately.
+
+At each import and backup, copy ready R2 originals with a scoped reader. Preserve the object key, record ID, byte length and SHA-256 from the same database snapshot in an encrypted manifest. Compare the copied bytes against each digest. Treat absent or mismatched files as failures. Keep the last verified set until a replacement passes.
+
+For a drill, restore to an empty isolated database and a separate private bucket with restricted credentials. Obtain approval before creating resources. Match every object by its exact key and recompute each digest. Validate record ownership, audit links, authenticated download and signed-out denial. Record discrepancies and elapsed time. Keep production untouched until the owner approves a cutover.
