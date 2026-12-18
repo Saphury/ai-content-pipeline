@@ -17,7 +17,7 @@ One owner manages a shared catalog. Selection is explicit in each page URL so ed
 ## Reference and mapping sequence
 
 - B2 associates six approved originals per active profile by permanent profile key, pose and immutable reference version. Preserve bytes, history and private access. Test cross-profile access, replacement, recovery and separation from Foundation test media. Never regenerate the originals. Use synthetic fixtures until the safeguards in the [backlog](backlog.md) are met.
-- B3 adds model defaults, reusable prompts and captions, and configurable Zernio account associations. Verify separation and inactive handling without live integrations. Later D workflows should pin exact reference versions. No generation or account publishing in B.
+- B3 adds preferred reference categories, and configurable Zernio account associations. Verify separation and inactive handling without live integrations. Later D workflows should pin exact reference versions. No generation or account publishing in B.
 
 ## B1 evidence
 
@@ -46,15 +46,13 @@ For recovery, restore the reference table with media records, audit and private 
 
 ## B3 review
 
-Apply profiles migration 0004 in development. It adds empty preferences, saved text, draft mappings and a settings history. Existing profiles and original files stay in place. Restore these tables together with the corresponding profile and media data. No new credentials or services are needed.
+[Owner revision v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.2.md) supersedes the initial b3-review library scope. Apply profiles migrations through 0005 in development. The original text table remains mapped as ArchivedText for recovery only. No text editors, library routes or active text defaults remain. Preserve this table, profile data, references, mappings and history together in backups. Existing audit entries may mention earlier text saves.
 
-1. Open M01 → Defaults, library & accounts. Save a fictional prompt and caption as defaults. Edit the prompt and check both tabs after refreshing. Selecting a new default leaves the older text available. Select saved text to copy it.
-2. Choose any available reference views, save and reload. A model without references needs a sample upload under Master references first.
-3. Save fictional Zernio IDs demo01 and ig01. Expect Draft · Unverified. Switch to M03. Verify separation, try reusing the account ID and expect rejection. Save demo03 and ig03 instead. Clear M03's mapping and check M01 still has its draft.
-4. On an inactive test profile, verify view-only mode. Sign out and revisit the settings URL to check access protection.
+1. Choose M01 → References & accounts. Confirm only reference preferences, Instagram mapping and recent changes appear.
+2. Select available categories, save and refresh. If needed, add a sample master image first. Check that clearing selections persists too. Preferred categories follow the latest version. D will record exact versions used.
+3. Save fictional Zernio IDs demo01 and ig01. Confirm Draft · Unverified. Switch to M03 and verify isolation. Reusing ig01 with demo03 should fail. Save demo03 and ig03, clear M03's mapping and verify M01 is unchanged.
+4. Check recent changes after sign-in, inactive profile view-only behavior and signed-out protection.
 
-One default per text type is optional. Titles are unique within each model and type, ignoring case. Preferred views follow the latest saved versions. Milestone D must pin specific versions on submission. The five latest settings events show actions without copying saved text or IDs into the log. These edits do not implement versioned prompt templates.
+Each model can reserve one Instagram destination. Both IDs must be unique within their respective columns. Publishing verification remains deferred. No production changes. Stop before C for owner review.
 
-Each model can reserve one Instagram destination. Both ID fields are unique across models within their respective columns. Treat them as provisional until provider validation in the publishing milestone. No API calls, credentials, shared publishing library or publishing controls. Production stays on A5. Rotate exposed credentials and establish independent backup retention before valuable production content.
-
-85 automated PostgreSQL tests passed. Chromium saved a default prompt and draft mapping at 1280, 390 and 320 pixels. An isolated restart and restore drill matched preferred text, reference selections, draft IDs and settings history with synthetic data. No live provider tests.
+Revised review evidence — 85 PostgreSQL tests passed. Chromium checked the simplified page and draft save at 1280, 390 and 320 pixels. Synthetic restart and restore checks preserved category selections, mappings and audit history.

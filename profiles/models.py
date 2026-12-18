@@ -57,19 +57,17 @@ class ReferenceVersion(models.Model):
         ]
 
 
-class SavedText(models.Model):
-    class Kind(models.TextChoices):
-        PROMPT = "prompt", "Prompt"
-        CAPTION = "caption", "Caption"
+class ArchivedText(models.Model):
+    """Pre-revision B3 data retained for database recovery only."""
 
-    profile = models.ForeignKey(Profile, on_delete=models.PROTECT, related_name="texts")
-    kind = models.CharField(max_length=10, choices=Kind)
+    profile = models.ForeignKey(Profile, on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=10)
     title = models.CharField(max_length=100)
     body = models.TextField(max_length=10000)
     preferred = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["kind", "-preferred", "title"]
+        db_table = "profiles_savedtext"
         constraints = [
             models.UniqueConstraint("profile", "kind", Lower("title"), name="unique_model_text"),
             models.UniqueConstraint(fields=["profile", "kind"], condition=models.Q(preferred=True),

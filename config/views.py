@@ -18,7 +18,7 @@ REQUIRED_TABLES = (
     "accounts_loginwindow", "accounts_user", "django_session",
     "media_assets_filerecord", "audit_auditevent",
     "profiles_profile", "profiles_profilechange", "profiles_referenceversion",
-    "profiles_savedtext", "profiles_instagramdraft", "profiles_settingsevent",
+    "profiles_instagramdraft", "profiles_settingsevent",
 )
 
 

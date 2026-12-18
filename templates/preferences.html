@@ -5,34 +5,12 @@
 <section class="reference-heading">
   <div class="label"><span>{{ profile.code }}</span> Model settings</div>
   <h1>{{ profile.name }}</h1>
-  <p>{% if profile.active %}Private library and defaults{% else %}Inactive · View only{% endif %}</p>
+  <p>{% if profile.active %}References &amp; accounts{% else %}Inactive · View only{% endif %}</p>
 </section>
 {% if saved %}<p role="status">Changes saved for {{ profile.code }}.</p>{% endif %}
 <div class="preferences">
-<section class="services editor">
-  <nav class="profile-nav">
-    <a href="{% url 'preferences' profile.pk 'prompt' %}" {% if kind == 'prompt' %}aria-current="page"{% endif %}>Prompts</a>
-    <a href="{% url 'preferences' profile.pk 'caption' %}" {% if kind == 'caption' %}aria-current="page"{% endif %}>Captions</a>
-  </nav>
-  {% if profile.active %}
-  <h3>{% if editing %}Edit{% else %}New{% endif %} {{ kind }}</h3>
-  <form method="post">{% csrf_token %}{{ text.as_div }}
-    <button class="submit" name="action" value="text">Save {{ kind }}</button>
-  </form>
-  {% if editing %}<a class="master-link" href="{% url 'preferences' profile.pk kind %}">Cancel edit</a>{% endif %}
-  {% endif %}
-  <h3>Saved {{ kind }}s</h3>
-  {% for entry in entries %}
-  <article>
-    <strong>{{ entry.title }}</strong>{% if entry.preferred %} · Default{% endif %}
-    <pre>{{ entry.body }}</pre>
-    {% if profile.active %}<a href="{% url 'edit_text' profile.pk kind entry.pk %}">Edit</a>{% endif %}
-  </article>
-  {% empty %}<p>No {{ kind }}s saved yet.</p>{% endfor %}
-</section>
-<aside>
   <section class="services editor">
-    <h2>Reference defaults</h2>
+    <h2>Preferred reference categories</h2>
     {% if poses.fields.poses.choices %}
     <p>Use the latest version of each selected view.</p>
     <form method="post">{% csrf_token %}<fieldset {% if not profile.active %}disabled{% endif %}>{{ poses.as_div }}</fieldset>
@@ -49,9 +27,9 @@
     </form>
     {% if draft and profile.active %}<form method="post">{% csrf_token %}<button class="master-link" name="action" value="unlink">Clear mapping</button></form>{% endif %}
   </section>
-  <section class="services editor"><h2>Recent changes</h2>
+</div>
+<section class="services editor"><h2>Recent changes</h2>
     {% for event in events %}<p>{{ event.action }}<br>{{ event.recorded_at|date:"M j, Y · H:i T" }}</p>{% empty %}<p>No changes yet.</p>{% endfor %}
   </section>
-</aside>
-</div>
+
 {% endblock %}

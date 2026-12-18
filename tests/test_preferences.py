@@ -4,15 +4,14 @@ from tempfile import TemporaryDirectory
 from django.test import Client, TestCase
 
 from accounts.models import User
-from profiles.models import InstagramDraft, Profile, SavedText, SettingsEvent
+from profiles.models import InstagramDraft, Profile, SettingsEvent
 from .test_media import image
 
 
 class Preferences(TestCase):
-    url = "/models/1/settings/prompt/"
-    other = "/models/3/settings/prompt/"
-    caption = "/models/1/settings/caption/"
-    data = dict(action="text", title="Sun", body="<script>test</script>", preferred="on")
+    url = "/models/1/settings/"
+    other = "/models/3/settings/"
+    data = dict(action="poses")
 
     def setUp(self):
         self.owner = User.objects.create_user("owner", is_owner=True)
@@ -26,21 +25,18 @@ class Preferences(TestCase):
         self.client.force_login(User.objects.create_user("other"))
         self.assertEqual(self.client.get(self.url).status_code, 403)
 
-    def test_defaults_and_scope(self):
-        for path in [self.url, self.other, self.caption]:
-            self.assertRedirects(self.client.post(path, self.data), path + "?saved=text")
-        first = SavedText.objects.get(profile_id=1, kind="prompt")
-        for path in [self.other, self.caption]:
-            self.assertEqual(self.client.post(f"{path}{first.pk}/", self.data).status_code, 404)
-        self.client.post(self.url, dict(self.data, title="Moon"))
-        self.assertEqual(SavedText.objects.filter(preferred=True).count(), 3)
-        self.assertEqual(self.client.post(self.url, dict(self.data, title="sun")).status_code, 400)
-        self.assertTrue(SavedText.objects.get(title="Moon").preferred)
-        self.assertContains(self.client.get(self.url), "&lt;script&gt;")
-        self.client.post(f"{self.url}{first.pk}/", dict(self.data, body="New body"))
-        self.assertFalse(SavedText.objects.get(title="Moon").preferred)
-        self.assertNotContains(self.client.get(self.other), "New body")
-        self.assertEqual(SettingsEvent.objects.filter(actor=self.owner).count(), 5)
+    def test_retired_library(self):
+        SettingsEvent.objects.create(profile_id=1, actor=self.owner, action="Prompt saved · #1")
+        page = self.client.get(self.url)
+        self.assertContains(page, "Prompt saved · #1")
+        self.assertNotContains(page, "Save prompt")
+        self.assertNotContains(page, "Save caption")
+        for suffix in ("prompt/", "caption/", "prompt/1/", "caption/1/"):
+            path = self.url + suffix
+            self.assertEqual(self.client.get(path).status_code, 404)
+            self.assertEqual(self.client.post(path, {"action": "text"}).status_code, 404)
+        self.assertEqual(self.client.post(self.url, {"action": "text"}).status_code, 403)
+        self.assertEqual(SettingsEvent.objects.count(), 1)
 
     def test_draft(self):
         data = dict(action="mapping", zernio_profile="test01", account="ig01")

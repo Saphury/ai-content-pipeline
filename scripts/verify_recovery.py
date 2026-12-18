@@ -131,19 +131,14 @@ def exercise(stage, port):
     from profiles.models import Profile
 
     if stage == "seed":
-        for kind in ("prompt", "caption"):
-            result = client.post(f"/models/1/settings/{kind}/", dict(
-                action="text", title="Demo", body=kind, preferred="on"))
-            require(result.status_code == 302, "Library save failed")
         for payload in [dict(action="poses", poses=["face"]),
                         dict(action="mapping", zernio_profile="demo", account="demo_ig")]:
-            require(client.post("/models/1/settings/prompt/", payload).status_code == 302,
+            require(client.post("/models/1/settings/", payload).status_code == 302,
                     "Settings save failed")
     profile = Profile.objects.get(pk=1)
-    require(profile.preferred_poses == ["face"] and profile.settings_events.count() == 4,
+    require(profile.preferred_poses == ["face"] and profile.settings_events.count() == 2,
             "Settings history or defaults lost")
     reference_ids.extend([profile.instagramdraft.account, profile.instagramdraft.zernio_profile,
-                          list(profile.texts.filter(preferred=True).values_list("kind", "title", "body")),
                           list(profile.settings_events.order_by("pk").values_list("actor_id", "action"))])
     asset = FileRecord.objects.get(state="ready", reference__isnull=True)
     creation = asset.events.get(action="uploaded", actor=owner)

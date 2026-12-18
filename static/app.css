@@ -250,14 +250,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
 .ref-card input[type=file] { width: 100%; font-size: 13px; margin: 16px 0 6px }
 .ref-card .submit { margin-top: 8px; padding: 11px; font-size: 15px }
 
-.preferences { display:grid; grid-template-columns: 1.4fr 1fr; gap:18px; align-items:start; overflow-wrap:anywhere }
-.preferences aside { display:grid; gap:18px; grid-template-columns:minmax(0,1fr); min-width:0 }
+.preferences { display:grid; grid-template-columns: 1fr 1fr; gap:18px; align-items:start; overflow-wrap:anywhere }
 .preferences fieldset { border:none; padding:0; margin:0; min-width:0 }
-.preferences textarea { width:100%; padding:12px; border:1px solid #b4c8c0; border-radius:9px; font:inherit; resize:vertical }
 .preferences input[type=checkbox] { width:auto; accent-color:#145844 }
-.preferences [aria-current] { border-bottom:3px solid #145844; padding-bottom:5px }
-.preferences article { margin-top:16px; border-top:1px solid #dde5e1; padding-top:16px }
-.preferences pre { white-space:pre-wrap; font:inherit; line-height:1.5; user-select:all; max-height:16rem; overflow:auto }
 @media(max-width:720px) {
   .preferences { grid-template-columns:minmax(0,1fr) }
   .preferences .editor { padding:18px }
