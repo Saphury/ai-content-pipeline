@@ -1,3 +1,4 @@
+from profiles.preferences import preferences
 from profiles.views import workspace, references
 from django.urls import path, re_path
 
@@ -9,6 +10,8 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/settings/(?P<kind>prompt|caption)/$", preferences, name="preferences"),
+    re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/settings/(?P<kind>prompt|caption)/(?P<item>[1-9][0-9]{0,17})/$", preferences, name="edit_text"),
     re_path(reference_path + "$", references, name="references"),
     re_path(original_path + "preview/$", media.retrieve, name="reference_preview"),
     re_path(original_path + "download/$", media.retrieve, {"download": True}, name="reference_download"),

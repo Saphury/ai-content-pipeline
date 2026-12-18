@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**Milestone A accepted and closed. [B1 · Model profiles](docs/milestone-b.md) has passed owner acceptance testing. [B2 · Master references](docs/milestone-b.md#b2-review) was accepted in development. Choose a profile and open Master references.** Sign in at `http://127.0.0.1:3000/models/` inside Cloud Desktop after the setup below. Use fictional test data. Production remains on A5 with manual deployments.
+**Milestone A accepted and closed. [B1 · Model profiles](docs/milestone-b.md) has passed owner acceptance testing. [B2 · Master references](docs/milestone-b.md#b2-review) was accepted in development. [B3 · Model settings](docs/milestone-b.md#b3-review) is ready for development review. Choose a profile and open Defaults, library & accounts.** Sign in at `http://127.0.0.1:3000/models/` inside Cloud Desktop after the setup below. Use fictional test data. Production remains on A5 with manual deployments.
 
 - [Approved addendum v1.1](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.1.md) and [technical backlog](docs/backlog.md)
 

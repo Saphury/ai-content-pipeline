@@ -8,6 +8,7 @@ class Profile(models.Model):
     id = models.BigAutoField(primary_key=True)
     name = models.CharField(max_length=100)
     active = models.BooleanField(default=True)
+    preferred_poses = models.JSONField(default=list, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -54,3 +55,42 @@ class ReferenceVersion(models.Model):
             models.CheckConstraint(condition=models.Q(pose__in=Pose.values, version__gt=0),
                                    name="valid_reference_version"),
         ]
+
+
+class SavedText(models.Model):
+    class Kind(models.TextChoices):
+        PROMPT = "prompt", "Prompt"
+        CAPTION = "caption", "Caption"
+
+    profile = models.ForeignKey(Profile, on_delete=models.PROTECT, related_name="texts")
+    kind = models.CharField(max_length=10, choices=Kind)
+    title = models.CharField(max_length=100)
+    body = models.TextField(max_length=10000)
+    preferred = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["kind", "-preferred", "title"]
+        constraints = [
+            models.UniqueConstraint("profile", "kind", Lower("title"), name="unique_model_text"),
+            models.UniqueConstraint(fields=["profile", "kind"], condition=models.Q(preferred=True),
+                                    name="one_default_per_kind"),
+        ]
+
+
+class InstagramDraft(models.Model):
+    profile = models.OneToOneField(Profile, on_delete=models.PROTECT)
+    zernio_profile = models.CharField(max_length=128)
+    account = models.CharField(max_length=128)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(Lower("zernio_profile"), name="unique_zernio_profile"),
+            models.UniqueConstraint(Lower("account"), name="unique_instagram_account"),
+        ]
+
+
+class SettingsEvent(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.PROTECT, related_name="settings_events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=80)
+    recorded_at = models.DateTimeField(auto_now_add=True)

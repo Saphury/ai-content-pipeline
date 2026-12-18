@@ -43,3 +43,18 @@ For recovery, restore the reference table with media records, audit and private 
 ### Evidence
 
 80 automated tests passed with PostgreSQL, including simulated R2, corruption, stale replacements, access control and failed writes. Chromium used disposable data to verify upload, replacement and old-version download at 1280, 390 and 320 pixels. The isolated restart and restore drill verified both synthetic face versions, audit links, exact original bytes, profile isolation and signed-out denial. The owner accepted B2 in development at b2-review. B2 live R2 testing and production deployment remain pending.
+
+## B3 review
+
+Apply profiles migration 0004 in development. It adds empty preferences, saved text, draft mappings and a settings history. Existing profiles and original files stay in place. Restore these tables together with the corresponding profile and media data. No new credentials or services are needed.
+
+1. Open M01 → Defaults, library & accounts. Save a fictional prompt and caption as defaults. Edit the prompt and check both tabs after refreshing. Selecting a new default leaves the older text available. Select saved text to copy it.
+2. Choose any available reference views, save and reload. A model without references needs a sample upload under Master references first.
+3. Save fictional Zernio IDs demo01 and ig01. Expect Draft · Unverified. Switch to M03. Verify separation, try reusing the account ID and expect rejection. Save demo03 and ig03 instead. Clear M03's mapping and check M01 still has its draft.
+4. On an inactive test profile, verify view-only mode. Sign out and revisit the settings URL to check access protection.
+
+One default per text type is optional. Titles are unique within each model and type, ignoring case. Preferred views follow the latest saved versions. Milestone D must pin specific versions on submission. The five latest settings events show actions without copying saved text or IDs into the log. These edits do not implement versioned prompt templates.
+
+Each model can reserve one Instagram destination. Both ID fields are unique across models within their respective columns. Treat them as provisional until provider validation in the publishing milestone. No API calls, credentials, shared publishing library or publishing controls. Production stays on A5. Rotate exposed credentials and establish independent backup retention before valuable production content.
+
+85 automated PostgreSQL tests passed. Chromium saved a default prompt and draft mapping at 1280, 390 and 320 pixels. An isolated restart and restore drill matched preferred text, reference selections, draft IDs and settings history with synthetic data. No live provider tests.
