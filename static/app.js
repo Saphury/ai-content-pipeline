@@ -49,3 +49,33 @@ if (sample && window.DataTransfer) {
     });
   });
 }
+
+// Synthetic reference fixtures exist only on development pages.
+if (window.DataTransfer) {
+  document.querySelectorAll(".ref-sample").forEach((button, index) => {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const form = button.form;
+      const version = Number(form.elements.previous.value) + 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 480;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "hsl(" + (165 + index * 36 + version * 12) + " 44% 26%)";
+      ctx.fillRect(0, 0, 640, 480);
+      ctx.fillStyle = "#c6f0cf";
+      ctx.beginPath();
+      ctx.arc(530, 80, 55 + version % 30, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText(button.dataset.caption, 40, 320);
+      ctx.font = "24px sans-serif";
+      ctx.fillText("Development sample · v" + version, 40, 375);
+      canvas.toBlob(blob => {
+        const files = new DataTransfer();
+        files.items.add(new File([blob], form.elements.pose.value + "-" + version + ".png", { type: "image/png" }));
+        form.elements.image.files = files.files;
+      });
+    });
+  });
+}

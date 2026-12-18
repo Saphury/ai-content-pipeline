@@ -108,7 +108,27 @@ def exercise(stage, port):
         require(client.post("/media/upload/", {"image": fixture}).status_code == 302,
                 "Private upload failed")
         require(client.post("/check/save/").status_code == 302, "Save failed")
-    asset = FileRecord.objects.get(state="ready")
+    from profiles.models import ReferenceVersion
+
+    reference_ids = []
+    for previous, color in enumerate(("blue", "orange")):
+        sample = BytesIO()
+        Image.new("RGB", (64, 48), color).save(sample, "PNG")
+        if stage == "seed":
+            upload = SimpleUploadedFile("pose.png", sample.getvalue(), "image/png")
+            result = client.post("/models/1/references/", {
+                "pose": "face", "previous": previous, "image": upload,
+            })
+            require(result.status_code == 302, "Master upload failed")
+        ref = ReferenceVersion.objects.get(profile_id=1, pose="face", version=previous + 1)
+        path = f"/models/1/references/{ref.original_id.hex}/download/"
+        require(client.get(path.replace("/1/", "/3/")).status_code == 404, "Cross-profile read")
+        require(Client(HTTP_HOST="127.0.0.1").get(path).status_code == 302, "Anonymous master read")
+        download = client.get(path)
+        require(b"".join(download.streaming_content) == sample.getvalue(), "Master mismatch")
+        reference_ids.extend([ref.pk, ref.original_id, ref.original.sha256,
+                              ref.original.events.get(action="uploaded", actor=owner).pk])
+    asset = FileRecord.objects.get(state="ready", reference__isnull=True)
     creation = asset.events.get(action="uploaded", actor=owner)
     require(asset.owner_id == owner.pk, "Media ownership changed")
     path = f"/media/{asset.id}/download/"
@@ -126,6 +146,7 @@ def exercise(stage, port):
     snapshot = [owner.pk, owner.username, record.pk, record.created_at, record.filename,
                 record.object_key, record.content_type, record.size_bytes, record.sha256,
                 record.state, event.pk, event.action, event.occurred_at]
+    snapshot.extend(reference_ids)
     snapshot.extend([asset.pk, asset.object_key, asset.created_at, asset.sha256,
                      asset.width, asset.height, asset.size_bytes, asset.filename,
                      asset.content_type, creation.pk, creation.occurred_at])

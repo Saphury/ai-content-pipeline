@@ -14,7 +14,7 @@ Follow [development setup](../README.md). Run migrations once per development da
 
 One owner manages a shared catalog. Selection is explicit in each page URL so editing one tab cannot change another tab's target. Each edit and its history entry commit together. Only the last five saved changes are displayed. Seeded names originate in the migration. Numeric PostgreSQL keys render as permanent M codes, can have gaps and never use 2. There is no delete route. Inactive profiles remain available for management. Later jobs must recheck active status. Test with `uv run --locked --env-file .env python manage.py test --shuffle`.
 
-## Remaining steps proposed for review
+## Reference and mapping sequence
 
 - B2 associates six approved originals per active profile by permanent profile key, pose and immutable reference version. Preserve bytes, history and private access. Test cross-profile access, replacement, recovery and separation from Foundation test media. Never regenerate the originals. Use synthetic fixtures until the safeguards in the [backlog](backlog.md) are met.
 - B3 adds model defaults, reusable prompts and captions, and configurable Zernio account associations. Verify separation and inactive handling without live integrations. Later D workflows should pin exact reference versions. No generation or account publishing in B.
@@ -22,3 +22,24 @@ One owner manages a shared catalog. Selection is explicit in each page URL so ed
 ## B1 evidence
 
 73 automated tests passed on isolated PostgreSQL. Chromium completed sign-in, selection, status changes, creation and width checks at 1280, 390 and 320 pixels on a disposable database. Development migrations applied and the migration check passed. Anonymous access redirected to login. The owner confirmed all ten development acceptance checks passed at b1-review, including M02 retirement, stable identifiers, status persistence, history, duplicate prevention, profile separation and signed-out access denial. No production changes.
+
+## B2 review
+
+Use the development server from the [README](../README.md). Run the standard migration command to apply profiles 0003. No new services, dependencies or settings. No production release. Use synthetic images only.
+
+1. Open Manage models, Bailey Hayes, Master references. Use sample image then Save reference in each of the six categories. Verify 6 of 6 after refresh.
+2. Choose another sample under Face close-up. Replace it. Open File details and download both versions. Confirm the two different version labels in the downloaded images. Reuploading one of them should be rejected.
+3. Open Allison Bennett. Confirm no Bailey images appear. Save one sample here. Confirm the first model retains its six categories and history. The Foundation gallery should contain neither model's images.
+4. Copy a download link to a private window. Expect sign-in. Inactive profiles allow viewing existing versions only.
+
+### Design and limits
+
+Each successful upload creates a new immutable-in-the-UI association between a permanent profile ID, one of six poses, a sequential version and a unique private file. Latest successful version wins. Preserve all previous originals. The profile row lock and expected prior version prevent stale replacements. Storage verification, audit and association complete before the new version becomes visible. Interrupted pending objects use the existing cleanup procedure. File IDs, counts and checksums stay in the database. Never treat a preview or temporary URL as a master.
+
+The existing owner-wide duplicate rule rejects identical bytes even under another category, profile or Foundation upload. No deletion or promotion of previous versions is included. One still PNG or JPEG per submission, 5 MiB, 12 MP and 6,000 pixels per side. Batch uploads, WebP and limit revisions remain in the backlog. Future generation must check active status and pin explicit versions. B2 performs no generation or provider selection.
+
+For recovery, restore the reference table with media records, audit and private originals. Never run a pre-B2 build against a populated B2 database because its gallery cannot distinguish references. Use a matching snapshot and code revision.
+
+### Evidence
+
+80 automated tests passed with PostgreSQL, including simulated R2, corruption, stale replacements, access control and failed writes. Chromium used disposable data to verify upload, replacement and old-version download at 1280, 390 and 320 pixels. The isolated restart and restore drill verified both synthetic face versions, audit links, exact original bytes, profile isolation and signed-out denial. B2 live R2, production deployment and owner acceptance remain untested.

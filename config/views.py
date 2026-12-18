@@ -17,6 +17,7 @@ from media_assets.services import owner_check, save_check
 REQUIRED_TABLES = (
     "accounts_loginwindow", "accounts_user", "django_session",
     "media_assets_filerecord", "audit_auditevent",
+    "profiles_profile", "profiles_profilechange", "profiles_referenceversion",
 )
 
 

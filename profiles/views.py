@@ -1,10 +1,13 @@
 from django import forms
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from .models import Profile, ProfileChange
+from media_assets.images import InvalidImage
+from media_assets.storage import StorageError
+from media_assets.uploads import upload_image
+from .models import Pose, Profile, ProfileChange, ReferenceVersion
 
 
 class ProfileForm(forms.Form):
@@ -42,3 +45,46 @@ def workspace(request, pk=None):
         "profiles": Profile.objects.all(), "selected": profile, "form": form,
         "changes": profile.changes.order_by("-id")[:5] if profile else [],
     })
+
+
+@never_cache
+@require_http_methods(["GET", "POST", "HEAD"])
+def references(request, profile_id):
+    profile = get_object_or_404(Profile, pk=profile_id)
+    error, status = "", 200
+    if request.method == "POST":
+        pose = request.POST.get("pose")
+
+        def reserve(record):
+            current = Profile.objects.select_for_update().get(pk=profile.pk)
+            latest = current.references.filter(pose=pose).first()
+            previous = latest.version if latest else 0
+            if not current.active or request.POST.get("previous") != str(previous):
+                raise InvalidImage("The profile or reference changed. Refresh before uploading.")
+            ReferenceVersion.objects.create(profile=current, pose=pose, version=previous + 1,
+                                            original=record)
+
+        try:
+            if not profile.active or pose not in Pose.values:
+                raise InvalidImage("Choose an active profile and a valid reference category.")
+            if list(request.FILES) != ["image"] or len(request.FILES.getlist("image")) != 1:
+                raise InvalidImage("Choose exactly one image.")
+            upload_image(request.user, request.FILES["image"], attach_reference=reserve)
+        except InvalidImage as exc:
+            error, status = str(exc), 400
+        except (StorageError, DatabaseError):
+            error, status = "Save unconfirmed. Check the current version before retrying.", 503
+        else:
+            return redirect(request.path + "#" + pose)
+
+    groups = {pose: [] for pose in Pose}
+    for ref in profile.references.select_related("original").filter(
+        original__owner=request.user, original__state="ready"
+    ):
+        groups[ref.pose].append(ref)
+    slots = [(pose, versions[0] if versions else None, versions[1:])
+             for pose, versions in groups.items()]
+    return render(request, "references.html", {
+        "profile": profile, "slots": slots, "error": error,
+        "count": sum(bool(items) for items in groups.values()),
+    }, status=status)

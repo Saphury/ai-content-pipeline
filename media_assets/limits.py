@@ -1,3 +1,5 @@
+import re
+
 from django.http import HttpResponse
 from django.utils.cache import add_never_cache_headers
 
@@ -12,7 +14,10 @@ class UploadLimitMiddleware:
 
     def __call__(self, request):
         if request.method == "POST":
-            maximum = MAX_BYTES + 65536 if request.path_info == "/media/upload/" else 65536
+            upload = request.path_info == "/media/upload/" or re.fullmatch(
+                r"/models/[1-9][0-9]{0,17}/references/", request.path_info
+            )
+            maximum = MAX_BYTES + 65536 if upload else 65536
             try:
                 length = int(request.META.get("CONTENT_LENGTH") or 0)
             except ValueError:

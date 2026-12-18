@@ -8,7 +8,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from audit.models import AuditEvent
-from .images import inspect_upload
+from .images import InvalidImage, inspect_upload
 from .models import FileRecord
 from .storage import KeyOccupied, R2Store, StorageError, private_store
 
@@ -18,9 +18,12 @@ def require_owner(owner):
         raise PermissionDenied
 
 
-def ready_images(owner):
+def ready_images(owner, *, profile_id=None):
     require_owner(owner)
-    return FileRecord.objects.filter(owner=owner, state=FileRecord.State.READY).order_by("-created_at")
+    images = FileRecord.objects.filter(owner=owner, state=FileRecord.State.READY).order_by("-created_at")
+    if profile_id is None:
+        return images.filter(reference__isnull=True)
+    return images.filter(reference__profile_id=profile_id)
 
 
 def verified_bytes(store, record):
@@ -54,7 +57,7 @@ def cleanup_pending():
         discard_pending(pk, store)
 
 
-def upload_image(owner, upload):
+def upload_image(owner, upload, *, attach_reference=None):
     require_owner(owner)
     data, name, mime, width, height = inspect_upload(upload)
     store = private_store()
@@ -70,17 +73,22 @@ def upload_image(owner, upload):
     if not created:
         if record.state == FileRecord.State.PENDING:
             raise StorageError
+        if attach_reference or hasattr(record, "reference"):
+            raise InvalidImage("This file is already saved. Choose a different original.")
         verified_bytes(store, record)
         return record
     try:
         with transaction.atomic():
             record = FileRecord.objects.select_for_update().get(pk=record.pk, state="pending")
+            # Reserve the version in the same transaction as the audit event.
+            if attach_reference:
+                attach_reference(record)
             store.put(record.object_key, data, mime)
             verified_bytes(store, record)
             record.state = FileRecord.State.READY
             record.save(update_fields=["state"])
             log(record, AuditEvent.Action.UPLOADED)
-    except KeyOccupied:
+    except (KeyOccupied, InvalidImage):
         discard_pending(record.pk, store, occupied=True)
         raise
     except (StorageError, DatabaseError):
@@ -89,8 +97,8 @@ def upload_image(owner, upload):
     return record
 
 
-def fetch_image(owner, pk, *, download=False):
-    record = ready_images(owner).filter(pk=pk).first()
+def fetch_image(owner, pk, *, download=False, profile_id=None):
+    record = ready_images(owner, profile_id=profile_id).filter(pk=pk).first()
     if not record:
         raise Http404
     data = verified_bytes(private_store(), record)

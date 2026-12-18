@@ -14,6 +14,7 @@
     {% endfor %}
   </nav>
   <section class="services editor">
+    {% if selected %}<a class="master-link" href="{% url 'references' selected.pk %}">Master references →</a>{% endif %}
     <h2>{% if selected %}{{ selected.code }} · {{ selected.name }}{% else %}New profile{% endif %}</h2>
     <p>{% if selected %}The identifier stays the same when you rename a profile.{% else %}A permanent identifier is assigned when you save.{% endif %}</p>
     <form method="post">

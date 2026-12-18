@@ -1,0 +1,7 @@
+<div class="ref-info">
+  <b>v{{ ref.version }} · {{ ref.original.filename }}</b>
+  <div>{{ ref.original.width }} × {{ ref.original.height }} · {{ ref.original.size_bytes|filesizeformat }}</div>
+  <div>{{ ref.original.created_at|date:"j M Y · H:i" }} UTC</div>
+  <small>SHA-256 {{ ref.original.sha256 }}</small>
+  <a href="{% url 'reference_download' profile.pk ref.original_id.hex %}">Download original v{{ ref.version }}</a>
+</div>

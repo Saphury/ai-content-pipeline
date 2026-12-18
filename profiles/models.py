@@ -29,3 +29,28 @@ class ProfileChange(models.Model):
     name = models.CharField(max_length=100)
     active = models.BooleanField()
     recorded_at = models.DateTimeField(auto_now_add=True)
+
+
+class Pose(models.TextChoices):
+    UPPER = "upper", "Upper body"
+    FACE = "face", "Face close-up"
+    FULL = "full", "Full body"
+    THREE_QUARTER = "three-quarter", "Three-quarter"
+    SIDE = "side", "Side profile"
+    SMILE = "smile", "Smile"
+
+
+class ReferenceVersion(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.PROTECT, related_name="references")
+    pose = models.CharField(max_length=16, choices=Pose)
+    version = models.PositiveIntegerField()
+    original = models.OneToOneField("media_assets.FileRecord", on_delete=models.PROTECT,
+                                    related_name="reference")
+
+    class Meta:
+        ordering = ["-version"]
+        constraints = [
+            models.UniqueConstraint(fields=["profile", "pose", "version"], name="unique_pose_version"),
+            models.CheckConstraint(condition=models.Q(pose__in=Pose.values, version__gt=0),
+                                   name="valid_reference_version"),
+        ]
