@@ -1,8 +1,11 @@
 <section class="services samples" id="samples">
   <h2>Simulated previews · {{ samples|length }}</h2>
-  <p>Fictional examples only. Your profile or link was never contacted. Missing metrics appear last. Selections stay on this page and never import files or record usage.</p>
+  <p>Fictional examples only. Your profile or link was never contacted. Missing metrics appear last. Only an explicit sample import saves files. Usage stays unchanged.</p>
   {% if samples %}
-  <form autocomplete="off">
+  <form method="post" action="#samples" autocomplete="off">
+    {% csrf_token %}
+    {% for field in form %}<input type="hidden" name="{{ field.name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
+    {% if problem %}<p role="alert" class="used">{{ problem }}</p>{% endif %}
     <div class="sample-toolbar"><output aria-live="polite">0 selected</output><button type="reset" class="signout">Clear selection</button></div>
     <div class="sample-grid">
       {% for row in samples %}
@@ -18,12 +21,20 @@
           </svg>
         {% endfor %}
         </span>
-        <strong><input type="checkbox" value="{{ row.id }}"> {{ row.title }}</strong>
+        <strong><input type="checkbox" name="selected" value="{{ row.id }}"> {{ row.title }}</strong>
         <span>{{ row.kind }} · {{ row.recent|date:"M j, Y" }}</span>
         <span>{{ row.likes }} likes · {{ row.views|default_if_none:"—" }} views</span>
       </label>
       {% endfor %}
     </div>
+    {% if destination %}
+    <div class="editor">
+      <p>Save local test images or video test patterns to Source media. Each set stays together. No generation or review starts.</p>
+      {{ destination.profile.as_field_group }}
+      {{ destination.route.as_field_group }}
+      <button class="submit" name="action" value="import">Import selected samples</button>
+    </div>
+    {% endif %}
   </form>
   {% else %}<p>No samples in this date range. Try All dates.</p>{% endif %}
 </section>

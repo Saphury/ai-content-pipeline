@@ -182,7 +182,11 @@ const samples = document.querySelector("#samples form");
 if (samples) {
   const count = samples.querySelector("output");
   samples.addEventListener("change", () => {
-    count.textContent = samples.querySelectorAll(":checked").length + " selected";
+    count.textContent = samples.querySelectorAll("input:checked").length + " selected";
   });
-  samples.addEventListener("reset", () => { count.textContent = "0 selected"; });
+  samples.addEventListener("reset", (event) => {
+    event.preventDefault();
+    samples.querySelectorAll("input:checked").forEach(box => { box.checked = false; });
+    count.textContent = "0 selected";
+  });
 }

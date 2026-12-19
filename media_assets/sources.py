@@ -42,12 +42,17 @@ class SourceForm(forms.ModelForm):
         return value
 
 
-def import_files(owner, files, form):
+def import_files(owner, files, form, *, group_sizes=None):
     carousel = form.cleaned_data["mode"] == "carousel"
     if not 1 <= len(files) <= 10 or (carousel and len(files) < 2):
         raise InvalidImage("Choose 1–10 files, or at least two for a carousel.")
     if sum(f.size for f in files) > MAX_VIDEO_BYTES:
         raise InvalidImage("Choose up to 25 MiB in total.")
+    if group_sizes is None:
+        group_sizes = [len(files)] if carousel else [1] * len(files)
+    if sum(group_sizes) != len(files) or min(group_sizes) < 1:
+        raise InvalidImage("Incomplete source group.")
+    positions = iter(i for size in group_sizes for i in range(1, size + 1))
     validated = []
     for upload in files:
         video = upload.name.lower().endswith(".mp4") or upload.content_type == "video/mp4"
@@ -71,10 +76,12 @@ def import_files(owner, files, form):
         if not position and not Profile.objects.select_for_update().filter(
                 pk=form.instance.profile_id, active=True).exists():
             raise InvalidImage("Choose an active model.")
-        position += 1
-        item = Source.objects.create(original=record, cover=cover, position=position if carousel else 1,
+        position = next(positions)
+        if position == 1:
+            cover = None
+        item = Source.objects.create(original=record, cover=cover, position=position,
                                      **{field: form.cleaned_data[field] for field in SourceForm.Meta.fields})
-        if carousel and position == 1:
+        if position == 1:
             cover = item
 
     commit_originals(store, reserved, attach)

@@ -1,13 +1,19 @@
-"""Offline request planning only. No network calls or provider credentials."""
+"""Offline planning and development sample imports. No network calls or provider credentials."""
 from decimal import Decimal
 import re
+import subprocess
 
 from django import forms
-from django.shortcuts import render
+from django.conf import settings
+from django.db import DatabaseError
+from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from .sample_results import preview
+from .sample_results import preview, sample_files
+from .sources import SourceForm, import_files
+from .images import InvalidImage
+from .storage import StorageError
 
 
 # Free-tier event prices in ten-thousandths of a US dollar.
@@ -67,4 +73,28 @@ def plan(request):
         cap = values["limit"]
         context.update(samples=preview(values), actor=actor, cap=cap, estimate=Decimal(start + cap * rate) / 10000,
                        tiktok=values["feed"] == "tiktok")
+        if not settings.PRODUCTION:
+            importing = request.POST.get("action") == "import"
+            destination = SourceForm({
+                "profile": request.POST.get("profile"), "route": request.POST.get("route"),
+                "platform": "tiktok" if context["tiktok"] else "instagram",
+            } if importing else None)
+            context["destination"] = destination
+            if importing:
+                ids = request.POST.getlist("selected")
+                rows = [row for row in context["samples"] if row["id"] in ids]
+                if not rows or len(rows) != len(ids):
+                    context["problem"] = "Choose one or more distinct previews from these results."
+                elif destination.is_valid():
+                    try:
+                        import_files(request.user, list(sample_files(rows)), destination,
+                                     group_sizes=[len(row["frames"]) for row in rows])
+                    except InvalidImage as exc:
+                        context["problem"] = str(exc)
+                    except (DatabaseError, StorageError, subprocess.SubprocessError, OSError):
+                        context["problem"] = "Import unconfirmed. Check recent imports before retrying."
+                    else:
+                        return redirect("sources")
+                else:
+                    context["problem"] = "Choose an active model and a valid next step."
     return render(request, "plan.html", context)

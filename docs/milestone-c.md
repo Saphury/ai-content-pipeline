@@ -83,8 +83,16 @@ Development verification — 102 automated tests passed. Both Chromium checks pa
 
 ## C5b simulated previews
 
-Owner accepted C5a in development. C5b awaits review. Estimate a search to see up to four fictional examples with local illustrations. Profile names never influence the examples. A post link limits the set to one. Date windows include today and custom bounds are inclusive. Missing metrics sort last with ties in sample order. Each carousel is one selection with numbered slides. Check two items and clear them. Changing the estimate resets selection. No source, usage, job or spending record is created.
+Owner accepted C5a in development. C5b accepted in development. Estimate a search to see up to four fictional examples with local illustrations. Profile names never influence the examples. A post link limits the set to one. Date windows include today and custom bounds are inclusive. Missing metrics sort last with ties in sample order. Each carousel is one selection with numbered slides. Check two items and clear them. Changing the estimate resets selection. No source, usage, job or spending record is created.
 
 The fixture fields exercise the display only. Actual Actor payloads, availability, platform IDs, duplicate matching, media retrieval, model assignment and routing for selected imports still need integration. Live Apify and production R2 validation remain pending.
 
 Verification — 103 tests passed twice on fresh PostgreSQL test databases. Reusing the browser test database had lost seeded profiles, so run browser checks separately with fresh databases. Chromium selection and reset passed at 1280, 390 and 320 pixels.
+
+## C5c selected sample imports
+
+In development only, estimate @sample, select a single photo and a carousel, choose an active model and Direct review, then Import selected samples. Verify two Unused entries with the expected destination and route. Check the three numbered slides and private download. Repeat the same selection to verify duplicate rejection. Try TikTok with Generation. Neither route starts a job.
+
+Only IDs in the server-generated preview set are eligible. The target is never saved as the origin of synthetic files. Fixtures use the same IDs across handles, local PNG illustrations and FFmpeg test patterns. A simulated filename prefix identifies the display label only. Source groups share one validated batch with existing private storage, fingerprint checks and upload audit events. A duplicate rejects the whole selection. Re-estimate and select only new items. Actual Apify ingestion, provider IDs, metadata reconciliation and live R2 validation remain pending.
+
+Verification — 104 PostgreSQL tests passed. Chromium passed selection and reset at 1280, 390 and 320 pixels and imported a carousel at 320 pixels after correcting the counter to exclude dropdown options. No migration required.
