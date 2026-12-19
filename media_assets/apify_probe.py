@@ -40,19 +40,25 @@ def payload(feed, url):
                 scrapeRelatedVideos=False)
 
 
-def job_id(feed, retest=False):
+def job_id(feed, retest=False, download=False):
+    if download:
+        if retest or feed not in ("reels", "tiktok"):
+            raise SpendBlocked("Invalid video probe.")
+        return uuid5(NAMESPACE_URL, "pipeline/c5e/video/" + feed)
     return uuid5(NAMESPACE_URL, "pipeline/c5e/single-post/" + feed + ("/retest" if retest else ""))
 
 
-def start(token, feed, url, *, retest=False):
+def start(token, feed, url, *, retest=False, download=False):
     if settings.PRODUCTION or not connection.get_autocommit():
         raise SpendBlocked("Requires standalone development execution.")
     body = payload(feed, url)
     if retest and (feed not in ("reels", "tiktok") or not SpendEntry.objects.filter(
             job=job_id(feed), result="failed", actual__isnull=False).exists()):
         raise SpendBlocked("Retest requires a reconciled failure.")
-    job = job_id(feed, retest)
-    entry = reserve_search(job, feed, 1)
+    job = job_id(feed, retest, download)
+    if download:
+        body["includeDownloadedVideo" if feed == "reels" else "shouldDownloadVideos"] = True
+    entry = reserve_search(job, feed, 1, download=download)
     path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems=1&maxTotalChargeUsd={entry.reserved}&timeout=90'
     try:
         run = api(token, path, body)["data"]["id"]
@@ -64,10 +70,10 @@ def start(token, feed, url, *, retest=False):
         raise SpendBlocked("Submission unconfirmed. Do not retry.") from None
 
 
-def check(token, feed, *, retest=False):
+def check(token, feed, *, retest=False, download=False):
     if settings.PRODUCTION:
         raise SpendBlocked("Development only.")
-    entry = SpendEntry.objects.get(job=job_id(feed, retest))
+    entry = SpendEntry.objects.get(job=job_id(feed, retest, download))
     if not entry.provider_run:
         raise SpendBlocked("Check provider history manually.")
     run = api(token, "actor-runs/" + entry.provider_run)["data"]

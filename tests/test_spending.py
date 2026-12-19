@@ -119,3 +119,20 @@ class Spending(TransactionTestCase):
             with self.assertRaises(SpendBlocked):
                 start("dummy", "reels", url, retest=True)
             self.assertEqual(api.call_count, 1)
+
+    def test_video_probe_limits_and_duplicate(self):
+        from unittest.mock import patch
+        from media_assets.apify_probe import start
+        with patch("media_assets.apify_probe.api", return_value={"data": {"id": "video"}}) as api:
+            url = "https://www.instagram.com/reels/demo/"
+            start("dummy", "reels", url, download=True)
+            self.assertTrue(api.call_args.args[2]["includeDownloadedVideo"])
+            self.assertIn("maxTotalChargeUsd=0.0236", api.call_args.args[1])
+            with self.assertRaises(SpendBlocked):
+                start("dummy", "reels", url, download=True)
+            self.assertEqual(api.call_count, 1)
+
+    def test_tiktok_download_fee(self):
+        entry = reserve_search(uuid4(), "tiktok", 1, download=True)
+        self.assertEqual(entry.estimate, Decimal("0.006"))
+        self.assertEqual(entry.reserved, Decimal("0.50"))

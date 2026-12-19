@@ -33,11 +33,15 @@ def lock_budget():
 
 
 @transaction.atomic
-def reserve_search(job, feed, limit):
+def reserve_search(job, feed, limit, *, download=False):
     """Call once per stable job ID. A repeated ID never authorizes submission."""
     if feed not in RATES or type(limit) is not int or limit not in (1, 10, 25, 50, 100, 200, 500):
         raise SpendBlocked("Unsupported search.")
     endpoint, start, rate = RATES[feed]
+    if download:
+        if limit != 1 or feed not in ("reels", "tiktok"):
+            raise SpendBlocked("Only single video downloads are supported.")
+        rate += 200 if feed == "reels" else 13
     estimate = Decimal(start + rate * limit) / 10000
     hold = max(estimate, Decimal({"tiktok": "0.50", "reels": "0.0073"}.get(feed, "0")))
     lock_budget()

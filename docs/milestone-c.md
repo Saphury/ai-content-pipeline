@@ -137,3 +137,11 @@ After the owner enabled storage creation, both the original TikTok run detail an
 - The same Reel returned not_found again for USD 0.0036. Do not assume deletion. Await another accessible example.
 - Total reported usage across five runs was USD 0.0146. No additional carousel run. All four existing JPEGs passed source validation in memory unchanged. No real files stored or production deployment.
 - Applied the proposed 24 MP source ceiling in development only. 5 MiB and 6000 pixels per side still apply. Other uploads retain 12 MP. 113 tests passed including exact boundary, original download, oversize and duplicate retest checks.
+
+### C5e direct video downloads
+
+Opt-in development probes reserve a separate single job per video Actor with downloads enabled. The Reel estimate includes the $0.02 download event and the TikTok estimate includes $0.0013. Maximum reservations are $0.0236 and $0.50 respectively. Keep estimates in the offline browser scoped to metadata. Run success and usable media are verified separately.
+
+TikTok matched the requested ID and returned a downloadable MP4. The source validator decoded the full 1,679,821-byte file at 720 × 1280, 14.8 seconds. Reported usage was $0.006. No video was imported into the source library or production. All 115 automated tests passed.
+
+A different direct Instagram Reel returned no_items and no video. This does not establish whether the post was private. Apify updated the provisional $0.001 start fee to $0.0036. No automatic resubmission. Seven development runs total $0.0242. Keep manual upload available while direct Reel retrieval remains unverified.
