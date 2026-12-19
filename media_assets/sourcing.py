@@ -85,28 +85,37 @@ def plan(request):
         actor, start, rate = RATES["instagram" if direct_reel else values["feed"]]
         context.update(samples=preview(values), actor=actor, cap=cap, estimate=Decimal(start + cap * rate) / 10000,
                        tiktok=values["feed"] == "tiktok")
-        if not settings.PRODUCTION:
-            importing = request.POST.get("action") == "import"
-            destination = SourceForm({
-                "profile": request.POST.get("profile"), "route": request.POST.get("route"),
-                "platform": "tiktok" if context["tiktok"] else "instagram",
-            } if importing else None)
-            context["destination"] = destination
-            if importing:
-                ids = request.POST.getlist("selected")
-                rows = [row for row in context["samples"] if row["id"] in ids]
-                if not rows or len(rows) != len(ids):
-                    context["problem"] = "Choose one or more distinct previews from these results."
-                elif destination.is_valid():
-                    try:
-                        import_files(request.user, list(sample_files(rows)), destination,
-                                     group_sizes=[len(row["frames"]) for row in rows])
-                    except InvalidImage as exc:
-                        context["problem"] = str(exc)
-                    except (DatabaseError, StorageError, subprocess.SubprocessError, OSError):
-                        context["problem"] = "Import unconfirmed. Check recent imports before retrying."
-                    else:
-                        return redirect("sources")
-                else:
-                    context["problem"] = "Choose an active model and a valid next step."
+        result = import_samples(request, context)
+        if result:
+            return result
     return render(request, "plan.html", context)
+
+
+
+def import_samples(request, context):
+    if not settings.PRODUCTION:
+        importing = request.POST.get("action") == "import"
+        destination = SourceForm({
+            "profile": request.POST.get("profile"), "route": request.POST.get("route"),
+            "platform": "tiktok" if context["tiktok"] else "instagram",
+        } if importing else None)
+        context["destination"] = destination
+        if importing:
+            ids = request.POST.getlist("selected")
+            rows = [row for row in context["samples"] if row["id"] in ids]
+            if not rows or len(rows) != len(ids):
+                context["problem"] = "Choose one or more distinct previews from these results."
+            elif destination.is_valid():
+                try:
+                    if sum(len(row["frames"]) for row in rows) > 10:
+                        raise InvalidImage("Select up to 10 files including carousel slides.")
+                    import_files(request.user, list(sample_files(rows)), destination,
+                                 group_sizes=[len(row["frames"]) for row in rows])
+                except InvalidImage as exc:
+                    context["problem"] = str(exc)
+                except (DatabaseError, StorageError, subprocess.SubprocessError, OSError):
+                    context["problem"] = "Import unconfirmed. Check recent imports before retrying."
+                else:
+                    return redirect("sources")
+            else:
+                context["problem"] = "Choose an active model and a valid next step."

@@ -190,3 +190,16 @@ if (samples) {
     count.textContent = "0 selected";
   });
 }
+
+const discovery = document.querySelector("#discovery");
+if (discovery) {
+  const period = discovery.querySelector("[name=window]");
+  const showDates = () => {
+    discovery.querySelectorAll("[data-range]").forEach(group => {
+      group.hidden = period.value !== "custom";
+      group.querySelector("input").disabled = group.hidden;
+    });
+  };
+  period.addEventListener("change", showDates);
+  showDates();
+}

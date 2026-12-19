@@ -1,0 +1,31 @@
+{% extends "index.html" %}
+{% block title %}Content Discovery · AI Content Pipeline{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/sources/">← Source media</a><a href="/sources/plan/">URL and cost planner</a></nav>
+<section class="reference-heading">
+  <div class="label"><span>C5</span> Offline preview</div>
+  <h1>Content Discovery</h1>
+  <p>Try an account search with fictional results and usage indicators. No credits are spent.</p>
+</section>
+<div class="preferences">
+<section class="services editor">
+  <h2>Search an account</h2>
+  <form method="post" action="#estimate" id="discovery">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div {% if field.name == 'start' or field.name == 'end' %}data-range{% endif %}>{{ field.as_field_group }}</div>{% endfor %}
+    <button class="submit">Preview results</button>
+  </form>
+</section>
+<section class="services editor" id="estimate">
+  <h2>Retrieved sample{% if discovery %} · {{ retrieved }}{% endif %}</h2>
+  <p>We take the newest matching items up to your maximum, then rank that sample. Even all available history is capped.</p>
+  {% if discovery %}
+  <p>Estimated base cost at {{ cap }} results · USD ${{ estimate|floatformat:4 }} using {{ actor }}. Excludes filters, downloads and other extras.</p>
+  {% if tiktok %}<p>TikTok lists both date filters. Historical coverage and charges still need testing.</p>
+  {% else %}<p>Instagram lists a start filter only. Older ranges may require scanning newer posts and may be incomplete or cost more.</p>{% endif %}
+  {% endif %}
+  <p>Change ranking, display count or usage filter and preview again to reuse the sample for 15 minutes.</p>
+</section>
+</div>
+{% if discovery %}{% include "sample_results.html" %}{% endif %}
+{% endblock %}

@@ -2,6 +2,8 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
+**[C5e · Offline Content Discovery](docs/milestone-c.md#c5e-revised-discovery-review)** is available at `/sources/discovery/`. Use synthetic examples only.
+
 **[C5a–c · Offline Apify planning, selection and sample import](docs/milestone-c.md#c5a-offline-planning)** is available at `/sources/plan/`. No credentials or live runs.
 **[C4 · Read-only usage history](docs/milestone-c.md#c4-revised)** follows [v1.5](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md). Apply media_assets migration 0009.
 

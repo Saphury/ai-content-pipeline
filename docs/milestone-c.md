@@ -167,3 +167,26 @@ Keep original bytes and optional AAC. Count decoded frames without rate conversi
 See [v1.6](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.6.md). The [general Actor build metadata](https://api.apify.com/v2/acts/apify~instagram-scraper/builds/default) reviewed at build 0.0.911 describes reducing Story URLs to usernames. Its example omits a numeric ID. Exact targeting and billing for ID links remain unverified. No live Story run was made.
 
 Development check — submit a numeric Story URL with a high maximum. Expect a single Story limitation notice, manual import guidance and no provider request. Before enabling retrieval, verify a provider accepts the ID, charges only for the intended scope and returns the exact item on an account with multiple active Stories. Reject mismatches and unavailable results without broader retries.
+
+## C5e revised discovery review
+
+[Version 1.7](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.7.md) supersedes conflicting earlier C5 notes. Start from a86894a. Earlier acceptance and historical evidence stand.
+
+| Area | Evidence and decision |
+| --- | --- |
+| C1–C4 | Reuse validated files, private storage, fingerprint checks, grouped slides, model and route. Keep usage automatic after future qualifying success. |
+| C5a–c | Existing planner mixes accounts and links, caps before filtering and uses small synthetic results. Keep as offline diagnostic. New account page filters dates and type before newest-first cap and local ranking. Both share selected sample import. |
+| C5d | Keep reservations, actuals and duplicate job protection. Live limits still stop at 500 and use existing budgets. Offline estimates up to 1,000 confer no live authorization. |
+| C5e direct | General Instagram retrieved a carousel and two of three Reels. Dedicated Reel actor missed both earlier examples. Prefer general for individual Reels provisionally. TikTok video worked after storage setup. No reliability percentage or profile coverage inferred. Live UI import, TikTok photos and provider-backed previews pending. |
+| Discovery | Offline only. Owner-scoped process cache retains synthetic rows for 15 minutes. Usage labels and illustrations are examples. No real source links, media previews or history joins yet. A cache miss only regenerates fixtures. Live jobs must reconcile before retry even after cache expiry. |
+| Stories and models | Individual Story guard retained. Highlight browsing and saved reference accounts are pending. Destination mappings remain separate. |
+
+### Provider review
+
+Public Apify build schemas reviewed without running actors. [Instagram](https://api.apify.com/v2/acts/apify~instagram-scraper/builds/default) 0.0.911 and [Reels](https://api.apify.com/v2/acts/apify~instagram-reel-scraper/builds/default) 0.0.696 list onlyPostsNewerThan. Neither exposes a matching upper bound. A recent-results cap followed by local filtering can miss October entirely. Do not promise efficient arbitrary windows. [TikTok](https://api.apify.com/v2/acts/clockworks~tiktok-scraper/builds/default) 0.0.677 lists oldestPostDateUnified, newestPostDate, profileSorting and excludePinnedPosts. Verify inclusive dates, ordering, actual billing and photo coverage live before relying on these fields.
+
+Current base estimates per 50 items are USD 0.1350 general Instagram, 0.1310 dedicated Reels and 0.1860 TikTok. Mixed feeds and filtered searches may differ. Neither exact costs nor metric accuracy for account retrieval have been verified. Prefer existing actors if evidence supports them. Avoid optional paid metrics.
+
+### Development acceptance
+
+Run `uv run --locked --env-file .env python manage.py test`. In Source media → Content Discovery, try @demo and all available history. Expect eight Instagram examples or four TikTok examples. Choose Custom to reveal both inclusive dates. Last year means a rolling 365 days. Verify that switching rank to comments and hiding used examples keeps the retrieval count unchanged. Select a photo or carousel and an active model, import for review, and verify order and unused status. Repeat to check duplicate rejection. The ten-file and 25 MiB combined import limits still apply. No live calls, migration or deployment required.

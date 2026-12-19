@@ -1,3 +1,4 @@
+from media_assets.discovery import discovery
 from profiles.preferences import preferences
 from profiles.views import workspace, references
 from django.urls import path, re_path
@@ -12,6 +13,7 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    path("sources/discovery/", discovery, name="discovery"),
     path("sources/plan/", plan, name="source_plan"),
     path("sources/sample/", media.video_sample, name="video_sample"),
     path("sources/", sources, name="sources"),

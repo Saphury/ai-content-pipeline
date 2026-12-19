@@ -24,6 +24,7 @@
         <strong><input type="checkbox" name="selected" value="{{ row.id }}"> {{ row.title }}</strong>
         <span>{{ row.kind }} · {{ row.recent|date:"M j, Y" }}</span>
         <span>{{ row.likes }} likes · {{ row.views|default_if_none:"—" }} views</span>
+        {% if discovery %}<span>{{ row.comments }} comments · {% if row.used %}Previously used{% else %}Unused{% endif %}</span>{% endif %}
       </label>
       {% endfor %}
     </div>

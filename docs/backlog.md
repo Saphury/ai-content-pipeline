@@ -26,3 +26,14 @@ Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_A
 D and E must implement [success-only source usage](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md) with independent duplicate job prevention.
 
 - C5e — Verify [individual Story targeting](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.6.md) and per-item costs before enabling live Story links. Keep profile searches separate.
+
+## C5 revised delivery order
+
+[Owner clarification v1.7](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.7.md) governs new work. Preserve C5a–d as tested building blocks.
+
+1. Review the C5e offline discovery increment. Keep the existing cost planner for comparison during transition.
+2. Finish Individual URL Import using existing probes, exact identity checks, previews, private selected downloads, model routing and actual spend reconciliation. Verify TikTok photo posts. Keep manual fallback.
+3. Validate account actors and costs with bounded trials. Test both date edges, pinned and mixed feeds, core metrics against originals, recurring price and completeness. Adapt reservations to verified 1,000-item scopes without raising budgets. Cache live results privately, separate refresh from reranking, show real thumbnails, playback, links and usage. Retire redundant account planner controls once parity is verified.
+4. Validate Highlight collections first, then individual Story and Highlight links and proportionate Current Stories support. Never silently expand a single-item request.
+5. Add per-model Reference Profiles as an independent local list under Model Management. Test CRUD, copy/open, isolation, persistence and zero provider traffic.
+6. Recheck private playback, duplicate and automatic usage safeguards, recovery and live R2 before production. Retain manual release control.
