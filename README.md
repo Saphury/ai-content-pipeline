@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**[C5e · Individual URL Import](docs/milestone-c.md#c5e-individual-url-import-from-saved-results)** supports opt-in live Instagram links and saved results in development at `/sources/url/`.
+**[C5e · Individual URL Import](docs/milestone-c.md#c5e-individual-url-import-from-saved-results)** supports opt-in Instagram and TikTok links and saved results in development at `/sources/url/`.
 
 **[C5e · Offline Content Discovery](docs/milestone-c.md#c5e-revised-discovery-review)** is available at `/sources/discovery/`. Use synthetic examples only.
 

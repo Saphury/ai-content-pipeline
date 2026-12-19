@@ -110,6 +110,8 @@ def poll(token, job, feed, *, details=None):
         return "pending", None, []
     rows = []
     if status == "SUCCEEDED":
+        if details is not None and feed == "tiktok":
+            details["store"] = run.get("defaultKeyValueStoreId", "")
         dataset = run["defaultDatasetId"]
         if not re.fullmatch("[a-zA-Z0-9]{1,64}", dataset):
             raise SpendBlocked("Invalid dataset identifier.")
@@ -128,6 +130,10 @@ def poll(token, job, feed, *, details=None):
     if not billed or not counts or counts != run.get("accountedChargedEventCounts"):
         billed = None
     elif status == "SUCCEEDED" and not counts.get("reel" if feed == "reels" else "result"):
+        billed = None
+    elif (feed == "tiktok" and rows and rows[0].get("mediaUrls") and not rows[0].get("isSlideshow")
+          and not counts.get("video-download")):
+        # A result and start fee can both settle before the staged video download.
         billed = None
     if entry.actual is None:
         entry = reconcile(entry.job, result, billed)

@@ -25,13 +25,15 @@ class LiveLinks(TransactionTestCase):
     def post(self, **kwargs):
         return self.client.post("/sources/url/", {"url": self.url, **kwargs})
 
-    def result(self, row):
+    def result(self, row, cost="0.0027"):
         quote = self.post().context["quote"]
         self.api.assert_not_called()
-        self.post(action="retrieve", quote=quote, url=self.url.replace("abc", "other"))
+        self.post(action="retrieve", quote=quote, url=self.url.replace("abc", "other").replace("/123", "/456"))
         self.api.assert_not_called()
         counts = {"result": 1}
-        run = dict(id="run", status="SUCCEEDED", usageTotalUsd="0.0027", defaultDatasetId="data",
+        if row.get("mediaUrls"):
+            counts["video-download"] = 1
+        run = dict(id="run", status="SUCCEEDED", usageTotalUsd=cost, defaultKeyValueStoreId="testStore", defaultDatasetId="data",
                    chargedEventCounts=counts, accountedChargedEventCounts=counts)
         self.api.side_effect = [{"data": run}, {"data": dict(run, status="RUNNING")}, {"data": run}, [row]]
         self.assertContains(self.post(action="retrieve", quote=quote), "Waiting for Apify")
@@ -54,3 +56,52 @@ class LiveLinks(TransactionTestCase):
 
     def test_mismatch(self):
         self.assertContains(self.result(dict(id="123", shortCode="other")), "Import blocked")
+
+    def test_tiktok_video(self):
+        self.url = "https://www.tiktok.com/@demo/video/123"
+        self.assertContains(self.post(), "USD 0.0060")
+        link = "https://api.apify.com/v2/key-value-stores/testStore/records/video.mp4?signature=hidden"
+        response = self.result(dict(id="123", webVideoUrl=self.url, mediaUrls=[link]), "0.006")
+        self.assertContains(response, "Import privately")
+        self.assertNotContains(response, "signature=")
+        body = self.api.call_args_list[0].args[2]
+        self.assertEqual(body["postURLs"], [self.url])
+        self.assertTrue(body["shouldDownloadVideos"])
+        self.assertFalse(body["scrapeRelatedVideos"])
+        entry = SpendEntry.objects.get()
+        self.assertEqual(str(entry.reserved), "0.500000")
+        self.assertEqual(entry.estimate, entry.actual)
+        self.assertContains(self.post(), "Import privately")
+        self.assertEqual(self.api.call_count, 4)
+
+    def test_tiktok_slideshow(self):
+        self.url = "https://www.tiktok.com/@demo/photo/123"
+        self.assertContains(self.post(), "USD 0.0047")
+        images = [dict(tiktokLink=f"https://p16.tiktokcdn-eu.com/{i}.jpeg") for i in (2, 1)]
+        row = dict(id="123", webVideoUrl=self.url.replace("/photo/", "/video/"),
+                   isSlideshow=True, slideshowImageLinks=images)
+        response = self.result(row, "0.0047")
+        self.assertContains(response, "2 files")
+        self.assertFalse(self.api.call_args_list[0].args[2]["shouldDownloadVideos"])
+        from media_assets.direct import assets
+        self.assertEqual(assets(self.url, row, ""), [(s["tiktokLink"], False) for s in images])
+        images[1]["tiktokLink"] = "https://evil.tiktokcdn.com.example.org/image.jpg"
+        with self.assertRaises(ValueError):
+            assets(self.url, row, "")
+
+    def test_tiktok_budget_hold(self):
+        self.url = "https://www.tiktok.com/@demo/video/123"
+        quote = self.post().context["quote"]
+        with self.settings(DAILY_SPEND_USD="0.49"):
+            self.assertContains(self.post(action="retrieve", quote=quote), "Insufficient available budget")
+        self.api.assert_not_called()
+
+    def test_tiktok_provisional_download_bill(self):
+        self.url = "https://www.tiktok.com/@demo/video/123"
+        quote = self.post().context["quote"]
+        counts = {"result": 1, "actor-start": 1}
+        run = dict(id="run", status="SUCCEEDED", usageTotalUsd="0.0047", defaultDatasetId="data",
+                   chargedEventCounts=counts, accountedChargedEventCounts=counts)
+        self.api.side_effect = [{"data": run}, {"data": run}, [dict(id="123", mediaUrls=["video"])]]
+        self.assertContains(self.post(action="retrieve", quote=quote), "Waiting for Apify")
+        self.assertIsNone(SpendEntry.objects.get().actual)

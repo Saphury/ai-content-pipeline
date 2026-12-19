@@ -42,6 +42,10 @@ def stage(token):
         def minimal(part):
             return {k: part[k] for k in fields if k in part}
         safe = minimal(row)
+        if url.startswith("https://www.tiktok.com/"):
+            safe["videoMeta"] = {"coverUrl": (row.get("videoMeta") or {}).get("coverUrl")}
+            if row.get("isSlideshow"):
+                safe["slideshowImageLinks"] = [{"tiktokLink": x["tiktokLink"]} for x in row["slideshowImageLinks"]]
         safe["childPosts"] = [minimal(part) for part in row.get("childPosts", [])]
         catalog[url] = dict(row=safe, store=store, job=str(entry.job))
     return catalog

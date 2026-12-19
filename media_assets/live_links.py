@@ -1,4 +1,4 @@
-"""Opt-in development retrieval. Each Instagram shortcode has one durable reservation."""
+"""Opt-in development retrieval. Each platform post ID has one durable reservation."""
 from decimal import Decimal
 import os
 from pathlib import Path
@@ -10,19 +10,23 @@ from django.core import signing
 from django.core.cache import cache
 from django.db import connection
 
-from .apify_probe import _submit, poll
+from .apify_probe import _submit, payload, poll
 from .models import SpendEntry
 from .sourcing import RATES
 from .spending import SpendBlocked
 
 
-def instagram(request, url, context):
+def retrieve_link(request, url, context):
     match = re.fullmatch(r"https://www\.instagram\.com/(p|reel)/([a-zA-Z0-9_-]+)/", url)
+    tik = re.fullmatch(r"https://www\.tiktok\.com/@[a-z0-9_.]{1,24}/(video|photo)/([0-9]+)", url)
+    match = tik or match
+    feed = "tiktok" if tik else "instagram"
+    video = bool(tik and tik[1] == "video")
     path = os.environ.get("C5_TOKEN_FILE")
     if settings.PRODUCTION or not match or not path:
         context["problem"] = "No saved match. Live retrieval is off for this link. Use manual import."
         return
-    job = uuid5(NAMESPACE_URL, "pipeline/c5e/instagram/" + match[2])
+    job = uuid5(NAMESPACE_URL, f"pipeline/c5e/{feed}/" + match[2])
     key = f"direct:{job}"
     item = cache.get(key)
     if item:
@@ -33,20 +37,24 @@ def instagram(request, url, context):
     if not token:
         raise SpendBlocked("Development token missing.")
     if not entry:
-        _, start, rate = RATES["instagram"]
-        price = str(Decimal(start + rate) / 10000)
+        _, start, rate = RATES[feed]
+        price = format(Decimal(start + rate + (13 if video else 0)) / 10000, ".4f")
         identity = [request.user.pk, url, price]
         if action != "retrieve":
-            context.update(quote=signing.dumps(identity, salt="retrieve"), price=price, url=url)
+            context.update(quote=signing.dumps(identity, salt="retrieve"), price=price, url=url, tiktok=bool(tik))
             return
         if signing.loads(request.POST.get("quote", ""), salt="retrieve", max_age=900) != identity:
             raise signing.BadSignature
         if not connection.get_autocommit():
             raise SpendBlocked("A committed reservation is required.")
-        body = dict(directUrls=[url], resultsType="reels" if match[1] == "reel" else "posts", resultsLimit=1)
-        _submit(token, job, "instagram", body, False)
+        if tik:
+            body = payload("tiktok", url)
+            body.update(shouldDownloadVideos=video, shouldDownloadSlideshowImages=False)
+        else:
+            body = dict(directUrls=[url], resultsType="reels" if match[1] == "reel" else "posts", resultsLimit=1)
+        _submit(token, job, feed, body, video)
     details = {}
-    status, cost, rows = poll(token, job, "instagram", details=details)
+    status, cost, rows = poll(token, job, feed, details=details)
     context["cost"] = cost
     if status == "pending" or cost is None:
         context["pending"] = True
@@ -58,9 +66,9 @@ def instagram(request, url, context):
     if not rows:
         context["problem"] = "Apify returned no usable post. No automatic retry. Try manual import."
         return
-    if rows[0].get("shortCode") != match[2]:
+    if str(rows[0].get("id" if tik else "shortCode")) != match[2]:
         context["problem"] = "The returned post did not match this link. Import blocked."
         return
-    item = dict(row=rows[0], job=str(job), store="", cost=cost)
+    item = dict(row=rows[0], job=str(job), store=details.get("store", ""), cost=cost)
     cache.set(key, item, 900)
     return item

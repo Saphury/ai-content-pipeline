@@ -24,7 +24,7 @@ from django.views.decorators.http import require_http_methods
 
 from .apify_probe import NoRedirect
 from .images import InvalidImage
-from .live_links import instagram
+from .live_links import retrieve_link
 from .spending import SpendBlocked
 from .sources import SourceForm, import_files
 from .storage import MAX_BYTES, MAX_VIDEO_BYTES, StorageError
@@ -45,12 +45,31 @@ class LinkForm(forms.Form):
         raise forms.ValidationError("Use a direct post link. For Stories and Highlights use manual import.")
 
 
+def tiktok_image(link):
+    parsed = urlsplit(link)
+    if parsed.scheme != "https" or not re.fullmatch(
+            r"[a-zA-Z0-9.-]+\.tiktokcdn(?:-us|-eu)?\.com", parsed.netloc):
+        raise ValueError
+    return link
+
+
 def assets(url, row, store):
     key = url.rstrip("/").split("/")[-1]
     if url.startswith("https://www.tiktok.com/"):
         source = LinkForm({"url": row.get("webVideoUrl")})
-        if (not source.is_valid() or source.cleaned_data["url"] != url or str(row["id"]) != key
-                or "/video/" not in url or row.get("isSlideshow") or len(row["mediaUrls"]) != 1):
+        if not source.is_valid() or str(row["id"]) != key:
+            raise ValueError
+        returned = source.cleaned_data["url"]
+        if "/photo/" in url:
+            # The actor also reports slideshow permalinks using /video/.
+            if not row.get("isSlideshow") or returned.replace("/video/", "/photo/") != url:
+                raise ValueError
+            slides = row["slideshowImageLinks"]
+            if not isinstance(slides, list) or not 1 <= len(slides) <= 10:
+                raise InvalidImage("Use manual import for slideshows outside the 1–10 image limit.")
+            return [(tiktok_image(slide["tiktokLink"]), False) for slide in slides]
+        if (returned != url or row.get("isSlideshow") or len(row["mediaUrls"]) != 1
+                or not re.fullmatch("[a-zA-Z0-9]{1,64}", store)):
             raise ValueError
         link = row["mediaUrls"][0]
         parsed = urlsplit(link)
@@ -107,7 +126,7 @@ def direct(request):
                 alternate = url.replace("/reel/", "/p/") if "/reel/" in url else url.replace("/p/", "/reel/")
                 item = catalog.get(alternate)
             if not item:
-                item = instagram(request, url, context)
+                item = retrieve_link(request, url, context)
                 if not item:
                     return render(request, "direct.html", context)
             context["cost"] = item.get("cost")
@@ -119,9 +138,12 @@ def direct(request):
             context.update(destination=destination, url=url, count=len(files), videos=sum(v for _, v in files),
                            ticket=signing.dumps(identity, salt="direct"))
             row = item["row"]
-            if row.get("type") == "Video" and row.get("displayUrl"):
+            poster = row.get("displayUrl") if row.get("type") == "Video" else None
+            if url.startswith("https://www.tiktok.com/"):
+                poster = files[0][0] if not files[0][1] else (row.get("videoMeta") or {}).get("coverUrl")
+            if poster:
                 preview = uuid4()
-                cache.set(f"cover:{request.user.pk}:{preview}", (url, row["displayUrl"]), 900)
+                cache.set(f"cover:{request.user.pk}:{preview}", (url, poster), 900)
                 context["cover"] = preview
             if importing and destination.is_valid():
                 if signing.loads(request.POST.get("ticket", ""), salt="direct", max_age=900) != list(identity):
@@ -147,10 +169,12 @@ def cover(request, key):
         raise Http404
     url, link = saved
     try:
-        # Validate the poster as an Instagram image. Never expose a signed CDN URL.
-        row = dict(type="Image", shortCode=url.rstrip("/").split("/")[-1], displayUrl=link)
-        photo_url = url.replace("/reel/", "/p/")
-        upload, = download(assets(photo_url, row, ""))
+        if url.startswith("https://www.tiktok.com/"):
+            upload, = download([(tiktok_image(link), False)])
+        else:
+            row = dict(type="Image", shortCode=url.rstrip("/").split("/")[-1], displayUrl=link)
+            photo_url = url.replace("/reel/", "/p/")
+            upload, = download(assets(photo_url, row, ""))
         with Image.open(upload, formats=["JPEG", "PNG"]) as image:
             if max(image.size) > 6000 or image.width * image.height > 24000000:
                 raise Http404
