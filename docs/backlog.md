@@ -32,7 +32,7 @@ D and E must implement [success-only source usage](requirements/AI_Content_Pipel
 [Owner clarification v1.7](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.7.md) governs new work. Preserve C5a–d as tested building blocks.
 
 1. Owner accepted the C5e offline discovery increment at 1f637c4. Keep the existing cost planner for comparison during transition.
-2. Owner confirmed saved-result URL import in development. Finish new-link Individual URL Import using existing probes, exact identity checks, previews, private selected downloads, model routing and actual spend reconciliation. Verify TikTok photo posts. Keep manual fallback.
+2. Owner confirmed saved-result URL import in development. Live Instagram URL retrieval in development review. Finish TikTok new-link Individual URL Import using existing probes, exact identity checks, previews, private selected downloads, model routing and actual spend reconciliation. Verify TikTok photo posts. Keep manual fallback.
 3. Validate account actors and costs with bounded trials. Test both date edges, pinned and mixed feeds, core metrics against originals, recurring price and completeness. Adapt reservations to verified 1,000-item scopes without raising budgets. Cache live results privately, separate refresh from reranking, show real thumbnails, playback, links and usage. Retire redundant account planner controls once parity is verified.
 4. Validate Highlight collections first, then individual Story and Highlight links and proportionate Current Stories support. Never silently expand a single-item request.
 5. Add per-model Reference Profiles as an independent local list under Model Management. Test CRUD, copy/open, isolation, persistence and zero provider traffic.

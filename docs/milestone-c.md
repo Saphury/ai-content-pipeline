@@ -212,3 +212,13 @@ Acceptance — open Source media → Individual URL Import. Check one previous s
 ### Owner review and display time
 
 Owner confirmed the saved-result URL import interface at 738b0b4. New-link retrieval and other pending C5 checks remain open. Site timestamps and discovery calendar days follow America/New_York (EST in winter, EDT in summer). Stored instants and UTC spending windows stay unchanged. No data migration is required.
+
+### C5e live Instagram links
+
+The owner distinguished single-post retrieval from account research. The earlier missing-result message came from a snapshot lookup before any provider call. In development, the URL page now checks staged results and previous runs first. For new Instagram post or Reel links it offers a separate signed estimate and retrieval button. A single shortcode uses one persistent job across URL aliases. Pending and uncertain submissions must be reconciled. Never resubmit automatically. Rechecking an existing run reads status or results without starting an Actor. First-generation diagnostic jobs remain separate from this ledger key, so keep their successful snapshot loaded.
+
+Start the development server with C5_TOKEN_FILE pointing to a protected temporary token file, C5_RESULT_FILE pointing to the previous snapshot, DAILY_SPEND_USD=1 and MONTHLY_SPEND_USD=2 only within the approved free-credit allowance. Omit the token to disable live retrieval. The backend reserves USD 0.0027 per general Instagram run with one item and a provider charge limit. Verify free allowance separately. Production remains disabled.
+
+Acceptance — check a new URL for a free estimate. Retrieve once and check again if pending. Verify identity, video cover where available, file count, destination model and route. No originals are downloaded until import. Existing links reuse the provider run even after the 15-minute process cache expires. Signed CDN links can expire and require manual import. Restricted items show an explanation and recorded cost. No account scan or login workaround. TikTok remains saved-only. Live photo and carousel submissions, inline playback, Stories, Highlights and R2 still need validation.
+
+Three owner-supplied Instagram URLs cost USD 0.0081 total, including one age-restricted post. Two returned exact video IDs (15.124 and 9.124 seconds). An isolated development database and temporary private store verified both imports, byte-identical downloads, owner-only cover and media endpoints and empty usage history. Cumulative ledger USD 0.0404 across 13 runs. Run offline regression with `uv run --locked --env-file .env python manage.py test`.

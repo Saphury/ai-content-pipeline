@@ -96,7 +96,7 @@ def check(token, feed, *, retest=False, download=False):
     return poll(token, job_id(feed, retest, download), feed)
 
 
-def poll(token, job, feed):
+def poll(token, job, feed, *, details=None):
     if settings.PRODUCTION:
         raise SpendBlocked("Development only.")
     entry = SpendEntry.objects.get(job=job)
@@ -114,6 +114,10 @@ def poll(token, job, feed):
         if not re.fullmatch("[a-zA-Z0-9]{1,64}", dataset):
             raise SpendBlocked("Invalid dataset identifier.")
         rows = api(token, f"datasets/{dataset}/items?limit=1&clean=true")
+    if details is not None and isinstance(rows, list) and rows and isinstance(rows[0], dict):
+        if rows[0].get("error") == "restricted_page":
+            details["restricted"] = True
+            details["age"] = "age-restrict" in str(rows[0].get("errorDescription", "")).lower()
     if not (isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict)
             and rows[0].get("id") and not rows[0].get("error")):
         rows = []

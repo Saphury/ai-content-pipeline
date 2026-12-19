@@ -1,4 +1,8 @@
-"""Owner-only development import from a private snapshot of reconciled runs."""
+"""Owner-only development import from reconciled Apify runs."""
+from io import BytesIO
+from uuid import uuid4
+
+from PIL import Image, ImageOps
 import json
 import os
 from pathlib import Path
@@ -12,13 +16,16 @@ from django.conf import settings
 from django.core import signing
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import DatabaseError
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from django.core.cache import cache
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .apify_probe import NoRedirect
 from .images import InvalidImage
+from .live_links import instagram
+from .spending import SpendBlocked
 from .sources import SourceForm, import_files
 from .storage import MAX_BYTES, MAX_VIDEO_BYTES, StorageError
 
@@ -93,8 +100,17 @@ def direct(request):
     if form.is_valid():
         url = form.cleaned_data["url"]
         try:
-            catalog = json.loads(Path(os.environ["C5_RESULT_FILE"]).read_text())
-            item = catalog[url]
+            snapshot = os.environ.get("C5_RESULT_FILE")
+            catalog = json.loads(Path(snapshot).read_text()) if snapshot else {}
+            item = catalog.get(url)
+            if not item and url.startswith("https://www.instagram.com/"):
+                alternate = url.replace("/reel/", "/p/") if "/reel/" in url else url.replace("/p/", "/reel/")
+                item = catalog.get(alternate)
+            if not item:
+                item = instagram(request, url, context)
+                if not item:
+                    return render(request, "direct.html", context)
+            context["cost"] = item.get("cost")
             files = assets(url, item["row"], item["store"])
             identity = (request.user.pk, url, item["job"])
             importing = request.POST.get("action") == "import"
@@ -102,15 +118,45 @@ def direct(request):
                 platform="instagram" if "instagram.com/" in url else "tiktok", url=url) if importing else None)
             context.update(destination=destination, url=url, count=len(files), videos=sum(v for _, v in files),
                            ticket=signing.dumps(identity, salt="direct"))
+            row = item["row"]
+            if row.get("type") == "Video" and row.get("displayUrl"):
+                preview = uuid4()
+                cache.set(f"cover:{request.user.pk}:{preview}", (url, row["displayUrl"]), 900)
+                context["cover"] = preview
             if importing and destination.is_valid():
                 if signing.loads(request.POST.get("ticket", ""), salt="direct", max_age=900) != list(identity):
                     raise signing.BadSignature
                 import_files(request.user, download(files), destination, group_sizes=[len(files)])
                 return redirect("sources")
+        except SpendBlocked as exc:
+            context["problem"] = str(exc)
         except signing.BadSignature:
             context["problem"] = "Review this link again before importing."
         except InvalidImage as exc:
             context["problem"] = str(exc)
         except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError, StorageError, DatabaseError):
-            context["problem"] = "No usable saved result or import unavailable. Check your sources or use manual import."
+            context["problem"] = "Could not verify or download this result. Check the link again or use manual import."
     return render(request, "direct.html", context)
+
+
+@never_cache
+@require_http_methods(["GET"])
+def cover(request, key):
+    saved = cache.get(f"cover:{request.user.pk}:{key}")
+    if settings.PRODUCTION or not saved:
+        raise Http404
+    url, link = saved
+    try:
+        # Validate the poster as an Instagram image. Never expose a signed CDN URL.
+        row = dict(type="Image", shortCode=url.rstrip("/").split("/")[-1], displayUrl=link)
+        photo_url = url.replace("/reel/", "/p/")
+        upload, = download(assets(photo_url, row, ""))
+        with Image.open(upload, formats=["JPEG", "PNG"]) as image:
+            if max(image.size) > 6000 or image.width * image.height > 24000000:
+                raise Http404
+            image.thumbnail((360, 480))
+            output = BytesIO()
+            ImageOps.exif_transpose(image).convert("RGB").save(output, "JPEG")
+        return HttpResponse(output.getvalue(), content_type="image/jpeg")
+    except (OSError, ValueError, SyntaxError, InvalidImage, Image.DecompressionBombError):
+        raise Http404 from None

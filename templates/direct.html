@@ -2,15 +2,22 @@
 {% block title %}Individual URL Import{% endblock %}
 {% block content %}
 <nav class="profile-nav"><a href="/sources/">← Manual import</a><a href="/sources/discovery/">Content Discovery</a></nav>
-<section class="reference-heading"><div class="label"><span>C5</span> Development · Saved results</div>
+<section class="reference-heading"><div class="label"><span>C5</span> Development · Instagram and TikTok</div>
 <h1>Individual URL Import</h1>
-<p>Check a previously retrieved Instagram post, Reel or TikTok video. No new Apify run or charge.</p></section>
+<p>Check a link for free. New Instagram posts and Reels require a separate retrieval. TikTok currently supports saved videos only.</p></section>
 <div class="preferences">
 <section class="services editor"><h2>Find a post</h2>
 <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Check link</button></form>
+{% if quote %}
+<p>No saved match. Estimated Apify cost USD {{ price }} for this post. Unavailable posts can also incur a charge.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="url" value="{{ url }}"><input type="hidden" name="quote" value="{{ quote }}">
+<button class="submit" name="action" value="retrieve">Retrieve from Instagram</button></form>
+{% elif pending %}<p role="status">Waiting for Apify or final billing. Use Check link again in a few seconds. This will reuse the same run.</p>{% endif %}
+{% if cost %}<p>Recorded retrieval cost · USD {{ cost|floatformat:4 }}. Rechecking is free.</p>{% endif %}
 {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}</section>
 {% if destination %}
 <section class="services editor"><h2>{{ count }} file{{ count|pluralize }} · {{ videos }} video{{ videos|pluralize }}</h2>
+{% if cover %}<img width="180" alt="Video cover" src="{% url 'direct_cover' cover %}">{% endif %}
 <p><a href="{{ url }}" target="_blank" rel="noopener noreferrer">Open original post ↗</a></p>
 <p>Import the complete post in its original order. This does not mark it used or start production.</p>
 <form method="post">{% csrf_token %}
