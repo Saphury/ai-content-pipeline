@@ -8,6 +8,7 @@ A private standalone web application for original, disclosed AI creator content.
 
 **Milestone A accepted and closed. [B1 · Model profiles](docs/milestone-b.md) has passed owner acceptance testing. [B2 · Master references](docs/milestone-b.md#b2-review) was accepted in development. [B3 · Model settings](docs/milestone-b.md#b3-review) including extra master references was accepted in development. Milestone B is closed. Choose Master references to add named images and References & accounts to select preferred views.** Sign in at `http://127.0.0.1:3000/models/` inside Cloud Desktop after the setup below. Use fictional test data. Production remains on A5 with manual deployments.
 
+- [Backlog addendum v1.3](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.3.md) and [Milestones E through G](docs/milestones-e-g.md)
 - [Approved addendum v1.2](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.2.md) and [technical backlog](docs/backlog.md)
 
 ## Project documents

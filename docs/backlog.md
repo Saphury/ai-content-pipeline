@@ -14,3 +14,9 @@ Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_A
 - D validates Gemini through Kie.ai first, Nano Banana Pro and Wan 3.0 input constraints, durations, audio, output quality, reliability and cost. No Gemini version chosen. Check analysis cache scope, fingerprints, configuration and internal analysis instruction revisions, charge deduplication, manual edits, human approval, source bypass and both recreation and reference editing. Use both supplementary files for internal instructions. Provide separate image and video workspaces, manual or dynamic prompts and per-job final text.
 - E evaluates ExifTool, FFmpeg, FFprobe and Pillow on export copies. Verify privacy removal, original integrity, fidelity, timing, color, orientation, audio sync, provenance and audited failures. No fingerprint randomization or invented metadata.
 - Later only: Topaz, frame interpolation, research agents, agent-assisted queues and wider automation. No new purchases authorized.
+
+## Deferred work from [addendum v1.3](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.3.md)
+
+- **E · Export privacy.** Test descriptive EXIF, IPTC and XMP cleanup separately from signal watermarks, visible marks and platform disclosures. Preserve originals, quality, technical properties and audit links.
+- **E · SynthID removal request.** Assess authorization, provenance requirements, feasibility, quality and verification separately. Metadata cleanup alone never counts as watermark removal.
+- **G · UI/UX redesign.** After core functionality, complete the cross-module desktop and mobile redesign before final regression and release. Keep presentation modular during ongoing development. See the [milestone plan](milestones-e-g.md).
