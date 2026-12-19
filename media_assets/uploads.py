@@ -69,15 +69,7 @@ def upload_image(owner, upload, *, attach_record=None):
 def save_original(owner, data, name, mime, width, height, duration_ms=None, *, attach_record):
     require_owner(owner)
     store = private_store()
-    digest = hashlib.sha256(data).hexdigest()
-    # The partial unique constraint also covers two simultaneous submissions.
-    record, created = FileRecord.objects.filter(state__in=["pending", "ready"]).get_or_create(
-        owner=owner, sha256=digest, defaults={
-            "filename": name, "state": FileRecord.State.PENDING,
-            "object_key": lambda: f"media/{uuid.uuid4().hex}", "size_bytes": len(data),
-            "duration_ms": duration_ms, "content_type": mime, "width": width, "height": height,
-        },
-    )
+    record, created = reserve_original(owner, data, name, mime, width, height, duration_ms)
     if not created:
         if record.state == FileRecord.State.PENDING:
             raise StorageError
@@ -85,24 +77,46 @@ def save_original(owner, data, name, mime, width, height, duration_ms=None, *, a
             raise InvalidImage("This file is already saved. Choose a different original.")
         verified_bytes(store, record)
         return record
+    commit_originals(store, [(record, data)], attach_record)
+    record.refresh_from_db()
+    return record
+
+
+def reserve_original(owner, data, name, mime, width, height, duration_ms=None):
+    require_owner(owner)
+    digest = hashlib.sha256(data).hexdigest()
+    # The partial unique constraint also covers two simultaneous submissions.
+    return FileRecord.objects.filter(state__in=["pending", "ready"]).get_or_create(
+        owner=owner, sha256=digest, defaults={
+            "filename": name, "state": FileRecord.State.PENDING,
+            "object_key": lambda: f"media/{uuid.uuid4().hex}", "size_bytes": len(data),
+            "duration_ms": duration_ms, "content_type": mime, "width": width, "height": height,
+        },
+    )
+
+
+def commit_originals(store, reserved, attach_record):
+    attempted = set()
     try:
         with transaction.atomic():
-            record = FileRecord.objects.select_for_update().get(pk=record.pk, state="pending")
-            # Reserve the association in the same transaction as the audit event.
-            if attach_record:
-                attach_record(record)
-            store.put(record.object_key, data, mime)
-            verified_bytes(store, record)
-            record.state = FileRecord.State.READY
-            record.save(update_fields=["state"])
-            log(record, AuditEvent.Action.UPLOADED)
-    except (KeyOccupied, InvalidImage):
-        discard_pending(record.pk, store, occupied=True)
+            for pending, data in reserved:
+                record = FileRecord.objects.select_for_update().get(pk=pending.pk, state="pending")
+                if attach_record:
+                    attach_record(record)
+                attempted.add(record.pk)
+                try:
+                    store.put(record.object_key, data, record.content_type)
+                except KeyOccupied:
+                    attempted.remove(record.pk)
+                    raise
+                verified_bytes(store, record)
+                record.state = FileRecord.State.READY
+                record.save(update_fields=["state"])
+                log(record, AuditEvent.Action.UPLOADED)
+    except (InvalidImage, StorageError, DatabaseError):
+        for pending, _ in reserved:
+            discard_pending(pending.pk, store, occupied=pending.pk not in attempted)
         raise
-    except (StorageError, DatabaseError):
-        discard_pending(record.pk, store)
-        raise
-    return record
 
 
 def fetch_image(owner, pk, *, download=False, profile_id=None, source=False):

@@ -76,3 +76,16 @@ class Source(models.Model):
     attribution = models.CharField(max_length=240, blank=True)
     rights = models.CharField(max_length=16, choices=Rights)
     route = models.CharField(max_length=12, choices=Route)
+
+    # The first slide remains a normal source and anchors the other slides.
+    cover = models.ForeignKey("self", null=True, on_delete=models.PROTECT, related_name="slides")
+    position = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["cover", "position"], name="unique_slide_position"),
+            models.CheckConstraint(condition=(
+                models.Q(cover__isnull=True, position=1) |
+                models.Q(cover__isnull=False, position__range=(2, 10))
+            ), name="valid_slide_position"),
+        ]

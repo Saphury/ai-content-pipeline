@@ -15,7 +15,7 @@ A source links its active destination, attribution, permission and route to a pr
 
 ## Remaining C work
 
-Ordered multi-file and carousel import, multi-selection, intentional reuse and production usage history remain pending. Bounded Instagram and TikTok retrieval requires provider terms, availability, pricing and cost checks first. Preserve manual import. No analysis, generation, publishing or live provider requests in C1.
+Intentional reuse and production usage history remain pending. Bounded Instagram and TikTok retrieval requires provider terms, availability, pricing and cost checks first. Preserve manual import. No analysis, generation, publishing or live provider requests in C1.
 
 ## C1 evidence
 
@@ -34,4 +34,19 @@ FFprobe checks container metadata and FFmpeg decodes to a null output with exter
 
 Three development sample variants are available. The sample button cycles by source count. Previously saved variants can trigger duplicate protection. Use only synthetic files. Before production validate private R2 playback, download, integrity and recovery together with outstanding B and C1 storage checks. Verify the deployment image and runtime limits first. Keep production deployments manual.
 
-C2 evidence — 92 automated tests passed on PostgreSQL. Chromium confirmed playback at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched video bytes, duration, source association and upload event. The owner accepted C2 in development at `c2-review` (ebd88bb). Live R2 and production image build verification remain required before deployment. C3 covers multiple-file uploads and ordered carousels and awaits authorization.
+C2 evidence — 92 automated tests passed on PostgreSQL. Chromium confirmed playback at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched video bytes, duration, source association and upload event. The owner accepted C2 in development at `c2-review` (ebd88bb). Live R2 and production image build verification remain required before deployment. C3 follows below.
+
+## C3 review
+
+Development only. Apply media_assets migration 0006. Existing single imports remain standalone. The first source anchors each carousel. Subsequent slides link to it with unique positions. Each original retains its own hash, rights, model, route and audit events. Restore the matching code, database and private files together.
+
+1. In Import media, choose Use 3 sample images. Select One ordered carousel. Move slide 2 up. Select a model, route and rights for the synthetic set, confirm permission and import.
+2. Expect one carousel in order 2, 1, 3. Refresh and sign back in. Check the order and individual downloads.
+3. Generate a fresh set. Choose Separate sources, remove one and import. Expect two independent entries. Check that an existing original in a batch blocks the whole import.
+4. Confirm earlier single imports still open and signing out protects downloads.
+
+Temporary limits are ten files per request and 25 MiB combined. Existing individual limits apply. Choose at least two files for a carousel. Image and video files can be mixed. Select files together. Reordering happens before submission. One metadata and permission declaration covers all selected files. No generation or publishing starts.
+
+Validate all files before reserving hashes. Commit all associations and upload events together after storage checks. Failed writes roll back the batch and attempt cleanup. Check recent imports before retrying uncertain writes and use the pending-file procedure for interrupted cleanup. Video validation is synchronous. Review timeout and memory limits before deployment. Live R2 validation remains required before release.
+
+95 automated PostgreSQL tests passed including mixed media, duplicate rejection and mid-batch failure. Chromium verified reordering and reload at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched carousel grouping, positions and bytes. Owner review pending.

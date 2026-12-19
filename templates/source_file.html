@@ -1,0 +1,18 @@
+    {% if item.original.duration_ms %}
+    <video controls playsinline preload="none" src="{% url 'source_preview' item.original_id %}" aria-label="{{ item.original.filename }}"></video>
+    <p>MP4 · {{ item.original.duration_seconds|floatformat:1 }} seconds</p>
+    {% else %}
+    <a class="ref-preview" href="{% url 'source_preview' item.original_id %}"><img loading="lazy" src="{% url 'source_preview' item.original_id %}" alt="{{ item.original.filename }}"></a>
+    {% endif %}
+    <strong>{{ item.profile.code }} · {{ item.profile.name }}</strong>
+    <p>{{ item.get_route_display }} · Unused</p>
+    <p>{{ item.get_platform_display }} · {{ item.original.created_at|date:"M j, Y · H:i T" }}</p>
+    <details class="ref-info">
+      <summary>Source details</summary>
+      <p>{{ item.original.filename }} · {{ item.original.width }} × {{ item.original.height }} · {{ item.original.size_bytes|filesizeformat }}</p>
+      <p>{{ item.get_rights_display }}</p>
+      {% if item.url %}<p>{{ item.url }}</p>{% endif %}
+      {% if item.attribution %}<p>{{ item.attribution }}</p>{% endif %}
+      <small>SHA-256 {{ item.original.sha256 }}</small>
+      <a href="{% url 'source_download' item.original_id %}">Download original</a>
+    </details>

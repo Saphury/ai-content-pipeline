@@ -266,3 +266,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
 .source-layout .ref-preview { margin-bottom:12px }
 .source-layout video { display:block; width:100%; aspect-ratio:16/9; background:#102b25; border-radius:12px }
 #video-sample { margin-left:12px }
+#selection { padding:0 }
+#selection li { display:grid; grid-template-columns: repeat(3,1fr); align-items:center; gap:6px; padding:10px 0; border-bottom:1px solid #dde5e1 }
+#selection span { grid-column:span 2; font-size:14px; overflow-wrap:anywhere }
+#selection img, #selection video { width:100%; height:60px; object-fit:contain; margin:0 }
+#selection button { justify-content:center; font-size:13px; padding:8px 2px }
+#selection button:disabled { opacity:.4 }

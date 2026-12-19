@@ -10,12 +10,13 @@ from media_assets.models import Source
 from media_assets.storage import StorageError
 from media_assets.uploads import provider_read_url
 from profiles.models import Profile
-from .test_media import image
+from .test_media import image, picture
 
 
 class SourceTests(TestCase):
     def setUp(self):
-        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=Path(self.enterContext(TemporaryDirectory()))))
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=self.root))
         self.owner = User.objects.create_user("owner", is_owner=True)
         self.client.force_login(self.owner)
 
@@ -91,3 +92,41 @@ class SourceTests(TestCase):
         self.assertEqual(self.client.post("/models/1/references/", dict(
             pose="face", previous=0, image=image(data, "clip.mp4", "video/mp4"))).status_code, 400)
         self.assertFalse(Source.objects.exists())
+
+    def test_carousel(self):
+        clip = self.client.get("/sources/sample/").content
+        files = [image(clip, "first.mp4", "video/mp4"), image(name="second.png")]
+        self.assertEqual(self.send(image=files, mode="carousel").status_code, 302)
+        cover = Source.objects.get(cover=None)
+        self.assertEqual(cover.original.filename, "first.mp4")
+        slide = cover.slides.get(position=2)
+        self.assertEqual(slide.original.filename, "second.png")
+        self.assertEqual(slide.profile_id, cover.profile_id)
+        self.assertContains(self.client.get("/sources/"), "Carousel · 2 slides")
+
+    def test_separate_and_duplicate(self):
+        def pair():
+            return [image(), image(picture(size=(12, 15)))]
+        self.assertEqual(self.send(mode="carousel").status_code, 400)
+        self.assertEqual(self.send(image=pair(), mode="separate").status_code, 302)
+        self.assertEqual(Source.objects.filter(cover=None).count(), 2)
+        self.assertEqual(self.send(image=[image(picture(size=(51, 10))), image()], mode="carousel").status_code, 400)
+        self.assertEqual(Source.objects.count(), 2)
+        self.assertEqual(self.send(image=image(picture(size=(51, 10)))).status_code, 302)
+
+    def test_mid_batch_failure(self):
+        from media_assets.storage import LocalStore
+        put = LocalStore.put
+        calls = []
+        def fail_second(store, key, data, mime):
+            calls.append(key)
+            if len(calls) == 2:
+                raise StorageError
+            put(store, key, data, mime)
+
+        with patch.object(LocalStore, "put", fail_second):
+            response = self.send(image=[image(), image(picture(size=(15, 10)))], mode="carousel")
+        self.assertEqual(response.status_code, 503)
+        self.assertFalse(Source.objects.exists())
+        self.assertEqual(len(calls), 2)
+        self.assertFalse((Path(self.root) / calls[0]).exists())

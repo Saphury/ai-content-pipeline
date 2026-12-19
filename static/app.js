@@ -47,6 +47,7 @@ if (sample && window.DataTransfer) {
       const files = new DataTransfer();
       files.items.add(new File([blob], "green-hills.png", { type: "image/png" }));
       document.querySelector("#image").files = files.files;
+      document.querySelector("#image").dispatchEvent(new Event("change"));
     });
   });
 }
@@ -95,6 +96,7 @@ if (videoSample && window.DataTransfer) {
       const files = new DataTransfer();
       files.items.add(new File([await response.blob()], "sample.mp4", {type: "video/mp4"}));
       field.files = files.files;
+      field.dispatchEvent(new Event("change"));
       videoSample.textContent = "Use sample video";
     } catch {
       videoSample.textContent = "Sample failed. Try again";
@@ -102,4 +104,76 @@ if (videoSample && window.DataTransfer) {
       videoSample.disabled = false;
     }
   });
+}
+
+const selection = document.querySelector("#selection");
+if (selection && window.DataTransfer) {
+  const input = document.querySelector("#image");
+  let urls = [];
+  function update(files) {
+    const transfer = new DataTransfer();
+    files.forEach(file => transfer.items.add(file));
+    input.files = transfer.files;
+    renderOrder();
+  }
+  function renderOrder() {
+    urls.forEach(url => URL.revokeObjectURL(url));
+    urls = [];
+    selection.replaceChildren();
+    const files = Array.from(input.files);
+    input.setCustomValidity(files.length > 10 || files.reduce((sum,f) => sum + f.size, 0) > 25*1024*1024
+      ? "Select up to 10 files and 25 MiB total." : "");
+    files.slice(0,10).forEach((file,index) => {
+      const row = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = (index + 1) + ". " + file.name;
+      if (["image/jpeg","image/png","video/mp4"].includes(file.type)) {
+        const preview = document.createElement(file.type === "video/mp4" ? "video" : "img");
+        preview.src = URL.createObjectURL(file);
+        urls.push(preview.src);
+        preview.alt = "";
+        preview.muted = true;
+        row.append(preview);
+      }
+      row.append(name);
+      for (const [label,delta] of [["Up",-1],["Down",1],["Remove",0]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.disabled = !files[index+delta];
+        button.addEventListener("click", () => {
+          files.splice(index,1);
+          if (delta) files.splice(index+delta,0,file);
+          update(files);
+        });
+        row.append(button);
+      }
+      selection.append(row);
+    });
+  }
+  input.addEventListener("change", renderOrder);
+  const samples = document.querySelector("#sample-set");
+  if (samples) {
+    samples.hidden = false;
+    samples.addEventListener("click", async () => {
+      const stamp = Date.now();
+      const files = [];
+      for (const [index,color] of ["#156458","#975136","#435397"].entries()) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 480;
+        canvas.height = 300;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = color;
+        ctx.fillRect(0,0,480,300);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 52px sans-serif";
+        ctx.fillText("Slide " + (index+1),40,150);
+        ctx.font = "16px sans-serif";
+        ctx.fillText("Sample " + stamp,40,210);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve));
+        files.push(new File([blob], "slide-" + (index+1) + ".png", {type:"image/png"}));
+      }
+      update(files);
+    });
+  }
 }

@@ -20,6 +20,8 @@ from .uploads import fetch_image, upload_image
 @require_POST
 def upload(request):
     try:
+        if list(request.FILES) != ["image"] or len(request.FILES.getlist("image")) != 1:
+            raise InvalidImage("Choose exactly one image.")
         upload_image(request.user, request.FILES.get("image"))
     except InvalidImage as exc:
         return render(request, "media_error.html", {"message": str(exc)}, status=400)

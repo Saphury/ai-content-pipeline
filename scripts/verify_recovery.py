@@ -174,6 +174,24 @@ def exercise(stage, port):
     require(response.status_code == 200, "Video unavailable")
     reference_ids.extend([clip.pk, clip.original_id, hashlib.sha256(b"".join(response.streaming_content)).hexdigest(),
                           clip.original.events.get(action="uploaded", actor=owner).pk])
+    if stage == "seed":
+        slides = []
+        for color in ("red", "green", "yellow"):
+            output = BytesIO()
+            Image.new("RGB", (42, 42), color).save(output, "PNG")
+            slides.append(SimpleUploadedFile(color+".png", output.getvalue(), "image/png"))
+        result = client.post("/sources/", dict(profile=1, route="review", platform="manual",
+            rights="own", authorized="on", image=slides, mode="carousel"))
+        require(result.status_code == 302, "Carousel import failed")
+    cover = Source.objects.get(original__filename="red.png", position=1)
+    ordered = [cover, *cover.slides.order_by("position")]
+    require([s.original.filename for s in ordered] == ["red.png", "green.png", "yellow.png"],
+            "Carousel order changed")
+    for slide in ordered:
+        response = client.get(f"/sources/{slide.original_id}/download/")
+        require(response.status_code == 200, "Missing slide")
+        reference_ids.extend([slide.pk, slide.position, slide.cover_id, slide.original_id,
+                              hashlib.sha256(b"".join(response.streaming_content)).hexdigest()])
     asset = FileRecord.objects.get(state="ready", reference__isnull=True, source__isnull=True)
     creation = asset.events.get(action="uploaded", actor=owner)
     require(asset.owner_id == owner.pk, "Media ownership changed")
