@@ -5,7 +5,7 @@
     <a class="ref-preview" href="{% url 'source_preview' item.original_id %}"><img loading="lazy" src="{% url 'source_preview' item.original_id %}" alt="{{ item.original.filename }}"></a>
     {% endif %}
     <strong>{{ item.profile.code }} · {{ item.profile.name }}</strong>
-    <p>{{ item.get_route_display }} · Unused</p>
+    <p>{{ item.get_route_display }} · Import preference</p>
     <p>{{ item.get_platform_display }} · {{ item.original.created_at|date:"M j, Y · H:i T" }}</p>
     <details class="ref-info">
       <summary>Source details</summary>

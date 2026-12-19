@@ -83,3 +83,25 @@ class Source(models.Model):
                 models.Q(cover__isnull=False, position__range=(2, 10))
             ), name="valid_slide_position"),
         ]
+
+
+class SourceUse(models.Model):
+    """One explicit workflow entry for a single source or its entire ordered set."""
+
+    source = models.ForeignKey(Source, on_delete=models.PROTECT, related_name="uses")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    profile = models.ForeignKey("profiles.Profile", on_delete=models.PROTECT)
+    model_name = models.CharField(max_length=100)
+    phase = models.CharField(max_length=12, choices=Source.Route)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    sequence = models.PositiveIntegerField()
+    acknowledged = models.BooleanField()
+
+    class Meta:
+        ordering = ["-sequence"]
+        constraints = [
+            models.UniqueConstraint(fields=["source", "sequence"], name="unique_source_use"),
+            models.CheckConstraint(condition=(
+                models.Q(sequence=1, acknowledged=False) | models.Q(sequence__gt=1, acknowledged=True)
+            ), name="confirm_source_reuse"),
+        ]

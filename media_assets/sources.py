@@ -100,7 +100,7 @@ def sources(request):
             return redirect("sources")
     items = Source.objects.filter(original__owner=request.user, original__state="ready").select_related(
         "original", "profile").order_by("-original__created_at", "-pk")
-    items = items.filter(cover=None).prefetch_related(
+    items = items.filter(cover=None).prefetch_related("uses__profile",
         Prefetch("slides", queryset=items.order_by("position"), to_attr="ordered_slides"))
     return render(request, "sources.html", {
         "form": form, "page": Paginator(items, 12).get_page(request.GET.get("page")),

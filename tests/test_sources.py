@@ -146,3 +146,52 @@ class SourceTests(TestCase):
         page = self.client.get("/sources/")
         self.assertNotContains(page, "Historical credit")
         self.assertContains(page, "https://example.org/photo")
+
+    def test_usage_history(self):
+        self.send()
+        source = Source.objects.get()
+        url = f"/sources/{source.pk}/usage/"
+        self.assertContains(self.client.get(url), "Unused")
+        self.client.get(f"/sources/{source.original_id}/preview/")
+        self.assertFalse(source.uses.exists())
+        data = dict(profile=1, phase="review", previous=0)
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertEqual(self.client.post(url, data).status_code, 409)
+        self.assertContains(self.client.get("/sources/"), "Previously used")
+        Profile.objects.filter(pk=1).update(name="Changed")
+        self.assertContains(self.client.get(url), "Bailey Hayes")
+        data.update(profile=3, phase="generate", previous=1)
+        self.assertEqual(self.client.post(url, data).status_code, 400)
+        data.update(confirm="on")
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertEqual(self.client.post(url, data).status_code, 409)
+        self.assertEqual(list(source.uses.values_list("profile_id", "acknowledged")), [(3, True), (1, False)])
+        self.assertEqual(source.uses.first().actor, self.owner)
+        self.assertEqual(Source.objects.get().profile_id, 1)
+
+    def test_usage_protection(self):
+        self.send()
+        source = Source.objects.get()
+        url = f"/sources/{source.pk}/usage/"
+        data = dict(profile=1, phase="review", previous=0)
+        self.assertRedirects(Client().get(url), "/login/")
+        csrf = Client(enforce_csrf_checks=True)
+        csrf.force_login(self.owner)
+        self.assertEqual(csrf.post(url, data).status_code, 403)
+        Profile.objects.filter(pk=1).update(active=False)
+        self.assertEqual(self.client.post(url, data).status_code, 400)
+        User.objects.filter(pk=self.owner.pk).update(is_owner=False)
+        self.client.force_login(User.objects.create_user("second", is_owner=True))
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post(url, data).status_code, 404)
+        self.assertFalse(source.uses.exists())
+
+    def test_shared_carousel_history(self):
+        self.send(image=[image(), image(picture(size=(18, 28)))], mode="carousel")
+        cover = Source.objects.get(cover=None)
+        data = dict(profile=1, phase="review", previous=0)
+        self.assertEqual(self.client.post(f"/sources/{cover.slides.get().pk}/usage/", data).status_code, 404)
+        url = f"/sources/{cover.pk}/usage/"
+        self.assertContains(self.client.get(url), "all 2 carousel slides")
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertContains(self.client.get("/sources/"), "Previously used", count=1)

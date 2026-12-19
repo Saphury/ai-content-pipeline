@@ -16,7 +16,7 @@ from media_assets.services import owner_check, save_check
 # Check the tables needed for sign-in and the dashboard without reading rows.
 REQUIRED_TABLES = (
     "accounts_loginwindow", "accounts_user", "django_session",
-    "media_assets_filerecord", "media_assets_source", "audit_auditevent",
+    "media_assets_filerecord", "media_assets_source", "media_assets_sourceuse", "audit_auditevent",
     "profiles_profile", "profiles_profilechange", "profiles_referenceversion",
     "profiles_instagramdraft", "profiles_settingsevent",
 )

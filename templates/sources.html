@@ -3,7 +3,7 @@
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/models/">Model profiles</a></nav>
 <section class="reference-heading">
-  <div class="label"><span>C3</span> Manual import</div>
+  <div class="label"><span>C4</span> Manual import</div>
   <h1>Source media</h1>
   <p>Private to owner · {{ page.paginator.count }} import{{ page.paginator.count|pluralize }}</p>
 </section>
@@ -31,6 +31,10 @@
   <h2>Recent imports</h2>
   {% for item in page %}
   <article>
+    {% with latest=item.uses.all.0 %}
+      {% if latest %}<p class="used">Previously used · {{ latest.profile.code }} · {{ latest.model_name }} · {{ latest.get_phase_display }} · {{ latest.recorded_at|date:"M j, Y" }} · Recorded manually</p>{% else %}<p>Unused</p>{% endif %}
+      <a class="master-link" href="{% url 'source_usage' item.pk %}">{% if latest %}History and reuse{% else %}Record use{% endif %} →</a>
+    {% endwith %}
     {% if item.ordered_slides %}<h3>Carousel · {{ item.ordered_slides|length|add:1 }} slides</h3><p>1 · {{ item.original.filename }}</p>{% endif %}
     {% include "source_file.html" %}
     {% for slide in item.ordered_slides %}

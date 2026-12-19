@@ -1,0 +1,32 @@
+{% extends "index.html" %}
+{% block title %}Source usage · AI Content Pipeline{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/sources/">← Source media</a><a href="/">Dashboard</a></nav>
+<section class="reference-heading">
+  <div class="label"><span>C4</span> Source #{{ source.pk }}</div>
+  <h1>Usage history</h1>
+  <p>{% if slides %}Applies to all {{ slides|length|add:1 }} carousel slides{% else %}{{ source.original.filename }}{% endif %}</p>
+</section>
+<div class="preferences source-layout">
+<section class="services editor">
+  <h2>{% if slides %}Ordered carousel{% else %}Original source{% endif %}</h2>
+  {% include "source_file.html" with item=source %}
+  {% for slide in slides %}<p>Slide {{ slide.position }}</p>{% include "source_file.html" with item=slide %}{% endfor %}
+</section>
+<section class="services editor">
+  <h2 id="history">{% if latest %}Previously used{% else %}Unused{% endif %}</h2>
+  {% if latest %}<p class="used">Review earlier uses before recording another.</p>{% endif %}
+  {% for event in history %}
+    <article><strong>{{ event.profile.code }} · {{ event.model_name }}</strong>
+      <p>{{ event.get_phase_display }} · {{ event.recorded_at|date:"M j, Y · H:i:s T" }}</p>
+      <p>Use #{{ event.sequence }} · Recorded manually{% if event.acknowledged %} · Reuse confirmed{% endif %}</p>
+    </article>
+  {% endfor %}
+  <h3>{% if latest %}Record another use{% else %}Record first use{% endif %}</h3>
+  <p>Log a workflow entry only. This does not run a job, publish or incur charges.</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}
+    <button class="submit">{% if latest %}Record reuse{% else %}Record first use{% endif %}</button>
+  </form>
+</section>
+</div>
+{% endblock %}
