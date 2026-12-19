@@ -1,0 +1,68 @@
+"""Offline request planning only. No network calls or provider credentials."""
+from decimal import Decimal
+import re
+
+from django import forms
+from django.shortcuts import render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+
+# Free-tier event prices in ten-thousandths of a US dollar.
+RATES = {
+    "instagram": ("apify/instagram-scraper", 0, 27),
+    "reels": ("apify/instagram-reel-scraper", 10, 26),
+    "tiktok": ("clockworks/tiktok-scraper", 10, 37),
+}
+
+
+class PlanForm(forms.Form):
+    feed = forms.ChoiceField(label="Media", choices=[
+        ("instagram", "Instagram · Posts and carousels"), ("reels", "Instagram · Reels"),
+        ("tiktok", "TikTok · Videos and photo posts"),
+        ("stories", "Instagram · Stories"), ("highlights", "Instagram · Highlights")])
+    target = forms.CharField(max_length=250, label="Profile handle or public post URL")
+    limit = forms.TypedChoiceField(label="Maximum results", coerce=int, initial=50,
+                                   choices=[(n, n) for n in (10, 25, 50, 100, 200, 500)])
+    window = forms.ChoiceField(label="Filter retrieved results", choices=[
+        ("all", "All dates"), ("7", "Last 7 days"), ("30", "Last 30 days"),
+        ("90", "Last 90 days"), ("custom", "Custom range")])
+    start = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    end = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    sort = forms.ChoiceField(label="Sort retrieved results", choices=[
+        ("recent", "Most recent"), ("views", "Most viewed"), ("likes", "Most liked")])
+
+    def clean(self):
+        values = super().clean()
+        feed, target = values.get("feed"), values.get("target")
+        if not feed or not target:
+            return values
+        if feed not in RATES:
+            raise forms.ValidationError("Availability and pricing are unverified. Use manual import for now.")
+        tik = feed == "tiktok"
+        handle = r"[A-Za-z0-9_][A-Za-z0-9_.]{0,23}" if tik else r"[A-Za-z0-9_.]{1,30}"
+        domain = r"https://(?:www\.)?" + (r"tiktok\.com/@" if tik else r"instagram\.com/")
+        post = (handle + r"/(?:video|photo)/[0-9]+" if tik else
+                ("reel/" if feed == "reels" else "p/") + r"[A-Za-z0-9_-]+")
+        if re.fullmatch(domain + post + "/?", target):
+            values["limit"] = 1
+        elif not (re.fullmatch(r"@?" + handle, target) or re.fullmatch(domain + handle + "/?", target)):
+            self.add_error("target", "Use a matching handle or a full HTTPS link without tracking parameters.")
+        if values.get("window") == "custom":
+            if not values.get("start") or not values.get("end") or values["start"] > values["end"]:
+                raise forms.ValidationError("Choose both dates in chronological order.")
+        return values
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
+def plan(request):
+    form = PlanForm(request.POST if request.method == "POST" else None)
+    context = {"form": form}
+    if form.is_valid():
+        values = form.cleaned_data
+        actor, start, rate = RATES[values["feed"]]
+        cap = values["limit"]
+        context.update(actor=actor, cap=cap, estimate=Decimal(start + cap * rate) / 10000,
+                       tiktok=values["feed"] == "tiktok")
+    return render(request, "plan.html", context)

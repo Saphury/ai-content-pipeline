@@ -60,3 +60,23 @@ C3 revision — 96 tests passed. Chromium verified carousel import without decla
 Verify imports, previews and downloads remain unused. Verify the retired endpoint returns 404. Use isolated fixtures for prior successes, cross-model reuse, repeated operation rejection and backup restoration until D and E supply qualifying events. Live R2 remains a pre-deployment check.
 
 99 regression tests passed with PostgreSQL. The isolated restart and restore drill retained synthetic success history and carousel originals.
+
+## C5a offline planning
+
+Use Source media → Plan Instagram or TikTok search. No target is sent to Apify, persisted or fetched. Enter @sample, choose a category and estimate 50 results. Try a direct post URL for a one-result estimate. Check that Stories and Highlights explain the limitation. Return to manual import at any time.
+
+Free plan USD estimates from public Actor metadata at this checkpoint. Refresh prices and schemas before enabling any run. These figures cover base results only. [Apify pricing](https://apify.com/pricing) lists $5 monthly Free usage. Remaining credit is account-specific and unchecked.
+
+| Candidate and public schema | Base estimate for 50 | Limits and extras |
+|---|---:|---|
+| [Instagram posts](https://api.apify.com/v2/acts/apify~instagram-scraper/builds/default) | $0.135 | [Rates](https://api.apify.com/v2/acts/apify~instagram-scraper) $0.0027 per result. One directUrls entry and resultsLimit. Verify ordered children and expiring links. |
+| [Instagram Reels](https://api.apify.com/v2/acts/apify~instagram-reel-scraper/builds/default) | $0.131 | [Rates](https://api.apify.com/v2/acts/apify~instagram-reel-scraper) $0.001 start plus $0.0026 each. Download adds $0.02 per reel. Leave transcripts, shares and downloads off. |
+| [TikTok](https://api.apify.com/v2/acts/clockworks~tiktok-scraper/builds/default) | $0.186 | [Rates](https://api.apify.com/v2/acts/clockworks~tiktok-scraper) $0.001 start plus $0.0037 each. Minimum configurable maximum charge $0.50. Date filtering and video download each list $0.0013 per event. Verify photo posts and per-profile limits. |
+
+The Instagram schema lists stories. Availability, Highlights and access requirements remain untested. No historical availability assumption. The planner records no saved searches. Date windows and ordering describe future local operations on the bounded set only. Check metadata availability before offering actual sorting. No global ranking claim.
+
+Reviewed [Apify terms](https://docs.apify.com/legal/general-terms-and-conditions) and [acceptable use](https://docs.apify.com/legal/acceptable-use-policy). Restrict retrieval to authorized public access. No private access bypass, captured cookies, automated engagement or high-load crawling. Actor listing alone does not establish platform compliance. Verify applicable Instagram and TikTok terms and Actor conditions before live use.
+
+Next C5 step covers simulated adapters, preview metadata and explicit selection. Before any metered run require an approved test budget, durable reservation, duplicate protection, per-run caps, reconciliation, fresh pricing and server-side credentials. No automatic retries after ambiguous outcomes. Check real limits, file availability, carousel ordering and provider billing with controlled samples before accepting live integration.
+
+Development verification — 102 automated tests passed. Both Chromium checks passed together at 1280, 390 and 320 pixels after restoring seeded test data between cases. No live provider or R2 calls.

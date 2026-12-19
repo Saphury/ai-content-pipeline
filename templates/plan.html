@@ -1,0 +1,29 @@
+{% extends "index.html" %}
+{% block title %}Plan a search · AI Content Pipeline{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/sources/">← Source media</a><a href="/">Dashboard</a></nav>
+<section class="reference-heading">
+  <div class="label"><span>C5</span> Apify · Offline estimate</div>
+  <h1>Plan a search</h1>
+  <p>No request leaves the app. No credits are spent.</p>
+</section>
+<div class="preferences">
+<section class="services editor">
+  <h2>Instagram or TikTok</h2>
+  <form method="post" action="#estimate">{% csrf_token %}{{ form.as_div }}
+    <button class="submit">Estimate cost</button>
+  </form>
+</section>
+<section class="services editor" id="estimate">
+  {% if actor %}
+  <h2>${{ estimate|floatformat:4 }} USD</h2>
+  <p>Estimated base charge for {{ cap }} result{{ cap|pluralize }} at published Free plan rates, including any listed start fee.</p>
+  <p>{{ actor }}</p>
+  {% if tiktok %}<p class="used">TikTok lists a $0.50 minimum spending limit per run. This is a limit setting, not a minimum bill. Photo availability still needs verification.</p>{% endif %}
+  {% elif form.errors %}<h2>Check your search</h2><p>{{ form.errors.as_text }}</p>
+  {% else %}<h2>Estimate before retrieval</h2><p>Enter one profile or post to preview the base cost. Individual posts are limited to one result.</p>{% endif %}
+  <p>Dates and sorting apply only to the returned set where data is available. They do not reduce the estimate.</p>
+  <p>Prices can change. Downloads, optional provider filters and other extras are excluded. Live retrieval is off.</p>
+</section>
+</div>
+{% endblock %}
