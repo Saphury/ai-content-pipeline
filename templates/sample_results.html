@@ -1,0 +1,29 @@
+<section class="services samples" id="samples">
+  <h2>Simulated previews · {{ samples|length }}</h2>
+  <p>Fictional examples only. Your profile or link was never contacted. Missing metrics appear last. Selections stay on this page and never import files or record usage.</p>
+  {% if samples %}
+  <form autocomplete="off">
+    <div class="sample-toolbar"><output aria-live="polite">0 selected</output><button type="reset" class="signout">Clear selection</button></div>
+    <div class="sample-grid">
+      {% for row in samples %}
+      <label>
+        <span class="sample-art">
+        {% for frame in row.frames %}
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <rect width="120" height="100" fill="{% cycle '#f8c792' '#b4dbde' '#ffad98' '#acd9bd' %}"/>
+            <circle cx="{% cycle '85' '44' '60' %}" cy="28" r="15" fill="#fff3cd"/>
+            <path d="M0 72L44 32L74 68L100 50L120 70V100H0Z" fill="#447576"/>
+            <path d="M0 60Q60 100 120 65V100H0Z" fill="#163f3d"/>
+            {% if row.frames|length > 1 %}<text x="8" y="93" fill="white">{{ frame }}</text>{% endif %}
+          </svg>
+        {% endfor %}
+        </span>
+        <strong><input type="checkbox" value="{{ row.id }}"> {{ row.title }}</strong>
+        <span>{{ row.kind }} · {{ row.recent|date:"M j, Y" }}</span>
+        <span>{{ row.likes }} likes · {{ row.views|default_if_none:"—" }} views</span>
+      </label>
+      {% endfor %}
+    </div>
+  </form>
+  {% else %}<p>No samples in this date range. Try All dates.</p>{% endif %}
+</section>

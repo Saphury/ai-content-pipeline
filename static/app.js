@@ -177,3 +177,12 @@ if (selection && window.DataTransfer) {
     });
   }
 }
+
+const samples = document.querySelector("#samples form");
+if (samples) {
+  const count = samples.querySelector("output");
+  samples.addEventListener("change", () => {
+    count.textContent = samples.querySelectorAll(":checked").length + " selected";
+  });
+  samples.addEventListener("reset", () => { count.textContent = "0 selected"; });
+}

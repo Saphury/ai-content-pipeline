@@ -273,3 +273,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
 #selection button { justify-content:center; font-size:13px; padding:8px 2px }
 #selection button:disabled { opacity:.4 }
 .source-layout .used { background:#fff2d8; color:#74450e; border-radius:8px; padding:12px }
+
+.samples { padding:24px }
+.sample-toolbar,.sample-art { display:flex; align-items:center; justify-content:space-between; gap:4px }
+.sample-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:12px; margin-top:14px }
+.sample-grid label { display:grid; gap:7px; border:1px solid #d5e3dd; padding:10px; border-radius:12px; cursor:pointer; font-size:14px }
+.sample-grid label:has(:checked) { background:#e5f8ef; border-color:#145844 }
+.sample-grid input { width:16px; height:16px; accent-color:#145844; vertical-align:middle }
+.sample-art { background:#eff4f2; height:128px; overflow:hidden; border-radius:7px }
+.sample-art svg { flex:1; min-width:0; max-height:100% }

@@ -77,6 +77,14 @@ The Instagram schema lists stories. Availability, Highlights and access requirem
 
 Reviewed [Apify terms](https://docs.apify.com/legal/general-terms-and-conditions) and [acceptable use](https://docs.apify.com/legal/acceptable-use-policy). Restrict retrieval to authorized public access. No private access bypass, captured cookies, automated engagement or high-load crawling. Actor listing alone does not establish platform compliance. Verify applicable Instagram and TikTok terms and Actor conditions before live use.
 
-Next C5 step covers simulated adapters, preview metadata and explicit selection. Before any metered run require an approved test budget, durable reservation, duplicate protection, per-run caps, reconciliation, fresh pricing and server-side credentials. No automatic retries after ambiguous outcomes. Check real limits, file availability, carousel ordering and provider billing with controlled samples before accepting live integration.
+C5b covers simulated adapters, preview metadata and explicit selection. Before any metered run require an approved test budget, durable reservation, duplicate protection, per-run caps, reconciliation, fresh pricing and server-side credentials. No automatic retries after ambiguous outcomes. Check real limits, file availability, carousel ordering and provider billing with controlled samples before accepting live integration.
 
 Development verification — 102 automated tests passed. Both Chromium checks passed together at 1280, 390 and 320 pixels after restoring seeded test data between cases. No live provider or R2 calls.
+
+## C5b simulated previews
+
+Owner accepted C5a in development. C5b awaits review. Estimate a search to see up to four fictional examples with local illustrations. Profile names never influence the examples. A post link limits the set to one. Date windows include today and custom bounds are inclusive. Missing metrics sort last with ties in sample order. Each carousel is one selection with numbered slides. Check two items and clear them. Changing the estimate resets selection. No source, usage, job or spending record is created.
+
+The fixture fields exercise the display only. Actual Actor payloads, availability, platform IDs, duplicate matching, media retrieval, model assignment and routing for selected imports still need integration. Live Apify and production R2 validation remain pending.
+
+Verification — 103 tests passed twice on fresh PostgreSQL test databases. Reusing the browser test database had lost seeded profiles, so run browser checks separately with fresh databases. Chromium selection and reset passed at 1280, 390 and 320 pixels.

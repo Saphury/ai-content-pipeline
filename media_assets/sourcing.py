@@ -7,6 +7,8 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .sample_results import preview
+
 
 # Free-tier event prices in ten-thousandths of a US dollar.
 RATES = {
@@ -63,6 +65,6 @@ def plan(request):
         values = form.cleaned_data
         actor, start, rate = RATES[values["feed"]]
         cap = values["limit"]
-        context.update(actor=actor, cap=cap, estimate=Decimal(start + cap * rate) / 10000,
+        context.update(samples=preview(values), actor=actor, cap=cap, estimate=Decimal(start + cap * rate) / 10000,
                        tiktok=values["feed"] == "tiktok")
     return render(request, "plan.html", context)
