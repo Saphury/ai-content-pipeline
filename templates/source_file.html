@@ -11,7 +11,6 @@
       <summary>Source details</summary>
       <p>{{ item.original.filename }} · {{ item.original.width }} × {{ item.original.height }} · {{ item.original.size_bytes|filesizeformat }}</p>
       {% if item.url %}<p>{{ item.url }}</p>{% endif %}
-      {% if item.attribution %}<p>{{ item.attribution }}</p>{% endif %}
       <small>SHA-256 {{ item.original.sha256 }}</small>
       <a href="{% url 'source_download' item.original_id %}">Download original</a>
     </details>

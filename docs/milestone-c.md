@@ -4,14 +4,14 @@
 
 Development only. Apply media_assets migration 0004 using the README setup. Use the matching application version for recovery. Earlier versions cannot distinguish imported sources from dashboard test uploads. Restore PostgreSQL and private originals together. No new credentials, paid requests or production deployment.
 
-1. Open Source media → Import media. Choose Use sample image. Select an active model, Direct review and Manual. Add fictional credit notes. Import the file.
-2. Check preview, model, intended step and Unused status. Expand Source details and verify notes, fingerprint and original download. Refresh and sign in again to verify persistence.
+1. Open Source media → Import media. Choose Use sample image. Select an active model, Direct review and Manual. Import the file.
+2. Check preview, model, intended step and Unused status. Expand Source details and verify the source URL if supplied, fingerprint and original download. Refresh and sign in again to verify persistence.
 3. Reupload the downloaded file. Expect rejection and one retained copy. Sign out and revisit the source page and download URL. Expect sign-in.
 4. Try a new sample with Generation selected. Neither choice starts work or incurs charges.
 
 One still PNG or JPEG at a time, up to 5 MiB, 12 megapixels and 6,000 pixels per side. The app stores an optional clean public HTTP(S) URL as text and never requests it. Omit query strings, fragments and credentials.
 
-A source links its active destination, attribution and route to a private original with owner, timestamp, SHA-256 and audit events. Exact duplicate bytes across owner uploads are rejected. On ambiguous failures check recent imports before retrying. Follow the existing pending-file recovery procedure. Review latest first, 12 per page.
+A source links its active destination, optional source URL and route to a private original with owner, timestamp, SHA-256 and audit events. Exact duplicate bytes across owner uploads are rejected. On ambiguous failures check recent imports before retrying. Follow the existing pending-file recovery procedure. Review latest first, 12 per page.
 
 ## Remaining C work
 
@@ -49,6 +49,6 @@ Temporary limits are ten files per request and 25 MiB combined. Existing individ
 
 Validate all files before reserving hashes. Commit all associations and upload events together after storage checks. Failed writes roll back the batch and attempt cleanup. Check recent imports before retrying uncertain writes and use the pending-file procedure for interrupted cleanup. Video validation is synchronous. Review timeout and memory limits before deployment. Live R2 validation remains required before release.
 
-95 automated PostgreSQL tests passed including mixed media, duplicate rejection and mid-batch failure. Chromium verified reordering and reload at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched carousel grouping, positions and bytes. Owner review pending.
+95 automated PostgreSQL tests passed including mixed media, duplicate rejection and mid-batch failure. Chromium verified reordering and reload at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched carousel grouping, positions and bytes. Initial review completed.
 
-C3 revision — 96 tests passed. Chromium verified carousel import without declarations at three viewport widths. The isolated restart and restore drill passed. Owner review remains pending.
+C3 revision — 96 tests passed. Chromium verified carousel import without declarations at three viewport widths. The isolated restart and restore drill passed. The owner accepted C3 subject to removal of Credit. Credit was removed from imports and source details. Historical values remain private in the database.

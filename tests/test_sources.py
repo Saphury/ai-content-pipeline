@@ -22,7 +22,7 @@ class SourceTests(TestCase):
 
     def send(self, **changes):
         data = dict(profile=1, route="review", platform="manual",
-                    attribution="Demo", image=image())
+                    image=image())
         return self.client.post("/sources/", {**data, **changes})
 
     def test_import(self):
@@ -30,7 +30,7 @@ class SourceTests(TestCase):
         item = Source.objects.get()
         self.assertEqual(item.profile_id, 1)
         self.assertTrue(item.original.events.filter(actor=self.owner, action="uploaded").exists())
-        self.assertContains(self.client.get("/sources/"), "Demo")
+        self.assertNotContains(self.client.get("/sources/"), "Credit")
         self.assertEqual(self.send(profile=3).status_code, 400)
         self.assertEqual(Source.objects.count(), 1)
         path = f"/sources/{item.original_id}/download/"
@@ -136,4 +136,13 @@ class SourceTests(TestCase):
         page = self.client.get("/sources/")
         for label in ('name="rights"', 'name="authorized"', 'permission', 'I own this work'):
             self.assertNotContains(page, label)
-        self.assertContains(page, "Demo")
+        self.assertNotContains(page, "attribution")
+
+    def test_credit_retired(self):
+        self.assertEqual(self.send(attribution="Ignored", url="https://example.org/photo").status_code, 302)
+        source = Source.objects.get()
+        self.assertEqual(source.attribution, "")
+        Source.objects.update(attribution="Historical credit")
+        page = self.client.get("/sources/")
+        self.assertNotContains(page, "Historical credit")
+        self.assertContains(page, "https://example.org/photo")

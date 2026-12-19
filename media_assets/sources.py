@@ -30,8 +30,8 @@ class SourceForm(forms.ModelForm):
 
     class Meta:
         model = Source
-        fields = ["profile", "route", "platform", "url", "attribution"]
-        labels = {"route": "Intended next step", "attribution": "Credit (optional)"}
+        fields = ["profile", "route", "platform", "url"]
+        labels = {"route": "Intended next step"}
 
     def clean_url(self):
         value = self.cleaned_data["url"]

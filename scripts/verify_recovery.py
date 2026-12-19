@@ -155,10 +155,10 @@ def exercise(stage, port):
     Image.new("RGB", (64, 48), "navy").save(source_bytes, "PNG")
     if stage == "seed":
         result = client.post("/sources/", dict(profile=3, route="review", platform="manual",
-            attribution="Fixture",
+            url="https://example.org/fixture",
             image=SimpleUploadedFile("source.png", source_bytes.getvalue(), "image/png")))
         require(result.status_code == 302, "Source import failed")
-    source = Source.objects.get(profile_id=3, attribution="Fixture", route="review")
+    source = Source.objects.get(profile_id=3, url="https://example.org/fixture", route="review")
     response = client.get(f"/sources/{source.original_id}/download/")
     require(response.status_code == 200 and b"".join(response.streaming_content) == source_bytes.getvalue(),
             "Source original changed")
