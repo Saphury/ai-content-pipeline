@@ -1,0 +1,84 @@
+"""Opt-in development probe. Only a direct post URL and one result per Actor."""
+import json
+import re
+from decimal import Decimal
+from urllib.request import Request, HTTPRedirectHandler, build_opener
+from uuid import NAMESPACE_URL, uuid5
+
+from django.conf import settings
+from django.db import connection
+
+from .models import SpendEntry
+from .sourcing import PlanForm
+from .spending import SpendBlocked, reserve_search, reconcile
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def api(token, path, body=None):
+    req = Request("https://api.apify.com/v2/" + path,
+                  data=json.dumps(body).encode() if body else None,
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+    with build_opener(NoRedirect).open(req, timeout=30) as response:
+        return json.loads(response.read(2_000_000), parse_float=Decimal)
+
+
+def payload(feed, url):
+    form = PlanForm(dict(feed=feed, target=url, limit=10, sort="recent", window="all"))
+    if not form.is_valid() or form.cleaned_data["limit"] != 1:
+        raise SpendBlocked("One direct post required.")
+    if feed == "instagram":
+        return dict(directUrls=[url], resultsType="posts", resultsLimit=1)
+    if feed == "reels":
+        return dict(username=[url], resultsLimit=1, includeSharesCount=False,
+                    includeTranscript=False, includeDownloadedVideo=False)
+    return dict(postURLs=[url], resultsPerPage=1, shouldDownloadVideos=False,
+                scrapeRelatedVideos=False)
+
+
+def job_id(feed):
+    return uuid5(NAMESPACE_URL, "pipeline/c5e/single-post/" + feed)
+
+
+def start(token, feed, url):
+    if settings.PRODUCTION or not connection.get_autocommit():
+        raise SpendBlocked("Requires standalone development execution.")
+    body = payload(feed, url)
+    job = job_id(feed)
+    entry = reserve_search(job, feed, 1)
+    path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems=1&maxTotalChargeUsd={entry.reserved}&timeout=90'
+    try:
+        run = api(token, path, body)["data"]["id"]
+        if not re.fullmatch("[a-zA-Z0-9]{1,64}", run):
+            raise ValueError
+        SpendEntry.objects.filter(job=job).update(provider_run=run)
+    except Exception:
+        reconcile(job, "unknown")
+        raise SpendBlocked("Submission unconfirmed. Do not retry.") from None
+
+
+def check(token, feed):
+    if settings.PRODUCTION:
+        raise SpendBlocked("Development only.")
+    entry = SpendEntry.objects.get(job=job_id(feed))
+    if not entry.provider_run:
+        raise SpendBlocked("Check provider history manually.")
+    run = api(token, "actor-runs/" + entry.provider_run)["data"]
+    if run["id"] != entry.provider_run:
+        raise SpendBlocked("Run mismatch.")
+    status = run["status"]
+    if status not in ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"):
+        return "pending", None, []
+    if entry.actual is None:
+        entry = reconcile(entry.job, "succeeded" if status == "SUCCEEDED" else "failed",
+                          run.get("usageTotalUsd"))
+    rows = []
+    if status == "SUCCEEDED":
+        dataset = run["defaultDatasetId"]
+        if not re.fullmatch("[a-zA-Z0-9]{1,64}", dataset):
+            raise SpendBlocked("Invalid dataset identifier.")
+        rows = api(token, f"datasets/{dataset}/items?limit=1&clean=true")
+    return entry.result, entry.actual, rows

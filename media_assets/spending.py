@@ -39,7 +39,7 @@ def reserve_search(job, feed, limit):
         raise SpendBlocked("Unsupported search.")
     endpoint, start, rate = RATES[feed]
     estimate = Decimal(start + rate * limit) / 10000
-    hold = max(estimate, Decimal("0.50")) if feed == "tiktok" else estimate
+    hold = max(estimate, Decimal({"tiktok": "0.50", "reels": "0.0073"}.get(feed, "0")))
     lock_budget()
     if SpendEntry.objects.filter(pk=job).exists():
         raise SpendBlocked("Job already recorded. Check its status.")

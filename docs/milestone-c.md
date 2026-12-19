@@ -110,3 +110,9 @@ Development evidence — 108 tests passed on fresh PostgreSQL, including simulta
 ## C5e account setup
 
 Owner accepted C5d offline safeguards. [Apify pricing](https://apify.com/pricing) lists the Free plan at $0 with $5 monthly platform usage and no card required. Confirm the account allowance separately. Both application limits remain at zero. No live runs or credential connection approved.
+
+### C5e preflight
+
+Owner subsequently approved controlled development tests against existing Free credits only, USD 1 per UTC day and USD 2 per UTC month. Apply only to the probe process. The dashboard showed $0 used out of $5. Authenticated run-list checks returned HTTP 200 and zero runs for all three candidates. The limited token received HTTP 403 for account limits. Keep account permissions narrow. Verify remaining allowance through the console before testing if usage changes.
+
+The development-only probe reserves one job per Actor across restarts. Apify metadata lists minimum charge caps of $0.0027 for Instagram, $0.0073 for Reels and $0.50 for TikTok. Combined caps total $0.5100. Expected base total for one result each is $0.0110. Confirm platform access terms for the selected test material before starting. Submission, dataset access, actual charges, media availability and live import remain unverified. No production changes.

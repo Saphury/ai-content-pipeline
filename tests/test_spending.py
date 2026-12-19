@@ -64,3 +64,25 @@ class Spending(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(pool.map(runner, [uuid4(), uuid4()])), 1)
         self.assertEqual(SpendEntry.objects.count(), 1)
+
+    def test_probe(self):
+        from unittest.mock import patch
+        from media_assets.apify_probe import start, check
+        url = "https://www.instagram.com/reel/demo/"
+        with patch("media_assets.apify_probe.api") as api:
+            api.side_effect = [{"data": {"id": "abc"}}, {"data": {
+                "id": "abc", "defaultDatasetId": "def", "status": "SUCCEEDED", "usageTotalUsd": "0.0036"}}, [{"id": "sample"}]]
+            start("dummy", "reels", url)
+            self.assertIn("maxTotalChargeUsd=0.0073", api.call_args.args[1])
+            self.assertEqual(check("dummy", "reels")[1], Decimal("0.0036"))
+            with self.assertRaises(SpendBlocked):
+                start("dummy", "reels", url)
+            self.assertEqual(api.call_count, 3)
+
+    def test_probe_unknown(self):
+        from unittest.mock import patch
+        from media_assets.apify_probe import start
+        with patch("media_assets.apify_probe.api", side_effect=TimeoutError):
+            with self.assertRaises(SpendBlocked):
+                start("dummy", "instagram", "https://instagram.com/p/sample/")
+        self.assertEqual(SpendEntry.objects.get().result, "unknown")

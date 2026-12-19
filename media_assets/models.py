@@ -116,6 +116,7 @@ class SpendEntry(models.Model):
     """One reservation per job. A missing bill keeps the reservation open."""
 
     job = models.UUIDField(primary_key=True)
+    provider_run = models.CharField(max_length=64, null=True, unique=True)
     provider = models.CharField(max_length=60)
     endpoint = models.CharField(max_length=120)
     model_name = models.CharField(max_length=120, blank=True)
