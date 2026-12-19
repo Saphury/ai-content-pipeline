@@ -116,3 +116,15 @@ Owner accepted C5d offline safeguards. [Apify pricing](https://apify.com/pricing
 Owner subsequently approved controlled development tests against existing Free credits only, USD 1 per UTC day and USD 2 per UTC month. Apply only to the probe process. The dashboard showed $0 used out of $5. Authenticated run-list checks returned HTTP 200 and zero runs for all three candidates. The limited token received HTTP 403 for account limits. Keep account permissions narrow. Verify remaining allowance through the console before testing if usage changes.
 
 The development-only probe reserves one job per Actor across restarts. Apify metadata lists minimum charge caps of $0.0027 for Instagram, $0.0073 for Reels and $0.50 for TikTok. Combined caps total $0.5100. Expected base total for one result each is $0.0110. Confirm platform access terms for the selected test material before starting. Submission, dataset access, actual charges, media availability and live import remain unverified. No production changes.
+
+### C5e first live development checks
+
+One submission per Actor. No repeat submissions. No production writes, source imports or usage events. Public test links and temporary media URLs are omitted.
+
+- Instagram returned a matching carousel. Four JPEG files decoded in memory in the returned slide order. Three measured 4096 × 3069 and one measured 4032 × 3021. Each exceeds the 12,000,000 pixel import limit. Retain the existing limit pending review of a source-only increase. No silent resizing.
+- Reels returned an error row with not_found after blocked requests. A successful Actor status alone cannot establish retrieval. The link's availability remains unknown. Use manual import or another accessible test item.
+- TikTok failed with insufficient request queue permissions. Inspect narrow storage options before considering changes. No expanded access or retry authorized by this checkpoint.
+- Apify reported USD 0.0027 for the carousel after a provisional zero and USD 0.0036 for the unsuccessful Reel. Development ledger corrected after rechecking. TikTok reported zero with no charged events. Its USD 0.50 reservation remains pending independent billing confirmation. The probe keeps provisional zero and unmatched event counts open. Account billing remains outside token scope.
+- Added support for Instagram username-prefixed post links and plural reels links. The planner is still offline. Live R2, video retrieval and complete source ingestion are pending.
+
+Regression evidence — 111 PostgreSQL tests passed, including delayed charges, error rows and link normalization.

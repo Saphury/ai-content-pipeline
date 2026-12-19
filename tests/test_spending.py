@@ -71,7 +71,8 @@ class Spending(TransactionTestCase):
         url = "https://www.instagram.com/reel/demo/"
         with patch("media_assets.apify_probe.api") as api:
             api.side_effect = [{"data": {"id": "abc"}}, {"data": {
-                "id": "abc", "defaultDatasetId": "def", "status": "SUCCEEDED", "usageTotalUsd": "0.0036"}}, [{"id": "sample"}]]
+                "id": "abc", "defaultDatasetId": "def", "chargedEventCounts": {"reel": 1},
+                "accountedChargedEventCounts": {"reel": 1}, "status": "SUCCEEDED", "usageTotalUsd": "0.0036"}}, [{"id": "sample"}]]
             start("dummy", "reels", url)
             self.assertIn("maxTotalChargeUsd=0.0073", api.call_args.args[1])
             self.assertEqual(check("dummy", "reels")[1], Decimal("0.0036"))
@@ -86,3 +87,20 @@ class Spending(TransactionTestCase):
             with self.assertRaises(SpendBlocked):
                 start("dummy", "instagram", "https://instagram.com/p/sample/")
         self.assertEqual(SpendEntry.objects.get().result, "unknown")
+
+    def test_actor_error_and_delayed_charge(self):
+        from unittest.mock import patch
+        from media_assets.apify_probe import start, check, payload
+        url = "https://www.instagram.com/reels/demo/"
+        self.assertEqual(payload("instagram", "https://instagram.com/sample/p/abc/")["directUrls"],
+                         ["https://www.instagram.com/p/abc/"])
+        self.assertEqual(payload("reels", url)["username"], ["https://www.instagram.com/reel/demo/"])
+        run = dict(id="abc", defaultDatasetId="def", status="SUCCEEDED", usageTotalUsd=0,
+                   chargedEventCounts={"reel": 1}, accountedChargedEventCounts={"reel": 1})
+        error = [{"error": "not_found"}]
+        with patch("media_assets.apify_probe.api") as api:
+            api.side_effect = [{"data": run}, {"data": run}, error,
+                               {"data": dict(run, usageTotalUsd="0.0036")}, error]
+            start("dummy", "reels", url)
+            self.assertEqual(check("dummy", "reels"), ("failed", None, []))
+            self.assertEqual(check("dummy", "reels"), ("failed", Decimal("0.0036"), []))

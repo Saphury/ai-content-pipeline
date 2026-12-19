@@ -50,6 +50,12 @@ class PlanForm(forms.Form):
         tik = feed == "tiktok"
         handle = r"[A-Za-z0-9_][A-Za-z0-9_.]{0,23}" if tik else r"[A-Za-z0-9_.]{1,30}"
         domain = r"https://(?:www\.)?" + (r"tiktok\.com/@" if tik else r"instagram\.com/")
+        if not tik:
+            section = "reels?" if feed == "reels" else "p"
+            match = re.fullmatch(domain + rf"(?:{handle}/)?({section})/([A-Za-z0-9_-]+)/?", target)
+            if match:
+                path = "reel" if feed == "reels" else "p"
+                target = values["target"] = f"https://www.instagram.com/{path}/{match[2]}/"
         post = (handle + r"/(?:video|photo)/[0-9]+" if tik else
                 ("reel/" if feed == "reels" else "p/") + r"[A-Za-z0-9_-]+")
         if re.fullmatch(domain + post + "/?", target):

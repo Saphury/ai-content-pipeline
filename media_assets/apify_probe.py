@@ -30,6 +30,7 @@ def payload(feed, url):
     form = PlanForm(dict(feed=feed, target=url, limit=10, sort="recent", window="all"))
     if not form.is_valid() or form.cleaned_data["limit"] != 1:
         raise SpendBlocked("One direct post required.")
+    url = form.cleaned_data["target"]
     if feed == "instagram":
         return dict(directUrls=[url], resultsType="posts", resultsLimit=1)
     if feed == "reels":
@@ -72,13 +73,23 @@ def check(token, feed):
     status = run["status"]
     if status not in ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"):
         return "pending", None, []
-    if entry.actual is None:
-        entry = reconcile(entry.job, "succeeded" if status == "SUCCEEDED" else "failed",
-                          run.get("usageTotalUsd"))
     rows = []
     if status == "SUCCEEDED":
         dataset = run["defaultDatasetId"]
         if not re.fullmatch("[a-zA-Z0-9]{1,64}", dataset):
             raise SpendBlocked("Invalid dataset identifier.")
         rows = api(token, f"datasets/{dataset}/items?limit=1&clean=true")
-    return entry.result, entry.actual, rows
+    if not (isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict)
+            and rows[0].get("id") and not rows[0].get("error")):
+        rows = []
+    result = "succeeded" if rows else "failed"
+    billed = run.get("usageTotalUsd")
+    # A terminal run can still show a provisional zero or only the start fee.
+    counts = run.get("chargedEventCounts")
+    if not billed or not counts or counts != run.get("accountedChargedEventCounts"):
+        billed = None
+    elif status == "SUCCEEDED" and not counts.get("reel" if feed == "reels" else "result"):
+        billed = None
+    if entry.actual is None:
+        entry = reconcile(entry.job, result, billed)
+    return result, entry.actual, rows
