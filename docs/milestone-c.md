@@ -190,3 +190,21 @@ Current base estimates per 50 items are USD 0.1350 general Instagram, 0.1310 ded
 ### Development acceptance
 
 Run `uv run --locked --env-file .env python manage.py test`. In Source media → Content Discovery, try @demo and all available history. Expect eight Instagram examples or four TikTok examples. Choose Custom to reveal both inclusive dates. Last year means a rolling 365 days. Verify that switching rank to comments and hiding used examples keeps the retrieval count unchanged. Select a photo or carousel and an active model, import for review, and verify order and unused status. Repeat to check duplicate rejection. The ten-file and 25 MiB combined import limits still apply. No live calls, migration or deployment required.
+
+## C5e individual URL import from saved results
+
+Owner accepted the offline discovery preview at 1f637c4. Individual URL Import is the next development increment. No change to earlier checkpoints or production. The development page uses reconciled single-post results only. No submission or automatic retry is available. The owner can check a URL, verify the original post, choose a model and route, and import the complete selected post. No usage event is recorded.
+
+For private development staging set C5_TOKEN_FILE to a restricted token file outside Git and C5_RESULT_FILE to a new path in a private temporary directory outside the repository. Run from the project root:
+
+```sh
+PYTHONPATH=. uv run --locked --env-file .env python scripts/stage_results.py
+unset C5_TOKEN_FILE
+uv run --locked --env-file .env python manage.py runserver 127.0.0.1:3000 --noreload
+```
+
+Keep the snapshot private like a credential. It contains expiring signed media URLs. Remove after testing. Staging reads existing run metadata, input and output only. Recreate with a fresh filename if needed. The server needs only the snapshot path. Failed or expired lookups require manual fallback. The owner-only page signs a 15-minute selection tied to the URL, owner and run. Only explicit import downloads media. Exact IDs, approved HTTPS hosts, no redirects, normal byte and decode limits, file deduplication and private storage apply.
+
+Isolated Django client check passed for the four JPEG carousel slides, two Reels including VP9 and one TikTok MP4. Used a disposable PostgreSQL test database and temporary private local storage. Download bytes matched all seven files, ordered positions matched, owner preview endpoints responded, anonymous previews redirected and usage remained empty. No new Actor runs. Browser playback, live R2, unseen links, TikTok photos, Stories and Highlights remain unverified. This is a metadata review with a link to the original. Inline provider previews remain pending.
+
+Acceptance — open Source media → Individual URL Import. Check one previous successful link and verify its count. Check a profile or Story and an unknown post and confirm manual fallback. Use synthetic fixtures for persistent development imports. Run the offline suite with `uv run --locked --env-file .env python manage.py test`.

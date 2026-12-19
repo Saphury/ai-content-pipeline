@@ -1,0 +1,21 @@
+{% extends "index.html" %}
+{% block title %}Individual URL Import{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/sources/">← Manual import</a><a href="/sources/discovery/">Content Discovery</a></nav>
+<section class="reference-heading"><div class="label"><span>C5</span> Development · Saved results</div>
+<h1>Individual URL Import</h1>
+<p>Check a previously retrieved Instagram post, Reel or TikTok video. No new Apify run or charge.</p></section>
+<div class="preferences">
+<section class="services editor"><h2>Find a post</h2>
+<form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Check link</button></form>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}</section>
+{% if destination %}
+<section class="services editor"><h2>{{ count }} file{{ count|pluralize }} · {{ videos }} video{{ videos|pluralize }}</h2>
+<p><a href="{{ url }}" target="_blank" rel="noopener noreferrer">Open original post ↗</a></p>
+<p>Import the complete post in its original order. This does not mark it used or start production.</p>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="url" value="{{ url }}"><input type="hidden" name="ticket" value="{{ ticket }}">
+{{ destination.profile.as_field_group }}{{ destination.route.as_field_group }}
+<button name="action" value="import" class="submit">Import privately</button></form></section>
+{% endif %}</div>
+{% endblock %}
