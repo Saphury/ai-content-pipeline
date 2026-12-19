@@ -32,22 +32,23 @@ def inspect_video(upload):
             video, = [s for s in streams if s["codec_type"] == "video"]
             width, height = video["width"], video["height"]
             duration = float(info["format"]["duration"])
-            if (video["codec_name"] != "h264" or video["pix_fmt"] != "yuv420p"
+            if (video["codec_name"] not in ("h264", "vp9") or video["pix_fmt"] != "yuv420p"
                     or any(s["codec_type"] != "video" and s["codec_name"] != "aac" for s in streams)
                     or not 0 < duration <= 120 or not 0 < float(video["duration"]) <= 120
-                    or not 1 < int(video["nb_frames"]) <= 7200
+                    or ("nb_frames" in video and not 1 < int(video["nb_frames"]) <= 7200)
                     or min(width, height) <= 0 or max(width, height) > 1920 or width * height > 2073600):
-                raise InvalidImage("Use H.264 MP4 (4:2:0), optional AAC, up to 1080p, 120 seconds and 7,200 frames.")
+                raise InvalidImage("Use H.264 or VP9 MP4 (4:2:0), optional AAC, up to 1080p, 120 seconds and 7,200 frames.")
             result = subprocess.run(["ffmpeg", "-nostdin", "-xerror", *options, "-i", str(path),
-                "-map", "0:v", "-map", "0:a?", "-progress", "pipe:1", "-f", "null", "-"],
+                "-map", "0:v", "-map", "0:a?", "-fps_mode", "passthrough", "-frames:v", "7201",
+                "-progress", "pipe:1", "-f", "null", "-"],
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=25, env={})
             frames = re.findall(rb"^frame=(\d+)", result.stdout, re.M)
-            if not frames or int(frames[-1]) < 2:
+            if not frames or not 2 <= int(frames[-1]) <= 7200:
                 raise ValueError
         except OSError as exc:
             raise StorageError from exc
         except (ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-            raise InvalidImage("Video validation failed. Try a shorter, undamaged H.264 MP4.") from exc
+            raise InvalidImage("Video validation failed. Try a shorter, undamaged H.264 or VP9 MP4.") from exc
     stem = re.sub(r"[^a-zA-Z0-9 _-]", "_", name.stem)[:80].strip() or "video"
     return data, stem + ".mp4", "video/mp4", width, height, max(1, round(duration * 1000))
 

@@ -23,7 +23,7 @@ C4 provides read-only usage history. Automated workflow events follow in D and E
 
 ## C2 manual video import
 
-Development scope is one original MP4 per import. Temporary validation limits are 25 MiB, two minutes, at most 7,200 frames, up to 1,920 pixels per side and 2,073,600 pixels total. Use H.264 8-bit 4:2:0 with optional AAC audio. Unindexed or fragmented clips without duration and frame counts can fail validation. Other formats and multi-file imports remain deferred. Image limits are unchanged.
+Development scope is one original MP4 per import. Temporary validation limits are 25 MiB, two minutes, at most 7,200 frames, up to 1,920 pixels per side and 2,073,600 pixels total. Use H.264 or VP9 (added in C5e), 8-bit 4:2:0 with optional AAC audio. Duration is required. When the MP4 lacks a frame count, full decoding still enforces the frame limit. Other formats and multi-file imports remain deferred. Image limits are unchanged.
 
 FFprobe checks container metadata and FFmpeg decodes to a null output with external data references disabled. The checks run locally with timeouts. Originals remain unchanged. Use short clips if validation times out. Record the original duration in milliseconds. The file, source and upload event use the existing verified storage transaction. Check recent imports before retrying uncertain saves. Only owners can play or download. Each byte-range request verifies the full bounded original, so frequent seeking may increase storage reads. No automatic playback or provider access.
 
@@ -155,3 +155,9 @@ Compared the same two URLs once each through [Instagram Scraper](https://apify.c
 Prefer the general Actor for individual Reel links. The offline planner now quotes this route. Profile retrieval remains unverified and keeps its separate estimate. The diagnostic comparison is explicit, never an automatic billable retry. Keep manual upload available for inaccessible items. Neither deletion nor privacy status can be inferred from provider errors. The comparison does not identify the internal provider failure. End-to-end live app import remains pending.
 
 Regression evidence — 117 automated tests passed, including direct versus profile estimates, one-item caps and duplicate comparison prevention.
+
+### C5e source MP4 compatibility
+
+Owner approved VP9 after the third general Instagram Reel returned a fragmented MP4 without a declared frame count. Development validation passed against the existing result (1080 × 1920, 14.533 seconds, 3,130,241 bytes). The original run cost USD 0.0027, bringing ten runs to USD 0.0323. No new Actor run or media import occurred during revalidation.
+
+Keep original bytes and optional AAC. Count decoded frames without rate conversion and stop at 7,201 to reject excess frames even when the header omits the count. Run `python manage.py test media_assets.test_video_codecs` with FFmpeg including libvpx and libx264. Check private playback in a VP9-capable browser and original download during acceptance. Browser support varies. Live end-to-end import and R2 validation remain pending.
