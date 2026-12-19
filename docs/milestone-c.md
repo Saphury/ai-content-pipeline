@@ -106,3 +106,7 @@ A stable job UUID can reserve once. Locking serializes budget decisions across p
 Before live testing, validate current rates, provider limits and platform terms. Obtain approval for credentials and a test budget. Bind each confirmed search to one durable job, commit its reservation before submission, enforce the matching provider cap and record the run ID for reconciliation. Verify actual charges and handle uncertain outcomes before new submissions. These checks cannot control out-of-app spend or provider discrepancies.
 
 Development evidence — 108 tests passed on fresh PostgreSQL, including simultaneous reservations, duplicate jobs, unknown and failed outcomes, invalid limits and overages. Migration 0010 applied locally. Live billing untested.
+
+## C5e account setup
+
+Owner accepted C5d offline safeguards. [Apify pricing](https://apify.com/pricing) lists the Free plan at $0 with $5 monthly platform usage and no card required. Confirm the account allowance separately. Both application limits remain at zero. No live runs or credential connection approved.
