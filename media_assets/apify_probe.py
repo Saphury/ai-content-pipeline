@@ -40,15 +40,18 @@ def payload(feed, url):
                 scrapeRelatedVideos=False)
 
 
-def job_id(feed):
-    return uuid5(NAMESPACE_URL, "pipeline/c5e/single-post/" + feed)
+def job_id(feed, retest=False):
+    return uuid5(NAMESPACE_URL, "pipeline/c5e/single-post/" + feed + ("/retest" if retest else ""))
 
 
-def start(token, feed, url):
+def start(token, feed, url, *, retest=False):
     if settings.PRODUCTION or not connection.get_autocommit():
         raise SpendBlocked("Requires standalone development execution.")
     body = payload(feed, url)
-    job = job_id(feed)
+    if retest and (feed not in ("reels", "tiktok") or not SpendEntry.objects.filter(
+            job=job_id(feed), result="failed", actual__isnull=False).exists()):
+        raise SpendBlocked("Retest requires a reconciled failure.")
+    job = job_id(feed, retest)
     entry = reserve_search(job, feed, 1)
     path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems=1&maxTotalChargeUsd={entry.reserved}&timeout=90'
     try:
@@ -61,10 +64,10 @@ def start(token, feed, url):
         raise SpendBlocked("Submission unconfirmed. Do not retry.") from None
 
 
-def check(token, feed):
+def check(token, feed, *, retest=False):
     if settings.PRODUCTION:
         raise SpendBlocked("Development only.")
-    entry = SpendEntry.objects.get(job=job_id(feed))
+    entry = SpendEntry.objects.get(job=job_id(feed, retest))
     if not entry.provider_run:
         raise SpendBlocked("Check provider history manually.")
     run = api(token, "actor-runs/" + entry.provider_run)["data"]

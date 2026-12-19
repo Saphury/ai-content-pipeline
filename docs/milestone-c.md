@@ -128,3 +128,12 @@ One submission per Actor. No repeat submissions. No production writes, source im
 - Added support for Instagram username-prefixed post links and plural reels links. The planner is still offline. Live R2, video retrieval and complete source ingestion are pending.
 
 Regression evidence — 111 PostgreSQL tests passed, including delayed charges, error rows and link normalization.
+
+### C5e controlled retests and source resolution
+
+After the owner enabled storage creation, both the original TikTok run detail and run list showed zero usage with no charged events. Reconciled that hold at zero. One explicitly selected retest per failed video Actor requires a settled failure and uses a separate stable job ID. Duplicate attempts remain blocked.
+
+- TikTok returned matching metadata and a decodable 1080 × 1920 JPEG cover for USD 0.0047. Video downloads were off and the media URL list was empty. MP4 remains unverified.
+- The same Reel returned not_found again for USD 0.0036. Do not assume deletion. Await another accessible example.
+- Total reported usage across five runs was USD 0.0146. No additional carousel run. All four existing JPEGs passed source validation in memory unchanged. No real files stored or production deployment.
+- Applied the proposed 24 MP source ceiling in development only. 5 MiB and 6000 pixels per side still apply. Other uploads retain 12 MP. 113 tests passed including exact boundary, original download, oversize and duplicate retest checks.

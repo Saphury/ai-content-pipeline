@@ -56,7 +56,7 @@ def import_files(owner, files, form, *, group_sizes=None):
     validated = []
     for upload in files:
         video = upload.name.lower().endswith(".mp4") or upload.content_type == "video/mp4"
-        validated.append(inspect_video(upload) if video else inspect_upload(upload))
+        validated.append(inspect_video(upload) if video else inspect_upload(upload, source=True))
 
     store = private_store()
     reserved = []

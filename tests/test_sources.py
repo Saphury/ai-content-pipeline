@@ -184,3 +184,15 @@ class SourceTests(TestCase):
         self.assertNotContains(page, "Record reuse")
         self.client.logout()
         self.assertRedirects(self.client.get("/sources/"), "/login/")
+
+    def test_source_resolution(self):
+        from media_assets.images import inspect_upload, InvalidImage
+        data = picture(size=(6000, 4000))
+        with self.assertRaises(InvalidImage):
+            inspect_upload(image(data))
+        self.assertRedirects(self.send(image=image(data)), "/sources/")
+        item = Source.objects.get()
+        response = self.client.get(f"/sources/{item.original_id}/download/")
+        self.assertEqual(b"".join(response.streaming_content), data)
+        for size in [(6000, 4001), (6001, 100)]:
+            self.assertEqual(self.send(image=image(picture(size=size))).status_code, 400)

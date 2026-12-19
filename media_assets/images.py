@@ -15,7 +15,8 @@ class InvalidImage(Exception):
     pass
 
 
-def inspect_upload(upload):
+def inspect_upload(upload, *, source=False):
+    megapixels = 24 if source else 12
     if not upload or not 0 < upload.size <= MAX_BYTES:
         raise InvalidImage("Choose one non-empty image up to 5 MiB.")
     data = upload.read(MAX_BYTES + 1)
@@ -32,8 +33,8 @@ def inspect_upload(upload):
                 if name.suffix.lower() not in extensions or upload.content_type != mime:
                     raise InvalidImage("The file type must match its PNG or JPEG extension.")
                 width, height = image.size
-                if max(image.size) > 6000 or width * height > 12_000_000:
-                    raise InvalidImage("Use up to 12 megapixels and 6,000 pixels per side.")
+                if max(image.size) > 6000 or width * height > megapixels * 1_000_000:
+                    raise InvalidImage(f"Use up to {megapixels} megapixels and 6,000 pixels per side.")
                 if getattr(image, "is_animated", False):
                     raise InvalidImage("Choose a still image. Animated files are unsupported.")
                 image.verify()

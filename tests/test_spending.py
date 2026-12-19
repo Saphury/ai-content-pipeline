@@ -104,3 +104,18 @@ class Spending(TransactionTestCase):
             start("dummy", "reels", url)
             self.assertEqual(check("dummy", "reels"), ("failed", None, []))
             self.assertEqual(check("dummy", "reels"), ("failed", Decimal("0.0036"), []))
+
+    def test_retest_requires_settled_failure_and_is_single_use(self):
+        from unittest.mock import patch
+        from media_assets.apify_probe import start, job_id
+        url = "https://instagram.com/reel/example/"
+        with patch("media_assets.apify_probe.api", return_value={"data": {"id": "retry"}}) as api:
+            reserve_search(job_id("reels"), "reels", 1)
+            reconcile(job_id("reels"), "failed")
+            with self.assertRaises(SpendBlocked):
+                start("dummy", "reels", url, retest=True)
+            reconcile(job_id("reels"), "failed", "0.0036")
+            start("dummy", "reels", url, retest=True)
+            with self.assertRaises(SpendBlocked):
+                start("dummy", "reels", url, retest=True)
+            self.assertEqual(api.call_count, 1)
