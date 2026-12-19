@@ -63,7 +63,7 @@ TEMPLATES = [
     }
 ]
 USE_TZ = True
-TIME_ZONE = "UTC"
+TIME_ZONE = "America/New_York"
 DATA_UPLOAD_MAX_NUMBER_FILES = 10
 PRODUCTION = os.environ.get("PIPELINE_ENV") == "production"
 if PRODUCTION:

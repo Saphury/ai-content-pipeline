@@ -23,7 +23,7 @@
     <div>
       <h3>{{ image.filename }}</h3>
       <p>{{ image.width }} × {{ image.height }} px · {{ image.size_bytes|filesizeformat }}</p>
-      <p>Saved {{ image.created_at|date:"j M Y, H:i:s" }} UTC</p>
+      <p>Saved {{ image.created_at|date:"j M Y, H:i:s T" }}</p>
       <details><summary>File details</summary>
         <p>Record ID</p><code>{{ image.id }}</code>
         <p>SHA-256</p><code>{{ image.sha256 }}</code>

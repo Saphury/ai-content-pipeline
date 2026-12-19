@@ -26,7 +26,7 @@
     {% if changes %}
     <h3>Recent changes</h3>
     {% for change in changes %}
-    <p>{{ change.name }} · {{ change.active|yesno:"Active,Inactive" }}<small>{{ change.recorded_at|date:"j M Y · H:i:s" }} UTC</small></p>
+    <p>{{ change.name }} · {{ change.active|yesno:"Active,Inactive" }}<small>{{ change.recorded_at|date:"j M Y · H:i:s T" }}</small></p>
     {% endfor %}
     {% endif %}
   </section>

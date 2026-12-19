@@ -208,3 +208,7 @@ Keep the snapshot private like a credential. It contains expiring signed media U
 Isolated Django client check passed for the four JPEG carousel slides, two Reels including VP9 and one TikTok MP4. Used a disposable PostgreSQL test database and temporary private local storage. Download bytes matched all seven files, ordered positions matched, owner preview endpoints responded, anonymous previews redirected and usage remained empty. No new Actor runs. Browser playback, live R2, unseen links, TikTok photos, Stories and Highlights remain unverified. This is a metadata review with a link to the original. Inline provider previews remain pending.
 
 Acceptance — open Source media → Individual URL Import. Check one previous successful link and verify its count. Check a profile or Story and an unknown post and confirm manual fallback. Use synthetic fixtures for persistent development imports. Run the offline suite with `uv run --locked --env-file .env python manage.py test`.
+
+### Owner review and display time
+
+Owner confirmed the saved-result URL import interface at 738b0b4. New-link retrieval and other pending C5 checks remain open. Site timestamps and discovery calendar days follow America/New_York (EST in winter, EDT in summer). Stored instants and UTC spending windows stay unchanged. No data migration is required.

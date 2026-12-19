@@ -59,7 +59,7 @@
       {% if event %}
         <dl>
           <div><dt>Record ID</dt><dd><code>{{ event.file_record_id }}</code></dd></div>
-          <div><dt>Saved at</dt><dd><time datetime="{{ event.file_record.created_at|date:'c' }}">{{ event.file_record.created_at|date:"j M Y, H:i:s" }} UTC</time></dd></div>
+          <div><dt>Saved at</dt><dd><time datetime="{{ event.file_record.created_at|date:'c' }}">{{ event.file_record.created_at|date:"j M Y, H:i:s T" }}</time></dd></div>
           <div><dt>Activity</dt><dd>{{ event.get_action_display }} by {{ event.actor.username }}</dd></div>
         </dl>
       {% else %}
@@ -69,6 +69,6 @@
     {% endif %}
     <footer class="session">
       <span>Signed in as <strong>{{ user.username }}</strong></span>
-      <span>Last checked <time datetime="{{ checked|date:'c' }}">{{ checked|date:"H:i:s" }} UTC</time></span>
+      <span>Last checked <time datetime="{{ checked|date:'c' }}">{{ checked|date:"H:i:s T" }}</time></span>
     </footer>
 {% endblock %}
