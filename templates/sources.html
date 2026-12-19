@@ -20,7 +20,7 @@
     {% if not production %}<button type="button" class="ref-sample" id="sample" data-source="{{ page.paginator.count|add:1 }}" hidden>Use sample image</button>{% endif %}
     {% if not production %}<button type="button" id="video-sample" class="ref-sample" hidden>Use sample video</button>{% endif %}
     {% if not production %}<button type="button" class="ref-sample" id="sample-set" hidden>Use 3 sample images</button>{% endif %}
-    <p>Choose files together. Adjust their order below before importing. The same model and permissions apply to every file.</p>
+    <p>Choose files together. Adjust their order below before importing. The same model and route apply to every file.</p>
     <ol id="selection" aria-label="Import order"></ol>
     {{ form.as_div }}
     <p>Links are stored only. Importing does not start generation, publish content or mark it used.</p>
@@ -38,7 +38,7 @@
       {% include "source_file.html" with item=slide %}
     {% endfor %}
   </article>
-  {% empty %}<p>Your authorized files will appear here with their model, source details and intended use.</p>{% endfor %}
+  {% empty %}<p>Your files will appear here with their model, source details and intended use.</p>{% endfor %}
   <nav class="profile-nav">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>
 </section>
 </div>

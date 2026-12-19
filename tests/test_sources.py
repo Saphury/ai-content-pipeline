@@ -21,7 +21,7 @@ class SourceTests(TestCase):
         self.client.force_login(self.owner)
 
     def send(self, **changes):
-        data = dict(profile=1, route="review", platform="manual", rights="own", authorized="on",
+        data = dict(profile=1, route="review", platform="manual",
                     attribution="Demo", image=image())
         return self.client.post("/sources/", {**data, **changes})
 
@@ -41,7 +41,7 @@ class SourceTests(TestCase):
             provider_read_url(self.owner, item.original_id)
 
     def test_invalid(self):
-        for changes in [dict(authorized=""), dict(rights=""), dict(route="publish"),
+        for changes in [dict(route="publish"),
                         dict(url="https://example.org/?key=demo"), dict(image=image(b"bad")),
                         dict(image=[image(), image()])]:
             self.assertEqual(self.send(**changes).status_code, 400)
@@ -130,3 +130,10 @@ class SourceTests(TestCase):
         self.assertFalse(Source.objects.exists())
         self.assertEqual(len(calls), 2)
         self.assertFalse((Path(self.root) / calls[0]).exists())
+
+    def test_import_without_legal_declarations(self):
+        self.assertEqual(self.send().status_code, 302)
+        page = self.client.get("/sources/")
+        for label in ('name="rights"', 'name="authorized"', 'permission', 'I own this work'):
+            self.assertNotContains(page, label)
+        self.assertContains(page, "Demo")

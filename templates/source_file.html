@@ -10,7 +10,6 @@
     <details class="ref-info">
       <summary>Source details</summary>
       <p>{{ item.original.filename }} · {{ item.original.width }} × {{ item.original.height }} · {{ item.original.size_bytes|filesizeformat }}</p>
-      <p>{{ item.get_rights_display }}</p>
       {% if item.url %}<p>{{ item.url }}</p>{% endif %}
       {% if item.attribution %}<p>{{ item.attribution }}</p>{% endif %}
       <small>SHA-256 {{ item.original.sha256 }}</small>

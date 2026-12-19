@@ -27,13 +27,11 @@ class SourceForm(forms.ModelForm):
     profile = ModelChoice(Profile.objects.filter(active=True), label="Destination model")
     url = forms.URLField(required=False, label="Source URL (optional)", assume_scheme="https",
                          max_length=500)
-    authorized = forms.BooleanField(label="I have permission to use all selected files for the selected purpose.")
 
     class Meta:
         model = Source
-        fields = ["profile", "route", "platform", "url", "attribution", "rights"]
-        labels = {"route": "Intended next step", "attribution": "Credit or permission notes (optional)",
-                  "rights": "Usage rights"}
+        fields = ["profile", "route", "platform", "url", "attribution"]
+        labels = {"route": "Intended next step", "attribution": "Credit (optional)"}
 
     def clean_url(self):
         value = self.cleaned_data["url"]

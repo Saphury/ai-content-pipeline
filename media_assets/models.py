@@ -59,11 +59,6 @@ class FileRecord(models.Model):
 
 
 class Source(models.Model):
-    class Rights(models.TextChoices):
-        OWN = "own", "I own this work"
-        LICENSE = "license", "Licensed for the intended use"
-        PERMISSION = "permission", "Other explicit permission"
-
     class Route(models.TextChoices):
         GENERATE = "generate", "Generation"
         REVIEW = "review", "Direct review"
@@ -74,7 +69,6 @@ class Source(models.Model):
         ("manual", "Manual"), ("instagram", "Instagram"), ("tiktok", "TikTok"), ("other", "Other")])
     url = models.URLField(max_length=500, blank=True)
     attribution = models.CharField(max_length=240, blank=True)
-    rights = models.CharField(max_length=16, choices=Rights)
     route = models.CharField(max_length=12, choices=Route)
 
     # The first slide remains a normal source and anchors the other slides.

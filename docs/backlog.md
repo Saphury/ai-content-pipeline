@@ -20,3 +20,5 @@ Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_A
 - **E · Export privacy.** Test descriptive EXIF, IPTC and XMP cleanup separately from signal watermarks, visible marks and platform disclosures. Preserve originals, quality, technical properties and audit links.
 - **E · SynthID removal request.** Assess authorization, provenance requirements, feasibility, quality and verification separately. Metadata cleanup alone never counts as watermark removal.
 - **G · UI/UX redesign.** After core functionality, complete the cross-module desktop and mobile redesign before final regression and release. Keep presentation modular during ongoing development. See the [milestone plan](milestones-e-g.md).
+
+[Addendum v1.4](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.4.md) applies across future workflows. Legal tracking stays external. Retain optional credit and source links.

@@ -4,14 +4,14 @@
 
 Development only. Apply media_assets migration 0004 using the README setup. Use the matching application version for recovery. Earlier versions cannot distinguish imported sources from dashboard test uploads. Restore PostgreSQL and private originals together. No new credentials, paid requests or production deployment.
 
-1. Open Source media → Import images. Choose Use sample image. Select an active model, Direct review, Manual and ownership for this synthetic sample. Add fictional credit notes. Confirm authorization and import.
-2. Check preview, model, intended step and Unused status. Expand Source details and verify rights, notes, fingerprint and original download. Refresh and sign in again to verify persistence.
-3. Reupload the downloaded file. Expect rejection and one retained copy. Check a fresh sample without authorization is blocked. Sign out and revisit the source page and download URL. Expect sign-in.
+1. Open Source media → Import media. Choose Use sample image. Select an active model, Direct review and Manual. Add fictional credit notes. Import the file.
+2. Check preview, model, intended step and Unused status. Expand Source details and verify notes, fingerprint and original download. Refresh and sign in again to verify persistence.
+3. Reupload the downloaded file. Expect rejection and one retained copy. Sign out and revisit the source page and download URL. Expect sign-in.
 4. Try a new sample with Generation selected. Neither choice starts work or incurs charges.
 
-One still PNG or JPEG at a time, up to 5 MiB, 12 megapixels and 6,000 pixels per side. The app stores an optional clean public HTTP(S) URL as text and never requests it. Omit query strings, fragments and credentials. The owner declares permission for the selected use. The app cannot establish legal rights independently.
+One still PNG or JPEG at a time, up to 5 MiB, 12 megapixels and 6,000 pixels per side. The app stores an optional clean public HTTP(S) URL as text and never requests it. Omit query strings, fragments and credentials.
 
-A source links its active destination, attribution, permission and route to a private original with owner, timestamp, SHA-256 and audit events. Exact duplicate bytes across owner uploads are rejected. On ambiguous failures check recent imports before retrying. Follow the existing pending-file recovery procedure. Review latest first, 12 per page.
+A source links its active destination, attribution and route to a private original with owner, timestamp, SHA-256 and audit events. Exact duplicate bytes across owner uploads are rejected. On ambiguous failures check recent imports before retrying. Follow the existing pending-file recovery procedure. Review latest first, 12 per page.
 
 ## Remaining C work
 
@@ -27,8 +27,8 @@ Development scope is one original MP4 per import. Temporary validation limits ar
 
 FFprobe checks container metadata and FFmpeg decodes to a null output with external data references disabled. The checks run locally with timeouts. Originals remain unchanged. Use short clips if validation times out. Record the original duration in milliseconds. The file, source and upload event use the existing verified storage transaction. Check recent imports before retrying uncertain saves. Only owners can play or download. Each byte-range request verifies the full bounded original, so frequent seeking may increase storage reads. No automatic playback or provider access.
 
-1. Open Import media and choose Use sample video. Select an active model, Generation and ownership for the synthetic fixture. Confirm authorization and import.
-2. Play and seek the four-second clip. Verify duration, model, route, rights and unused status. Refresh and check playback again.
+1. Open Import media and choose Use sample video. Select an active model and Generation. Import the file.
+2. Play and seek the four-second clip. Verify duration, model, route and unused status. Refresh and check playback again.
 3. Download and reimport the exact file. Expect duplicate rejection. Sign out and revisit the download URL. Expect login.
 4. Confirm earlier source images still preview. No generation, publication or platform import occurs.
 
@@ -38,15 +38,17 @@ C2 evidence — 92 automated tests passed on PostgreSQL. Chromium confirmed play
 
 ## C3 review
 
-Development only. Apply media_assets migration 0006. Existing single imports remain standalone. The first source anchors each carousel. Subsequent slides link to it with unique positions. Each original retains its own hash, rights, model, route and audit events. Restore the matching code, database and private files together.
+Development only. Apply media_assets migrations through 0007. Existing single imports remain standalone. The first source anchors each carousel. Subsequent slides link to it with unique positions. Each original retains its own hash, model, route and audit events. Restore the matching code, database and private files together.
 
-1. In Import media, choose Use 3 sample images. Select One ordered carousel. Move slide 2 up. Select a model, route and rights for the synthetic set, confirm permission and import.
+1. In Import media, choose Use 3 sample images. Select One ordered carousel. Move slide 2 up. Select a model and route, then import.
 2. Expect one carousel in order 2, 1, 3. Refresh and sign back in. Check the order and individual downloads.
 3. Generate a fresh set. Choose Separate sources, remove one and import. Expect two independent entries. Check that an existing original in a batch blocks the whole import.
 4. Confirm earlier single imports still open and signing out protects downloads.
 
-Temporary limits are ten files per request and 25 MiB combined. Existing individual limits apply. Choose at least two files for a carousel. Image and video files can be mixed. Select files together. Reordering happens before submission. One metadata and permission declaration covers all selected files. No generation or publishing starts.
+Temporary limits are ten files per request and 25 MiB combined. Existing individual limits apply. Choose at least two files for a carousel. Image and video files can be mixed. Select files together. Reordering happens before submission. The same source details apply to all selected files. No generation or publishing starts.
 
 Validate all files before reserving hashes. Commit all associations and upload events together after storage checks. Failed writes roll back the batch and attempt cleanup. Check recent imports before retrying uncertain writes and use the pending-file procedure for interrupted cleanup. Video validation is synchronous. Review timeout and memory limits before deployment. Live R2 validation remains required before release.
 
 95 automated PostgreSQL tests passed including mixed media, duplicate rejection and mid-batch failure. Chromium verified reordering and reload at 1280, 390 and 320 pixels. The synthetic restart and restore drill matched carousel grouping, positions and bytes. Owner review pending.
+
+C3 revision — 96 tests passed. Chromium verified carousel import without declarations at three viewport widths. The isolated restart and restore drill passed. Owner review remains pending.

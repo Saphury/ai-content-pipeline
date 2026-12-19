@@ -155,10 +155,10 @@ def exercise(stage, port):
     Image.new("RGB", (64, 48), "navy").save(source_bytes, "PNG")
     if stage == "seed":
         result = client.post("/sources/", dict(profile=3, route="review", platform="manual",
-            rights="own", authorized="on", attribution="Fixture",
+            attribution="Fixture",
             image=SimpleUploadedFile("source.png", source_bytes.getvalue(), "image/png")))
         require(result.status_code == 302, "Source import failed")
-    source = Source.objects.get(profile_id=3, rights="own", attribution="Fixture", route="review")
+    source = Source.objects.get(profile_id=3, attribution="Fixture", route="review")
     response = client.get(f"/sources/{source.original_id}/download/")
     require(response.status_code == 200 and b"".join(response.streaming_content) == source_bytes.getvalue(),
             "Source original changed")
@@ -167,7 +167,7 @@ def exercise(stage, port):
     if stage == "seed":
         from media_assets.videos import sample_clip
         result = client.post("/sources/", dict(profile=1, route="generate", platform="manual",
-            rights="own", authorized="on", image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
+            image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
         require(result.status_code == 302, "Video import failed")
     clip = Source.objects.get(profile_id=1, original__duration_ms=4000, route="generate")
     response = client.get(f"/sources/{clip.original_id}/download/")
@@ -181,7 +181,7 @@ def exercise(stage, port):
             Image.new("RGB", (42, 42), color).save(output, "PNG")
             slides.append(SimpleUploadedFile(color+".png", output.getvalue(), "image/png"))
         result = client.post("/sources/", dict(profile=1, route="review", platform="manual",
-            rights="own", authorized="on", image=slides, mode="carousel"))
+            image=slides, mode="carousel"))
         require(result.status_code == 302, "Carousel import failed")
     cover = Source.objects.get(original__filename="red.png", position=1)
     ordered = [cover, *cover.slides.order_by("position")]
