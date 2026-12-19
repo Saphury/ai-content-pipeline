@@ -145,3 +145,13 @@ Opt-in development probes reserve a separate single job per video Actor with dow
 TikTok matched the requested ID and returned a downloadable MP4. The source validator decoded the full 1,679,821-byte file at 720 × 1280, 14.8 seconds. Reported usage was $0.006. No video was imported into the source library or production. All 115 automated tests passed.
 
 A different direct Instagram Reel returned no_items and no video. This does not establish whether the post was private. Apify updated the provisional $0.001 start fee to $0.0036. No automatic resubmission. Seven development runs total $0.0242. Keep manual upload available while direct Reel retrieval remains unverified.
+
+### C5e direct Reel comparison
+
+The dedicated Actor's three stored inputs matched the documented username array, canonical /reel/ links and one-result limit. Build 0.0.696 returned not_found twice for the first link and no_items for the second. The second had downloads enabled.
+
+Compared the same two URLs once each through [Instagram Scraper](https://apify.com/apify/instagram-scraper) with directUrls, resultsType reels and resultsLimit 1. One capped request per previously settled input, USD 0.0027 each. The first returned not_found again. The second returned a matching shortcode and a video URL. A temporary in-memory download of 893,487 bytes passed full MP4 decode at 576 × 1024 and 10.542 seconds. No permanent imports or production changes. Total reported across nine runs was USD 0.0296.
+
+Prefer the general Actor for individual Reel links. The offline planner now quotes this route. Profile retrieval remains unverified and keeps its separate estimate. The diagnostic comparison is explicit, never an automatic billable retry. Keep manual upload available for inaccessible items. Neither deletion nor privacy status can be inferred from provider errors. The comparison does not identify the internal provider failure. End-to-end live app import remains pending.
+
+Regression evidence — 117 automated tests passed, including direct versus profile estimates, one-item caps and duplicate comparison prevention.

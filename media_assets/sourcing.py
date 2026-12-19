@@ -75,8 +75,9 @@ def plan(request):
     context = {"form": form}
     if form.is_valid():
         values = form.cleaned_data
-        actor, start, rate = RATES[values["feed"]]
         cap = values["limit"]
+        direct_reel = values["feed"] == "reels" and cap == 1
+        actor, start, rate = RATES["instagram" if direct_reel else values["feed"]]
         context.update(samples=preview(values), actor=actor, cap=cap, estimate=Decimal(start + cap * rate) / 10000,
                        tiktok=values["feed"] == "tiktok")
         if not settings.PRODUCTION:

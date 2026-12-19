@@ -48,6 +48,22 @@ def job_id(feed, retest=False, download=False):
     return uuid5(NAMESPACE_URL, "pipeline/c5e/single-post/" + feed + ("/retest" if retest else ""))
 
 
+def compare_reel(token, *, second=False):
+    """Compare the same failed direct input once using the general Instagram Actor."""
+    if settings.PRODUCTION or not connection.get_autocommit():
+        raise SpendBlocked("Requires standalone development execution.")
+    original = job_id("reels", download=second)
+    previous = SpendEntry.objects.get(job=original, result="failed", actual__isnull=False)
+    run = api(token, "actor-runs/" + previous.provider_run)["data"]
+    store = run["defaultKeyValueStoreId"]
+    if run["id"] != previous.provider_run or not re.fullmatch("[a-zA-Z0-9]{1,64}", store):
+        raise SpendBlocked("Unexpected run or storage.")
+    url, = api(token, f"key-value-stores/{store}/records/INPUT")["username"]
+    direct = payload("reels", url)["username"]
+    body = dict(directUrls=direct, resultsType="reels", resultsLimit=1)
+    _submit(token, uuid5(original, "general-reel"), "instagram", body, False)
+
+
 def start(token, feed, url, *, retest=False, download=False):
     if settings.PRODUCTION or not connection.get_autocommit():
         raise SpendBlocked("Requires standalone development execution.")
@@ -58,6 +74,10 @@ def start(token, feed, url, *, retest=False, download=False):
     job = job_id(feed, retest, download)
     if download:
         body["includeDownloadedVideo" if feed == "reels" else "shouldDownloadVideos"] = True
+    _submit(token, job, feed, body, download)
+
+
+def _submit(token, job, feed, body, download):
     entry = reserve_search(job, feed, 1, download=download)
     path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems=1&maxTotalChargeUsd={entry.reserved}&timeout=90'
     try:
@@ -73,7 +93,13 @@ def start(token, feed, url, *, retest=False, download=False):
 def check(token, feed, *, retest=False, download=False):
     if settings.PRODUCTION:
         raise SpendBlocked("Development only.")
-    entry = SpendEntry.objects.get(job=job_id(feed, retest, download))
+    return poll(token, job_id(feed, retest, download), feed)
+
+
+def poll(token, job, feed):
+    if settings.PRODUCTION:
+        raise SpendBlocked("Development only.")
+    entry = SpendEntry.objects.get(job=job)
     if not entry.provider_run:
         raise SpendBlocked("Check provider history manually.")
     run = api(token, "actor-runs/" + entry.provider_run)["data"]

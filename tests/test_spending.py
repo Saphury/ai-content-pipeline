@@ -136,3 +136,22 @@ class Spending(TransactionTestCase):
         entry = reserve_search(uuid4(), "tiktok", 1, download=True)
         self.assertEqual(entry.estimate, Decimal("0.006"))
         self.assertEqual(entry.reserved, Decimal("0.50"))
+
+    def test_reel_comparison(self):
+        from unittest.mock import patch
+        from media_assets.apify_probe import compare_reel, job_id
+        job = job_id("reels")
+        original = reserve_search(job, "reels", 1)
+        original.provider_run = "original"
+        original.save()
+        reconcile(job, "failed", "0.0036")
+        url = "https://www.instagram.com/reel/example/"
+        responses = [{"data": {"id": "original", "defaultKeyValueStoreId": "store"}},
+                     {"username": [url]}]
+        with patch("media_assets.apify_probe.api") as api:
+            api.side_effect = responses + [{"data": {"id": "comparison"}}] + responses
+            compare_reel("dummy")
+            self.assertEqual(api.call_args.args[2], dict(directUrls=[url], resultsType="reels", resultsLimit=1))
+            self.assertIn("apify~instagram-scraper/runs?maxItems=1&maxTotalChargeUsd=0.0027", api.call_args.args[1])
+            with self.assertRaises(SpendBlocked):
+                compare_reel("dummy")

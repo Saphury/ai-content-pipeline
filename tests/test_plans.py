@@ -67,3 +67,9 @@ class Plans(TestCase):
         self.assertRedirects(self.plan(feed="tiktok", action="import", profile=1, route="generate",
                                       selected=["tt-0", "tt-1"]), "/sources/")
         self.assertTrue(Source.objects.get(platform="tiktok", original__content_type="video/mp4").original.duration_ms)
+
+    def test_direct_reel_estimate(self):
+        result = self.plan(feed="reels", target="https://www.instagram.com/reels/example/")
+        self.assertEqual(result.context["actor"], "apify/instagram-scraper")
+        self.assertContains(result, "$0.0027")
+        self.assertEqual(self.plan(feed="reels").context["actor"], "apify/instagram-reel-scraper")
