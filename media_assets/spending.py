@@ -1,0 +1,72 @@
+"""App-wide USD reservations. No provider calls or web endpoints."""
+from decimal import Decimal, InvalidOperation
+
+from django.conf import settings
+from django.db import connection, transaction
+from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+
+from .models import SpendEntry
+from .sourcing import RATES
+
+
+class SpendBlocked(ValueError):
+    pass
+
+
+def amount(value):
+    try:
+        number = Decimal(str(value))
+        if (number.is_finite() and 0 <= number < 10**10
+                and number == number.quantize(Decimal("0.000001"))):
+            return number
+    except InvalidOperation:
+        pass
+    raise SpendBlocked("Invalid USD amount.")
+
+
+def lock_budget():
+    # One transaction-scoped lock across all jobs, including the first empty ledger.
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(51750401)")
+
+
+@transaction.atomic
+def reserve_search(job, feed, limit):
+    """Call once per stable job ID. A repeated ID never authorizes submission."""
+    if feed not in RATES or type(limit) is not int or limit not in (1, 10, 25, 50, 100, 200, 500):
+        raise SpendBlocked("Unsupported search.")
+    endpoint, start, rate = RATES[feed]
+    estimate = Decimal(start + rate * limit) / 10000
+    hold = max(estimate, Decimal("0.50")) if feed == "tiktok" else estimate
+    lock_budget()
+    if SpendEntry.objects.filter(pk=job).exists():
+        raise SpendBlocked("Job already recorded. Check its status.")
+    day = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    for since, ceiling in ((day, settings.DAILY_SPEND_USD),
+                           (day.replace(day=1), settings.MONTHLY_SPEND_USD)):
+        # Unsettled jobs carry forward. Attribute confirmed bills to submission time.
+        entries = SpendEntry.objects.filter(Q(created_at__gte=since) | Q(actual__isnull=True))
+        used = entries.aggregate(total=Sum(Coalesce("actual", "reserved")))["total"] or 0
+        if used + hold > amount(ceiling):
+            raise SpendBlocked("Insufficient available budget.")
+    return SpendEntry.objects.create(job=job, provider="Apify", endpoint=endpoint,
+                                     estimate=estimate, reserved=hold)
+
+
+@transaction.atomic
+def reconcile(job, result, billed=None):
+    """A failure can still cost money. Release funds only with a confirmed bill."""
+    lock_budget()
+    entry = SpendEntry.objects.select_for_update().get(pk=job)
+    if result not in ("unknown", "failed", "succeeded") or (result == "unknown" and billed is not None):
+        raise SpendBlocked("Invalid result.")
+    if entry.actual is not None or entry.result not in ("pending", "unknown", result):
+        raise SpendBlocked("Conflicting or settled result.")
+    entry.result = result
+    if billed is not None:
+        entry.actual = amount(billed)
+        entry.reconciled_at = timezone.now()
+    entry.save(update_fields=["actual", "reconciled_at", "result"])
+    return entry

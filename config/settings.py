@@ -104,3 +104,7 @@ else:
 
 def environment(request):
     return {"production": PRODUCTION}
+
+# Server-side USD limits. Live submissions remain unavailable.
+DAILY_SPEND_USD = os.environ.get("DAILY_SPEND_USD", "0")
+MONTHLY_SPEND_USD = os.environ.get("MONTHLY_SPEND_USD", "0")

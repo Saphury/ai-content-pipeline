@@ -96,3 +96,13 @@ In development only, estimate @sample, select a single photo and a carousel, cho
 Only IDs in the server-generated preview set are eligible. The target is never saved as the origin of synthetic files. Fixtures use the same IDs across handles, local PNG illustrations and FFmpeg test patterns. A simulated filename prefix identifies the display label only. Source groups share one validated batch with existing private storage, fingerprint checks and upload audit events. A duplicate rejects the whole selection. Re-estimate and select only new items. Actual Apify ingestion, provider IDs, metadata reconciliation and live R2 validation remain pending.
 
 Verification — 104 PostgreSQL tests passed. Chromium passed selection and reset at 1280, 390 and 320 pixels and imported a carousel at 320 pixels after correcting the counter to exclude dropdown options. No migration required.
+
+## C5d offline spending safeguards
+
+C5c accepted in development. C5d adds the PostgreSQL ledger and internal reservation and reconciliation functions. There is no live submission endpoint. Estimates, previews and sample imports never reserve funds. No production spending ceiling has been approved.
+
+A stable job UUID can reserve once. Locking serializes budget decisions across processes. A search reserves its base estimate, increased to at least $0.50 for TikTok to cover its minimum configurable per-run limit. No extras are included. Outstanding reservations count against both UTC periods across rollovers. A failed or uncertain response keeps the hold until billing is confirmed. A confirmed zero releases the hold. Confirmed amounts replace holds in the original submission period, including amounts above the estimate. Never automatically retry an uncertain job.
+
+Before live testing, validate current rates, provider limits and platform terms. Obtain approval for credentials and a test budget. Bind each confirmed search to one durable job, commit its reservation before submission, enforce the matching provider cap and record the run ID for reconciliation. Verify actual charges and handle uncertain outcomes before new submissions. These checks cannot control out-of-app spend or provider discrepancies.
+
+Development evidence — 108 tests passed on fresh PostgreSQL, including simultaneous reservations, duplicate jobs, unknown and failed outcomes, invalid limits and overages. Migration 0010 applied locally. Live billing untested.

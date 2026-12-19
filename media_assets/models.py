@@ -110,3 +110,29 @@ class SourceUse(models.Model):
             models.UniqueConstraint(fields=["source", "workflow_id"], name="unique_source_workflow"),
             models.CheckConstraint(condition=models.Q(sequence__gt=0), name="positive_source_sequence"),
         ]
+
+
+class SpendEntry(models.Model):
+    """One reservation per job. A missing bill keeps the reservation open."""
+
+    job = models.UUIDField(primary_key=True)
+    provider = models.CharField(max_length=60)
+    endpoint = models.CharField(max_length=120)
+    model_name = models.CharField(max_length=120, blank=True)
+    currency = models.CharField(max_length=3, default="USD")
+    estimate = models.DecimalField(max_digits=16, decimal_places=6)
+    reserved = models.DecimalField(max_digits=16, decimal_places=6)
+    actual = models.DecimalField(max_digits=16, decimal_places=6, null=True)
+    result = models.CharField(max_length=16, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reconciled_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(estimate__gt=0, reserved__gte=models.F("estimate")),
+                                   name="covered_estimate"),
+            models.CheckConstraint(condition=(
+                models.Q(actual__isnull=True, reconciled_at__isnull=True) |
+                models.Q(actual__isnull=False, actual__gte=0, reconciled_at__isnull=False)
+            ), name="consistent_bill"),
+        ]

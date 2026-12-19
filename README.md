@@ -80,3 +80,7 @@ The original requirements file has the following SHA-256 checksum.
 ```text
 f9b9f95c81b7bf4f2463856b333b686079e79716e3f8291df9738aec74e00cb9
 ```
+
+### C5d spending safeguards
+
+Apply migration 0010 with the standard development migration command. Run `uv run --locked --env-file .env python manage.py test tests.test_spending` against disposable PostgreSQL test data. Daily and monthly server settings `DAILY_SPEND_USD` and `MONTHLY_SPEND_USD` default to zero. Leave both unchanged. No live provider is connected. See [spending rules](docs/milestone-c.md#c5d-offline-spending-safeguards).

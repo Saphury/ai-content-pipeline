@@ -1,0 +1,66 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from decimal import Decimal
+from threading import Barrier
+from uuid import uuid4
+
+from django.db import connections
+from django.test import TransactionTestCase, override_settings
+from django.utils import timezone
+
+from media_assets.models import SpendEntry
+from media_assets.spending import SpendBlocked, reconcile, reserve_search
+
+
+@override_settings(DAILY_SPEND_USD="0.50", MONTHLY_SPEND_USD="1")
+class Spending(TransactionTestCase):
+    def test_duplicate_and_unknown(self):
+        job = uuid4()
+        entry = reserve_search(job, "tiktok", 50)
+        self.assertEqual(entry.estimate, Decimal("0.186"))
+        self.assertEqual(entry.reserved, Decimal("0.50"))
+        reconcile(job, "unknown")
+        SpendEntry.objects.update(created_at=timezone.now() - timedelta(days=40))
+        with self.assertRaises(SpendBlocked):
+            reserve_search(uuid4(), "instagram", 1)
+        reconcile(job, "failed")
+        with self.assertRaises(SpendBlocked):
+            reserve_search(uuid4(), "instagram", 1)
+        reconcile(job, "failed", "0.01")
+        reserve_search(uuid4(), "reels", 10)
+        with self.assertRaises(SpendBlocked):
+            reserve_search(job, "instagram", 1)
+        with self.assertRaises(SpendBlocked):
+            reconcile(job, "failed", 0)
+
+    def test_limits(self):
+        for limit in ("0", "-1", "NaN", "bad", "0.0000001"):
+            with self.settings(DAILY_SPEND_USD=limit), self.assertRaises(SpendBlocked):
+                reserve_search(uuid4(), "instagram", 1)
+        with self.settings(MONTHLY_SPEND_USD="0.10"), self.assertRaises(SpendBlocked):
+            reserve_search(uuid4(), "instagram", 50)
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_overage(self):
+        job = uuid4()
+        reserve_search(job, "reels", 10)
+        reconcile(job, "succeeded", "0.51")
+        with self.assertRaises(SpendBlocked):
+            reserve_search(uuid4(), "instagram", 1)
+
+    def test_concurrent(self):
+        barrier = Barrier(2)
+
+        def runner(job):
+            try:
+                barrier.wait(timeout=5)
+                reserve_search(job, "instagram", 100)
+                return True
+            except SpendBlocked:
+                return False
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(pool.map(runner, [uuid4(), uuid4()])), 1)
+        self.assertEqual(SpendEntry.objects.count(), 1)
