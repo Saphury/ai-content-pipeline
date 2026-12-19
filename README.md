@@ -2,7 +2,7 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
-**[C4 · Source usage history](docs/milestone-c.md#c4-review)** awaits development review. Apply media_assets migration 0008. Use Record use in Recent imports to log a manual workflow entry.
+**[C4 · Read-only usage history](docs/milestone-c.md#c4-revised)** follows [v1.5](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md). Apply media_assets migration 0009.
 
 [Addendum v1.4](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.4.md) moves media clearance outside the app. Apply migrations through media_assets 0007. Historical declarations remain in the database only. Use a matching backup for rollback because new records have no declaration.
 

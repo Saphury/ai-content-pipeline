@@ -22,3 +22,5 @@ Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_A
 - **G · UI/UX redesign.** After core functionality, complete the cross-module desktop and mobile redesign before final regression and release. Keep presentation modular during ongoing development. See the [milestone plan](milestones-e-g.md).
 
 [Addendum v1.4](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.4.md) applies across future workflows. Legal tracking stays external. Retain optional source links only.
+
+D and E must implement [success-only source usage](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md) with independent duplicate job prevention.

@@ -71,6 +71,10 @@ class Source(models.Model):
     attribution = models.CharField(max_length=240, blank=True)
     route = models.CharField(max_length=12, choices=Route)
 
+    @property
+    def successes(self):
+        return [event for event in self.uses.all() if event.workflow_id]
+
     # The first slide remains a normal source and anchors the other slides.
     cover = models.ForeignKey("self", null=True, on_delete=models.PROTECT, related_name="slides")
     position = models.PositiveSmallIntegerField(default=1)
@@ -86,7 +90,7 @@ class Source(models.Model):
 
 
 class SourceUse(models.Model):
-    """One explicit workflow entry for a single source or its entire ordered set."""
+    """One historical or successful workflow entry for a single source or its entire ordered set."""
 
     source = models.ForeignKey(Source, on_delete=models.PROTECT, related_name="uses")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
@@ -95,13 +99,14 @@ class SourceUse(models.Model):
     phase = models.CharField(max_length=12, choices=Source.Route)
     recorded_at = models.DateTimeField(auto_now_add=True)
     sequence = models.PositiveIntegerField()
-    acknowledged = models.BooleanField()
+    # Null identifies historical manual entries. D/E supply stable operation IDs.
+    workflow_id = models.UUIDField(null=True, editable=False)
+    acknowledged = models.BooleanField(null=True, editable=False)
 
     class Meta:
         ordering = ["-sequence"]
         constraints = [
             models.UniqueConstraint(fields=["source", "sequence"], name="unique_source_use"),
-            models.CheckConstraint(condition=(
-                models.Q(sequence=1, acknowledged=False) | models.Q(sequence__gt=1, acknowledged=True)
-            ), name="confirm_source_reuse"),
+            models.UniqueConstraint(fields=["source", "workflow_id"], name="unique_source_workflow"),
+            models.CheckConstraint(condition=models.Q(sequence__gt=0), name="positive_source_sequence"),
         ]

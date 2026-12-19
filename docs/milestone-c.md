@@ -15,7 +15,7 @@ A source links its active destination, optional source URL and route to a privat
 
 ## Remaining C work
 
-Manual use and intentional reuse are covered by C4. Automated workflow events follow in D and E. Bounded Instagram and TikTok retrieval requires provider terms, availability, pricing and cost checks first. Preserve manual import. No analysis, generation, publishing or live provider requests in C1.
+C4 provides read-only usage history. Automated workflow events follow in D and E. Bounded Instagram and TikTok retrieval requires provider terms, availability, pricing and cost checks first. Preserve manual import. No analysis, generation, publishing or live provider requests in C1.
 
 ## C1 evidence
 
@@ -53,17 +53,10 @@ Validate all files before reserving hashes. Commit all associations and upload e
 
 C3 revision — 96 tests passed. Chromium verified carousel import without declarations at three viewport widths. The isolated restart and restore drill passed. The owner accepted C3 subject to removal of Credit. Credit was removed from imports and source details. Historical values remain private in the database.
 
-## C4 review
+## C4 revised
 
-Use development fixtures only. Apply migration 0008. Existing imports start unused. No new services, production changes or paid calls.
+[Addendum v1.5](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md) removes manual entry and reuse confirmation. Apply migration 0009 with the matching code. Existing manual rows retain their original acknowledgment values for recovery only. They remain visible in history and cannot establish production success. A successful workflow gets one stable UUID per source and operation, indexed uniquely. Carousel history belongs to the cover. There is no usage write endpoint.
 
-1. Import a sample or open an unused source. Preview or download it and verify it stays unused.
-2. Choose Record use. Confirm the selected model and phase, then record the first use. Check the name, phase, date and manual status in history.
-3. Return to Recent imports and check Previously used. Open History and reuse. Select another active model and submit without confirming. Verify rejection, then confirm intentional reuse and submit once. Check both entries after signing in again.
-4. A carousel shares one history for its entire ordered set. Separate imports have independent histories. A stale tab or repeated submission cannot add another entry without a fresh review.
+Verify imports, previews and downloads remain unused. Verify the retired endpoint returns 404. Use isolated fixtures for prior successes, cross-model reuse, repeated operation rejection and backup restoration until D and E supply qualifying events. Live R2 remains a pre-deployment check.
 
-The manual log records the actor, immutable source association, destination identity and name at entry, phase, timestamp and reuse confirmation. It leaves original import preferences and files unchanged. PostgreSQL locks the source and enforces unique sequence numbers. After an uncertain response reopen history before retrying. Restore the usage table with sources and originals.
-
-A manual entry records workflow use only. No provider job runs. D and E must connect real workflow entries to actual job references and statuses when available. Future provider results should look up earlier use by stable identity before import. No automatic source retrieval in C4.
-
-100 PostgreSQL tests passed including repeated submissions, access controls and historical model names. Chromium verified first use, rejected unchecked reuse and confirmed reuse after reload at 1280, 390 and 320 pixels. The isolated restart and restore drill matched carousel usage history and originals. Live R2 remains pending before release.
+99 regression tests passed with PostgreSQL. The isolated restart and restore drill retained synthetic success history and carousel originals.

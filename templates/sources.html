@@ -31,10 +31,18 @@
   <h2>Recent imports</h2>
   {% for item in page %}
   <article>
-    {% with latest=item.uses.all.0 %}
-      {% if latest %}<p class="used">Previously used · {{ latest.profile.code }} · {{ latest.model_name }} · {{ latest.get_phase_display }} · {{ latest.recorded_at|date:"M j, Y" }} · Recorded manually</p>{% else %}<p>Unused</p>{% endif %}
-      <a class="master-link" href="{% url 'source_usage' item.pk %}">{% if latest %}History and reuse{% else %}Record use{% endif %} →</a>
-    {% endwith %}
+    {% if item.successes %}
+      <p class="used">Previously used · {{ item.successes.0.profile.code }} · {{ item.successes.0.get_phase_display }} · {{ item.successes.0.recorded_at|date:"M j, Y" }}</p>
+    {% else %}<p>Unused</p>{% endif %}
+    {% if item.uses.all %}
+      <details class="ref-info">
+        <summary>Usage history</summary>
+        {% for event in item.uses.all %}
+          <p>{{ event.profile.code }} · {{ event.model_name }} · {{ event.get_phase_display }}<br>
+          {{ event.recorded_at|date:"M j, Y · H:i:s T" }} · {% if event.workflow_id %}Successful{% else %}Historical manual entry · excluded from usage{% endif %}</p>
+        {% endfor %}
+      </details>
+    {% endif %}
     {% if item.ordered_slides %}<h3>Carousel · {{ item.ordered_slides|length|add:1 }} slides</h3><p>1 · {{ item.original.filename }}</p>{% endif %}
     {% include "source_file.html" %}
     {% for slide in item.ordered_slides %}

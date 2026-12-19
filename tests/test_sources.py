@@ -147,51 +147,40 @@ class SourceTests(TestCase):
         self.assertNotContains(page, "Historical credit")
         self.assertContains(page, "https://example.org/photo")
 
-    def test_usage_history(self):
+    def test_usage_is_read_only(self):
         self.send()
         source = Source.objects.get()
-        url = f"/sources/{source.pk}/usage/"
-        self.assertContains(self.client.get(url), "Unused")
-        self.client.get(f"/sources/{source.original_id}/preview/")
+        for action in ("preview", "download"):
+            response = self.client.get(f"/sources/{source.original_id}/{action}/")
+            self.assertEqual(response.status_code, 200)
+            if response.streaming:
+                b"".join(response.streaming_content)
+        self.assertEqual(self.client.post(f"/sources/{source.pk}/usage/", {"previous": 0}).status_code, 404)
         self.assertFalse(source.uses.exists())
-        data = dict(profile=1, phase="review", previous=0)
-        self.assertEqual(self.client.post(url, data).status_code, 302)
-        self.assertEqual(self.client.post(url, data).status_code, 409)
-        self.assertContains(self.client.get("/sources/"), "Previously used")
-        Profile.objects.filter(pk=1).update(name="Changed")
-        self.assertContains(self.client.get(url), "Bailey Hayes")
-        data.update(profile=3, phase="generate", previous=1)
-        self.assertEqual(self.client.post(url, data).status_code, 400)
-        data.update(confirm="on")
-        self.assertEqual(self.client.post(url, data).status_code, 302)
-        self.assertEqual(self.client.post(url, data).status_code, 409)
-        self.assertEqual(list(source.uses.values_list("profile_id", "acknowledged")), [(3, True), (1, False)])
-        self.assertEqual(source.uses.first().actor, self.owner)
-        self.assertEqual(Source.objects.get().profile_id, 1)
+        source.uses.create(actor=self.owner, profile_id=1, model_name="Old", phase="review",
+                           sequence=1, acknowledged=False)
+        page = self.client.get("/sources/")
+        self.assertContains(page, "Unused")
+        self.assertContains(page, "Historical manual entry")
+        self.assertNotContains(page, "Record use")
+        self.assertNotContains(page, "Previously used")
 
-    def test_usage_protection(self):
-        self.send()
-        source = Source.objects.get()
-        url = f"/sources/{source.pk}/usage/"
-        data = dict(profile=1, phase="review", previous=0)
-        self.assertRedirects(Client().get(url), "/login/")
-        csrf = Client(enforce_csrf_checks=True)
-        csrf.force_login(self.owner)
-        self.assertEqual(csrf.post(url, data).status_code, 403)
-        Profile.objects.filter(pk=1).update(active=False)
-        self.assertEqual(self.client.post(url, data).status_code, 400)
-        User.objects.filter(pk=self.owner.pk).update(is_owner=False)
-        self.client.force_login(User.objects.create_user("second", is_owner=True))
-        self.assertEqual(self.client.get(url).status_code, 404)
-        self.assertEqual(self.client.post(url, data).status_code, 404)
-        self.assertFalse(source.uses.exists())
-
-    def test_shared_carousel_history(self):
+    def test_shared_history(self):
+        from uuid import uuid4
+        from django.db import IntegrityError, transaction
         self.send(image=[image(), image(picture(size=(18, 28)))], mode="carousel")
-        cover = Source.objects.get(cover=None)
-        data = dict(profile=1, phase="review", previous=0)
-        self.assertEqual(self.client.post(f"/sources/{cover.slides.get().pk}/usage/", data).status_code, 404)
-        url = f"/sources/{cover.pk}/usage/"
-        self.assertContains(self.client.get(url), "all 2 carousel slides")
-        self.assertEqual(self.client.post(url, data).status_code, 302)
-        self.assertContains(self.client.get("/sources/"), "Previously used", count=1)
+        source = Source.objects.get(cover=None)
+        for idx, pk in enumerate([1, 3], 1):
+            key = uuid4()
+            source.uses.create(actor=self.owner, profile_id=pk, model_name=f"Model {pk}",
+                               phase="review", sequence=idx, workflow_id=key)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            source.uses.create(actor=self.owner, profile_id=3, model_name="Retry",
+                               phase="review", sequence=3, workflow_id=key)
+        page = self.client.get("/sources/")
+        self.assertContains(page, "Previously used", count=1)
+        self.assertContains(page, "Model 1")
+        self.assertContains(page, "Model 3")
+        self.assertNotContains(page, "Record reuse")
+        self.client.logout()
+        self.assertRedirects(self.client.get("/sources/"), "/login/")

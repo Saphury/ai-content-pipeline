@@ -4,7 +4,6 @@ from django.urls import path, re_path
 
 from accounts.views import sign_in, sign_out
 from media_assets.sources import sources
-from media_assets.usage import usage
 from media_assets import views as media
 from . import views
 
@@ -12,7 +11,6 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
-    re_path(r"^sources/(?P<pk>[1-9][0-9]{0,17})/usage/$", usage, name="source_usage"),
     path("sources/sample/", media.video_sample, name="video_sample"),
     path("sources/", sources, name="sources"),
     path("sources/<uuid:pk>/preview/", media.retrieve, {"source": True}, name="source_preview"),

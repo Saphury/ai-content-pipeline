@@ -184,16 +184,16 @@ def exercise(stage, port):
             image=slides, mode="carousel"))
         require(result.status_code == 302, "Carousel import failed")
     cover = Source.objects.get(original__filename="red.png", position=1)
-    usage_path = f"/sources/{cover.pk}/usage/"
     if stage == "seed":
-        require(client.post(usage_path, dict(previous=0, profile=1, phase="review")).status_code == 302,
-                "First usage failed")
-        require(client.post(usage_path, dict(previous=1, profile=3, phase="generate", confirm="on")).status_code == 302,
-                "Reuse failed")
-    require(cover.uses.count() == 2 and b"Reuse confirmed" in client.get(usage_path).content,
+        from uuid import uuid4
+        for index, phase in enumerate(("review", "generate"), 1):
+            model = Profile.objects.get(pk=1 if index == 1 else 3)
+            cover.uses.create(actor=owner, profile=model, model_name=model.name,
+                              phase=phase, sequence=index, workflow_id=uuid4())
+    require(cover.uses.count() == 2 and b"Previously used" in client.get("/sources/").content,
             "Usage history missing")
     reference_ids.extend(list(cover.uses.values_list("pk", "sequence", "actor_id", "profile_id",
-                                                   "model_name", "phase", "recorded_at", "acknowledged")))
+                                                   "model_name", "phase", "recorded_at", "workflow_id")))
     ordered = [cover, *cover.slides.order_by("position")]
     require([s.original.filename for s in ordered] == ["red.png", "green.png", "yellow.png"],
             "Carousel order changed")
