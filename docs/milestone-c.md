@@ -161,3 +161,9 @@ Regression evidence — 117 automated tests passed, including direct versus prof
 Owner approved VP9 after the third general Instagram Reel returned a fragmented MP4 without a declared frame count. Development validation passed against the existing result (1080 × 1920, 14.533 seconds, 3,130,241 bytes). The original run cost USD 0.0027, bringing ten runs to USD 0.0323. No new Actor run or media import occurred during revalidation.
 
 Keep original bytes and optional AAC. Count decoded frames without rate conversion and stop at 7,201 to reject excess frames even when the header omits the count. Run `python manage.py test media_assets.test_video_codecs` with FFmpeg including libvpx and libx264. Check private playback in a VP9-capable browser and original download during acceptance. Browser support varies. Live end-to-end import and R2 validation remain pending.
+
+### C5e individual Story links
+
+See [v1.6](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.6.md). The [general Actor build metadata](https://api.apify.com/v2/acts/apify~instagram-scraper/builds/default) reviewed at build 0.0.911 describes reducing Story URLs to usernames. Its example omits a numeric ID. Exact targeting and billing for ID links remain unverified. No live Story run was made.
+
+Development check — submit a numeric Story URL with a high maximum. Expect a single Story limitation notice, manual import guidance and no provider request. Before enabling retrieval, verify a provider accepts the ID, charges only for the intended scope and returns the exact item on an account with multiple active Stories. Reject mismatches and unavailable results without broader retries.

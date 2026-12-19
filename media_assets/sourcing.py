@@ -45,6 +45,11 @@ class PlanForm(forms.Form):
         feed, target = values.get("feed"), values.get("target")
         if not feed or not target:
             return values
+        if re.match(r"https://(?:www\.)?instagram\.com/stories/[^/?#]+/[0-9]+(?:[/?#]|$)", target, re.I):
+            raise forms.ValidationError(
+                "Single Story retrieval is unverified. No account search was started. "
+                "Use manual import for this Story."
+            )
         if feed not in RATES:
             raise forms.ValidationError("Availability and pricing are unverified. Use manual import for now.")
         tik = feed == "tiktok"

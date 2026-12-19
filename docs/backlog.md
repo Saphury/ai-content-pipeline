@@ -24,3 +24,5 @@ Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_A
 [Addendum v1.4](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.4.md) applies across future workflows. Legal tracking stays external. Retain optional source links only.
 
 D and E must implement [success-only source usage](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md) with independent duplicate job prevention.
+
+- C5e — Verify [individual Story targeting](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.6.md) and per-item costs before enabling live Story links. Keep profile searches separate.
