@@ -242,3 +242,7 @@ The owner decision remains pending. The latest approved addenda govern prompting
 Keep production generation disabled until consolidated integration and live R2 validation, worker recovery, deployment review and spending checks. Rotate exposed credentials and establish independent backup retention before sensitive or valuable content. Development analysis still uses local clip limits of six seconds and 1 MiB. Verify large deliveries, longer clips, provider retention, real identity consistency and directional motion. The MVP works on one source per batch. Multi-source batching and provider cancellation remain unverified. No automatic paid retries. Direct-import review, processing and exports belong to E.
 
 Final rerun passed 210 tests on fresh PostgreSQL, including the optional Chromium test at desktop image and narrow video widths. Django system checks, migration drift check and JavaScript syntax passed.
+
+## Accepted
+
+The owner formally accepted Milestone D after the 210-test checkpoint and authorized E. Carry forward the listed limitations. Production decisions remain deferred until the owner returns.

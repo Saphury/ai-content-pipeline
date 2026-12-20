@@ -101,3 +101,5 @@ D4i passed in development. Keep conservative clip rounding, verify long and larg
 D4j generated candidate decisions added. For E, include eligible direct imports in review, retain decision history and preserve original files. Recheck owner access and approvals before any downstream action.
 
 Milestone D development acceptance checks passed. Owner acceptance pending. See [D validation and remaining limitations](milestone-d.md#development-acceptance-review). Start E only after acceptance.
+
+Owner accepted D. E is active. Keep all production deployment decisions deferred until the owner returns. The one-time D4i spending exception expired. No external spending needed for E development.

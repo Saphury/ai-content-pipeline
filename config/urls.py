@@ -21,6 +21,7 @@ original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
     path("create/output/<uuid:pk>/", output_preview, name="output_preview"),
+    path("review/", history, {"unified": True}, name="media_review"),
     path("create/history/", history, name="generation_history"),
     path("create/image/", generation_workspace, name="create_image"),
     path("create/video/", generation_workspace, {"video": True}, name="create_video"),

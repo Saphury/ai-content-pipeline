@@ -143,3 +143,7 @@ PLAYWRIGHT_PYTHON="$(command -v python3)" CHROMIUM_PATH=/usr/bin/chromium \
 ```
 
 The browser test uses disposable PostgreSQL test data, temporary private storage, a loopback Django server and mocked Kie generation and downloads. It exercises prompt suggestion and editing, mandatory re-review, generation, worker restarts, playback, decision changes and filtering. It never needs live credentials. The regular Django suite does not require Playwright.
+
+### E1 media review
+
+In development run `uv run --locked --env-file .env python manage.py migrate` and open /review/. See [Milestone E](docs/milestone-e.md). Test with `uv run --locked --env-file .env python manage.py test tests.test_direct_review tests.test_candidate_review`.

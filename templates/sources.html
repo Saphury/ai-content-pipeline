@@ -3,6 +3,7 @@
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/models/">Model profiles</a></nav>
 {% if not production %}<a class="master-link" href="/create/image/">Create from source media →</a>{% endif %}
+{% if not production %}<a class="master-link" href="/review/?kind=direct">Review direct imports →</a>{% endif %}
 {% if not production %}<a class="master-link" href="/sources/url/">Individual URL Import →</a>{% endif %}
 <a class="master-link" href="/sources/discovery/">Content Discovery →</a>
 {% if not production %}<a class="master-link" href="/sources/stories/">Stories &amp; Highlights →</a>{% endif %}

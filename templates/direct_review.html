@@ -1,0 +1,34 @@
+{% for root in direct %}
+<section class="services editor review-job" id="direct-{{ root.pk }}">
+  <div class="label">Direct import · {{ root.original.created_at|date:"M j, Y · g:i A T" }}</div>
+  <h2>{{ root.profile.code }} · {{ root.profile.name }} · Source #{{ root.pk }}</h2>
+  {% if root.ticket %}
+  <p>{{ root.latest.get_decision_display|default:"Pending" }} · {{ root.items|length }} item{{ root.items|pluralize }}{% if root.items|length > 1 %} · Review the full carousel in order.{% endif %}</p>
+  <div class="candidate-grid">
+  {% for item in root.items %}
+    <article>
+      {% url 'source_preview' item.original_id as preview %}
+      {% if item.original.duration_ms %}<video controls playsinline preload="metadata" src="{{ preview }}"></video>
+      {% else %}<a href="{{ preview }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ preview }}" alt="Source {{ root.pk }} item {{ item.position }}"></a>{% endif %}
+      <p>{{ item.position }} / {{ root.items|length }} · {{ item.original.filename }}</p>
+    </article>
+  {% endfor %}
+  </div>
+  <form method="post" class="review-actions">
+    {% csrf_token %}
+    <input type="hidden" name="direct" value="{{ root.ticket }}">
+    {% if root.profile.active %}<button class="signout" name="decision" value="approved" {% if root.latest.decision == "approved" %}disabled{% endif %}>Approve{% if root.items|length > 1 %} carousel{% endif %}</button>{% else %}Inactive model{% endif %}
+    <button class="signout" name="decision" value="rejected" {% if root.latest.decision == "rejected" %}disabled{% endif %}>Reject</button>
+    {% if root.latest and root.latest.decision != "pending" %}<button name="decision" value="pending">Reset</button>{% endif %}
+  </form>
+  {% if root.latest %}<details><summary>Decision history</summary>
+    {% for event in root.decisions.all %}<p>{{ event.get_decision_display }} · {{ event.recorded_at|date:"M j, Y · g:i:s A T" }}</p>{% endfor %}
+  </details>{% endif %}
+  {% else %}<p>Incomplete collection. Check the original files before review.</p>{% endif %}
+</section>
+{% endfor %}
+{% if direct.has_other_pages %}<nav class="profile-nav">
+{% if direct.has_previous %}<a href="?{{ direct_query }}&amp;direct_page={{ direct.previous_page_number }}">Newer imports</a>{% endif %}
+Imports {{ direct.number }} / {{ direct.paginator.num_pages }}
+{% if direct.has_next %}<a href="?{{ direct_query }}&amp;direct_page={{ direct.next_page_number }}">Older imports</a>{% endif %}
+</nav>{% endif %}

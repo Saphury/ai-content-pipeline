@@ -1,12 +1,16 @@
 {% extends "index.html" %}
-{% block title %}Generation history{% endblock %}
+{% block title %}{% if unified %}Media review{% else %}Generation history{% endif %}{% endblock %}
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/create/image/">Create image</a><a href="/create/video/">Create video</a></nav>
 <section class="reference-heading">
-  <h1>Generation history</h1>
-  <p>Review each candidate independently. Decisions never publish, delete or generate media.</p>
+  <h1>{% if unified %}Media review{% else %}Generation history{% endif %}</h1>
+  <p>Review individual candidates or a complete ordered collection. Decisions never publish, delete or generate media.</p>
 </section>
 <form class="services editor review-filter" method="get">
+  {% if unified %}<label>Origin<select name="kind">
+    <option value="">All media</option><option value="direct" {% if kind == "direct" %}selected{% endif %}>Direct imports</option>
+    <option value="generated" {% if kind == "generated" %}selected{% endif %}>Generated</option>
+  </select></label>{% endif %}
   <label>Model<select name="model"><option value="">All models</option>
     {% for p in profiles %}<option value="{{ p.pk }}" {% if model == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }} · {{ p.name }}</option>{% endfor %}
   </select></label>
@@ -14,8 +18,9 @@
     {% for value,label in choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select></label>
   <label>Job ID<input name="job" value="{{ job_id }}" placeholder="All jobs" maxlength="36"></label>
-  <button class="signout">Filter</button><a href="/create/history/">Clear</a>
+  <button class="signout">Filter</button><a href="{% if unified %}/review/{% else %}/create/history/{% endif %}">Clear</a>
 </form>
+{% if direct %}{% include "direct_review.html" %}{% endif %}
 {% for job in page %}
 <section class="services editor review-job" id="job-{{ job.pk }}">
   <div class="label">{{ job.created_at|date:"M j, Y · g:i A T" }} · {{ job.status|capfirst }}</div>
@@ -56,7 +61,7 @@
   </div>
   {% if job.profile.active %}<a href="/create/{% if job.snapshot.engine == 'Wan 3.0' %}video{% else %}image{% endif %}/?model={{ job.profile_id }}&amp;source={{ job.source_id }}">Return to generation with this source →</a>{% endif %}
 </section>
-{% empty %}<p>No matching jobs. <a href="/create/history/">Show all jobs</a></p>{% endfor %}
+{% empty %}{% if not direct %}<p>No matching jobs. <a href="{% if unified %}/review/{% else %}/create/history/{% endif %}">Show all jobs</a></p>{% endif %}{% endfor %}
 {% if page.has_other_pages %}<nav class="profile-nav">
 {% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">Newer</a>{% endif %}
 {{ page.number }} / {{ page.paginator.num_pages }}

@@ -13,6 +13,7 @@ from django.views.decorators.http import require_http_methods
 from profiles.models import Profile
 from .models import CandidateReview, GenerationJob, SpendEntry
 from .outputs import visible_outputs
+from .direct_review import direct_page, decide_direct, roots
 
 
 def candidates(owner):
@@ -41,13 +42,20 @@ def decide(request):
 
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
-def history(request):
+def history(request, unified=False):
     if settings.PRODUCTION or not request.user.is_owner:
         raise Http404
     if request.method == "POST":
+        if unified and "direct" in request.POST:
+            return decide_direct(request)
         return decide(request)
     jobs = GenerationJob.objects.filter(dry_run=False, source__original__owner=request.user)
     profiles = Profile.objects.filter(pk__in=jobs.values("profile_id"))
+    kind = request.GET.get("kind", "") if unified else "generated"
+    if unified:
+        profiles = profiles | Profile.objects.filter(pk__in=roots(request.user).values("profile_id"))
+    if kind == "direct":
+        jobs = jobs.none()
     model = request.GET.get("model", "")
     job_id = request.GET.get("job", "").strip()
     status = request.GET.get("status", "")
@@ -84,5 +92,9 @@ def history(request):
         job.actual = sum(amounts) if None not in amounts else None
     query = request.GET.copy()
     query.pop("page", None)
+    direct = direct_page(request, model, status) if kind != "generated" and not job_id else None
+    direct_query = request.GET.copy()
+    direct_query.pop("direct_page", None)
     return render(request, "history.html", dict(page=page, query=query.urlencode(), profiles=profiles,
+        unified=unified, direct=direct, kind=kind, direct_query=direct_query.urlencode(),
         model=model, job_id=job_id, status=status, choices=CandidateReview.Decision.choices))

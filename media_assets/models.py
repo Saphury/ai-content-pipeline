@@ -78,6 +78,7 @@ class Source(models.Model):
     # The first slide remains a normal source and anchors the other slides.
     cover = models.ForeignKey("self", null=True, on_delete=models.PROTECT, related_name="slides")
     position = models.PositiveSmallIntegerField(default=1)
+    collection_size = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
         constraints = [
@@ -203,4 +204,21 @@ class CandidateReview(models.Model):
         constraints = [
             models.CheckConstraint(condition=models.Q(decision__in=["pending", "approved", "rejected"]),
                                    name="valid_candidate_decision")
+        ]
+
+
+class DirectReview(models.Model):
+    """One owner decision for the complete ordered original set."""
+    source = models.ForeignKey(Source, on_delete=models.PROTECT, related_name="decisions")
+    profile = models.ForeignKey("profiles.Profile", on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    decision = models.CharField(max_length=12, choices=CandidateReview.Decision)
+    manifest = models.JSONField()
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(decision__in=["approved", "pending", "rejected"]),
+                                   name="valid_direct_decision")
         ]
