@@ -95,3 +95,5 @@ D4f passed for one synthetic image reference. Next validate Wan reference input 
 D4g single-image Wan reference passed. Next connect reviewed candidate plans to the provider lifecycle in development with simulated transport first. Verify reconciliation and duplicate prevention before live workspace submission.
 
 D4h workspace dispatch passed for single synthetic image and video jobs. Carry forward directional motion review, large-output handling, live multiple masters and video inputs, R2 and worker restart/reconciliation validation before production.
+
+D4i passed in development. Keep conservative clip rounding, verify long and large output delivery and interrupted-worker recovery before production. The temporary test limit expired with the process.

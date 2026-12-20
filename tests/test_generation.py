@@ -394,3 +394,63 @@ class Workspace(TestCase):
         with self.settings(KIE_GENERATION_ENABLED=False):
             self.assertEqual(self.client.post(self.path, params).status_code, 400)
         self.assertFalse(SpendEntry.objects.exists())
+
+    def test_batch_limits_explained_before_submission(self):
+        params = self.paid_review(2)
+        for setting, label in [("DAILY_SPEND_USD", "daily application"),
+                               ("MONTHLY_SPEND_USD", "monthly application"),
+                               ("KIE_DAILY_USD", "daily Kie.ai"),
+                               ("KIE_MONTHLY_USD", "monthly Kie.ai")]:
+            with self.settings(**{setting: ".10"}):
+                self.assertContains(self.client.post(self.path, params),
+                                    f"{label} limit would be exceeded", status_code=400)
+                self.assertFalse(SpendEntry.objects.exists())
+
+    def test_multiple_uploaded_masters_shared_by_candidates(self):
+        from media_assets.dispatch import advance, GenerationJob
+        from unittest.mock import patch
+        for pose, size in (("face", 300), ("upper", 400)):
+            self.client.post("/models/1/references/", dict(
+                pose=pose, previous=0, image=image(picture(size=(size, size)))))
+        params = self.paid_review(2)
+        params.pop("action")
+        params.update(source_role="guide", references=list(
+            ReferenceVersion.objects.order_by("pose").values_list("pk", flat=True)))
+        page = self.client.post(self.path, params)
+        params.update(action="generate", live_ticket=page.context["live_ticket"])
+        self.client.post(self.path, params)
+        urls = ["https://tempfile.redpandaai.co/one", "https://tempfile.redpandaai.co/two"]
+        with patch("media_assets.dispatch.api", side_effect=[
+                {"downloadUrl": u} for u in urls] + [{"taskId":"one"}, {"taskId":"two"}]) as api:
+            self.assertEqual(advance(GenerationJob.objects.get()), "running")
+            self.assertEqual(api.call_count, 4)
+            for call in api.call_args_list[2:]:
+                self.assertEqual(call.args[1]["input"]["image_input"], urls)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_video_reference_submission_and_cost(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import sample_clip
+        from media_assets.dispatch import advance, GenerationJob
+        from unittest.mock import patch
+        from decimal import Decimal
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
+        clip = Source.objects.get(original__duration_ms=4000)
+        path = f"/create/video/?model=1&source={clip.pk}"
+        with self.settings(KIE_GENERATION_ENABLED=True, DAILY_SPEND_USD="1",
+                           MONTHLY_SPEND_USD="2", KIE_DAILY_USD="1", KIE_MONTHLY_USD="1"):
+            params = dict(candidates=1, aspect_ratio="9:16", source_role="reference",
+                          prompt="Move slowly", resolution="480P", duration=2, audio="On")
+            page = self.client.post(path, params)
+            self.client.post(path, dict(params, action="generate", live_ticket=page.context["live_ticket"]))
+            url = "https://tempfile.redpandaai.co/test.mp4"
+            with patch("media_assets.dispatch.api", side_effect=[
+                    {"downloadUrl":url}, {"taskId":"test"}]) as api:
+                self.assertEqual(advance(GenerationJob.objects.get()), "running")
+                self.assertTrue(api.call_args_list[0].args[1]["base64Data"].startswith("data:video/mp4;"))
+                body = api.call_args.args[1]["input"]
+                self.assertEqual(body["reference_video_urls"], [url])
+                self.assertNotIn("reference_image_urls", body)
+            self.assertEqual(SpendEntry.objects.get().reserved, Decimal(".24"))
+            self.assertFalse(SourceUse.objects.exists())

@@ -201,3 +201,12 @@ The worker retrieves completed originals from the approved HTTPS host without cr
 Passed 201 PostgreSQL tests including insufficient batch budget rollback, signed review, replay, failed and uncertain tasks, partial download recovery and usage idempotency. Live synthetic checks used authenticated Django workspace POSTs and worker passes. Nano Banana Pro delivered a purple boat at 768 × 1376 ($0.09). Wan delivered a 480 × 854 MP4, 60 H.264 frames in two seconds with AAC audio ($0.08). Chromium decoded the still and played the clip. Both duplicate POSTs returned existing jobs. Each successful job recorded exactly one use. The boat drifted right despite a request for leftward movement. Direction fidelity remains a creative review item.
 
 Not validated live here: multi-candidate batches, multiple masters, clip uploads, large files, private R2, production worker and deployment. Production stays disabled.
+
+## D4i — multiple masters, candidates and clip reference
+
+Passed in local development. The application daily limit blocked the initial reservation before submission. The owner approved a process-only $1.30 daily ceiling for this run, with the $2 monthly ceiling unchanged. No persisted limit change. A blocked review now identifies application or Kie.ai and daily or monthly scope. A failed reservation rolls back the entire batch.
+
+* Two synthetic masters (yellow and purple paper boats), guidance-only source, two Nano Banana Pro 1K candidates. Each image contained both boats in a different composition. Two distinct private outputs at $0.09 each, one source use for the batch.
+* One 2.020-second MP4 as Wan reference. The resulting blue boat appeared in four sampled frames. H.264 480 × 854, 2.000 s, AAC 2.020 s. The estimate rounded input duration up to three seconds and reserved $0.20. Kie billed $0.16. Keep the conservative estimate until more durations are verified.
+* The 68-credit balance decrease matched $0.34 in settled entries. The duplicate signed POST for each job returned the existing job. The synthetic profile was deactivated. A fresh worker skipped completed jobs. A guarded direct recheck invoked no provider API, left one use per job and verified all three private SHA-256 digests.
+* 204 PostgreSQL tests passed. Tests cover both budget periods and scopes, shared master uploads, candidate payloads and MP4 reference pricing. Synthetic objects do not establish human identity consistency or exact motion fidelity. Live R2 and mid-flight production recovery remain open.

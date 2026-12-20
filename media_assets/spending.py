@@ -25,6 +25,13 @@ class SpendBlocked(ValueError):
     pass
 
 
+class BudgetExceeded(SpendBlocked):
+    def __init__(self, index, provider=False):
+        self.period = ("daily", "monthly")[index]
+        self.provider = provider
+        super().__init__("Insufficient provider budget." if provider else "Insufficient available budget.")
+
+
 def amount(value):
     try:
         number = Decimal(str(value))
@@ -79,12 +86,12 @@ def check_budget(job, hold, *, provider=None, limits=None):
         entries = SpendEntry.objects.filter(Q(created_at__gte=since) | Q(actual__isnull=True))
         used = entries.aggregate(total=Sum(Coalesce("actual", "reserved")))["total"] or 0
         if used + hold > amount(ceiling):
-            raise SpendBlocked("Insufficient available budget.")
+            raise BudgetExceeded(index)
         if provider:
             subtotal = entries.filter(provider=provider).aggregate(
                 total=Sum(Coalesce("actual", "reserved")))["total"] or 0
             if subtotal + hold > amount(limits[index]):
-                raise SpendBlocked("Insufficient provider budget.")
+                raise BudgetExceeded(index, provider=True)
 
 
 @transaction.atomic

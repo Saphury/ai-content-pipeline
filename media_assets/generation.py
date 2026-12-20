@@ -1,4 +1,5 @@
 """Development composition with optional explicit analysis."""
+from .spending import BudgetExceeded
 from . import analysis_request, job_queue, dispatch
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.signing import BadSignature
@@ -91,6 +92,11 @@ def workspace(request, video=False):
                     try:
                         ctx["live_job"], ctx["created"] = dispatch.reserve(
                             source, model, snapshot, request.POST.get("live_ticket", ""))
+                    except BudgetExceeded as exc:
+                        scope = "Kie.ai" if exc.provider else "application"
+                        form.add_error(None, f"The {exc.period} {scope} limit would be exceeded. "
+                                       "No candidates were submitted or charged.")
+                        status = 400
                     except (BadSignature, ValueError):
                         form.add_error(None, "Generation blocked. Review the draft and spending limits.")
                         status = 400
