@@ -15,3 +15,9 @@ Passed 213 automated Django tests in development with fresh PostgreSQL. Producti
 The approved library derives directly from current decisions. A separate private export request binds the owner, decision revision, ordered media identities, checksums and selected framing. Review changes invalidate previous links. The signed preview expires after an hour. Identical requests resolve to one batch. Browser framing uses contain with black padding or centered cover, with original as the default, plus 9:16, 4:5, 1:1 and 16:9. Preview is approximate for odd dimensions.
 
 Migration 0020 adds the queue. Nine focused review and queue tests passed including mixed approval status, edited tickets, invalidated approvals and repeated submission. Derivative production and playback are separate validation steps.
+
+## E3 — Image export and private worker
+
+Original PNG/JPEG exports preserve compressed image data and verify decoded pixel equality. Remove conventional descriptive EXIF (including GPS), common PNG text and JPEG comments while retaining ICC and orientation. Keep signed, unknown, rights-bearing or ambiguous metadata out of automatic processing when identified. Unsupported IPTC/XMP combinations are blocked. Reframing creates a new image and normalizes orientation. Files are bounded by the current 25 MiB private delivery limit. A failed batch cannot be downloaded in part. Revoke decisions to invalidate downloads. Stopped workers may leave unlisted private derivatives. Deterministic object keys and readback verification prevent overwriting different bytes on retry.
+
+Ten focused tests passed. All five existing generated PNGs were byte-identical in native mode and passed a 4:5 crop test. Tests covered orientation, ICC, privacy, blocked metadata, missing originals, complete batch release and revoked approval. No claim of watermark removal. Production, live R2 and external device playback are untested.

@@ -89,3 +89,41 @@ class DirectReviewTests(TestCase):
         self.assertEqual(self.client.post(url, params).status_code, 404)
         self.assertNotContains(self.client.get("/library/"), url)
         self.assertEqual(SourceUse.objects.count(), 1)
+
+    def queue(self):
+        from media_assets.models import MediaExport
+        self.submit(self.ticket())
+        url = f"/library/direct/{DirectReview.objects.first().pk}/"
+        self.client.post(url, dict(ticket=self.client.get(url).context["ticket"], ratio="original", framing="fit"))
+        return MediaExport.objects.get()
+
+    def test_worker_delivery_and_revocation(self):
+        from media_assets.export_worker import run_next
+        batch = self.queue()
+        self.assertEqual(run_next().status, "ready")
+        self.assertIsNone(run_next())
+        batch.refresh_from_db()
+        self.assertEqual(len(batch.files), 3)
+        for i, row in enumerate(batch.files, 1):
+            url = f"/exports/{batch.pk}/{i}/"
+            original = Source.objects.get(position=i).original
+            self.assertNotEqual(row["key"], original.object_key)
+            self.assertEqual(self.client.get(url).content, private_store().read(original.object_key))
+            self.assertEqual(Client().get(url).status_code, 302)
+        self.submit(self.ticket(), "rejected")
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_partial_failure_releases_nothing(self):
+        from media_assets.export_worker import run_next
+        batch = self.queue()
+        private_store().remove(self.root.slides.get(position=2).original.object_key)
+        self.assertEqual(run_next().status, "failed")
+        self.assertEqual(self.client.get(f"/exports/{batch.pk}/1/").status_code, 404)
+        batch.refresh_from_db()
+        self.assertFalse(batch.files)
+
+    def test_reset_while_queued(self):
+        from media_assets.export_worker import run_next
+        self.queue()
+        self.submit(self.ticket(), "pending")
+        self.assertEqual(run_next().status, "canceled")
