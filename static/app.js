@@ -217,3 +217,34 @@ document.querySelectorAll("[data-copy-profile]").forEach(button => {
     }
   });
 });
+
+document.querySelectorAll("[data-progress]").forEach(button => {
+  button.form.addEventListener("submit", () => {
+    button.disabled = true;
+    button.textContent = "Checking…";
+  });
+  window.addEventListener("pageshow", () => {
+    button.disabled = false;
+    button.textContent = "Check progress";
+  });
+});
+
+document.querySelectorAll(".discovery-player").forEach(player => {
+  const button = player.querySelector("button");
+  button.hidden = false;
+  function expand(open, focus = true) {
+    player.classList.toggle("expanded", open);
+    button.textContent = open ? "Return to grid" : "Expand video";
+    button.setAttribute("aria-expanded", String(open));
+    if (focus) button.focus({preventScroll:true});
+  }
+  button.addEventListener("click", () => expand(!player.classList.contains("expanded")));
+  player.addEventListener("keydown", event => {
+    if (event.key === "Escape" && player.classList.contains("expanded")) expand(false);
+  });
+  player.addEventListener("focusout", event => {
+    if (event.relatedTarget && !player.contains(event.relatedTarget) && player.classList.contains("expanded")) {
+      expand(false, false);
+    }
+  });
+});

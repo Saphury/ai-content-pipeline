@@ -26,7 +26,11 @@ class Spending(TransactionTestCase):
         reconcile(job, "failed")
         with self.assertRaises(SpendBlocked):
             reserve_search(uuid4(), "instagram", 1)
-        reconcile(job, "failed", "0.01")
+        first = reconcile(job, "failed", "0.01")
+        replay = reconcile(job, "failed", "0.01")
+        self.assertEqual(first.reconciled_at, replay.reconciled_at)
+        with self.assertRaises(SpendBlocked):
+            reconcile(job, "succeeded", "0.01")
         reserve_search(uuid4(), "reels", 10)
         with self.assertRaises(SpendBlocked):
             reserve_search(job, "instagram", 1)

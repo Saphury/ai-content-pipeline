@@ -31,7 +31,7 @@
       {% if confirm %}
       <input type="hidden" name="confirm" value="{{ confirm }}">
       <button class="submit" name="action" value="search">Retrieve account results</button>
-      {% else %}<p>Waiting for results or billing. If this persists, check Apify run history before doing another search.</p><button class="submit">Check progress</button>{% endif %}
+      {% else %}<p>Waiting for results or final charges. Check progress refreshes this search without starting another run.</p><button class="submit" data-progress>Check progress</button>{% endif %}
       </form>
     {% endif %}
   {% elif discovery %}

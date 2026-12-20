@@ -5,19 +5,10 @@
 <section class="reference-heading">
   <div class="label"><span>{{ profile.code }}</span> Model settings</div>
   <h1>{{ profile.name }}</h1>
-  <p>{% if profile.active %}References &amp; accounts{% else %}Inactive · View only{% endif %}</p>
+  <p>{% if profile.active %}Linked accounts{% else %}Inactive · View only{% endif %}</p>
 </section>
 {% if saved %}<p role="status">Changes saved for {{ profile.code }}.</p>{% endif %}
-<div class="preferences">
-  <section class="services editor">
-    <h2>Preferred reference categories</h2>
-    {% if poses.fields.poses.choices %}
-    <p>Choose which master images to suggest for future generation. Each checked category uses its latest version. Leave all unchecked for no preference.</p>
-    <form method="post">{% csrf_token %}<fieldset {% if not profile.active %}disabled{% endif %}>{{ poses.as_div }}</fieldset>
-      {% if profile.active %}<button class="submit" name="action" value="poses">Save references</button>{% endif %}
-    </form>
-    {% else %}<p>Add master references to choose preferred views.</p>{% endif %}
-  </section>
+<div class="preferences linked-accounts">
   <section class="services editor">
     <h2>Instagram</h2>
     <p>{% if draft %}Draft · Unverified{% else %}No mapping saved{% endif %}</p>
@@ -27,6 +18,8 @@
     </form>
     {% if draft and profile.active %}<form method="post">{% csrf_token %}<button class="master-link" name="action" value="unlink">Clear mapping</button></form>{% endif %}
   </section>
+  <section class="services editor"><h2>TikTok</h2><p>Setup pending Zernio integration.</p></section>
+  <section class="services editor"><h2>Facebook</h2><p>Setup pending Zernio integration.</p></section>
 </div>
 <section class="services editor"><h2>Recent changes</h2>
     {% for event in events %}<p>{{ event.action }}<br>{{ event.recorded_at|date:"M j, Y · H:i T" }}</p>{% empty %}<p>No changes yet.</p>{% endfor %}

@@ -319,3 +319,9 @@ In Content Discovery a single Instagram video with a validated CDN link now uses
 Development review pending. Open a saved Instagram video search and play a preview. Verify the selection stays unchanged and the original link still works. Live links can expire.
 
 154 offline PostgreSQL tests passed, including synthetic MP4 range playback and expired preview rejection. No live playback claim.
+
+### C5i review
+
+Owner confirmed inline Instagram playback and reported a transient settlement message. Overlapping polls can both read an unsettled job. Return the original settlement for identical outcomes and amounts under the existing lock. Inconsistent bills remain blocked. Check progress disables during submission. Expand video enlarges the same player within the page. Escape or Return to grid restores it.
+
+154 offline PostgreSQL tests passed. Chromium verified the linked account layout at 390 and 1280 pixels and expansion with an isolated player fixture. Live expanded playback remains for owner review. No new provider run or deployment.

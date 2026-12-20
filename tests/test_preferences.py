@@ -52,11 +52,12 @@ class Preferences(TestCase):
         with self.settings(PRIVATE_MEDIA_ROOT=Path(self.enterContext(TemporaryDirectory()))):
             self.client.post("/models/1/references/", dict(image=image(), pose="face", previous=0))
             data = dict(action="poses", poses=["face"])
-            self.assertEqual(self.client.post(self.other, data).status_code, 400)
-            self.assertEqual(self.client.post(self.url, data).status_code, 302)
-            self.assertEqual(Profile.objects.get(pk=1).preferred_poses, ["face"])
-            self.client.post(self.url, dict(action="poses"))
-            self.assertEqual(Profile.objects.get(pk=1).preferred_poses, [])
+            page = self.client.get(self.url)
+            for name in ("Linked accounts", "Instagram", "TikTok", "Facebook"):
+                self.assertContains(page, name)
+            self.assertNotContains(page, "Preferred reference")
+            self.assertEqual(self.client.post(self.url, data).status_code, 403)
+            self.assertFalse(SettingsEvent.objects.exists())
 
     def test_inactive(self):
         Profile.objects.filter(pk=1).update(active=False)

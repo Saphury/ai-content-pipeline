@@ -84,6 +84,9 @@ def reconcile(job, result, billed=None):
     entry = SpendEntry.objects.select_for_update().get(pk=job)
     if result not in ("unknown", "failed", "succeeded") or (result == "unknown" and billed is not None):
         raise SpendBlocked("Invalid result.")
+    # Concurrent progress checks may observe the same final bill.
+    if entry.actual is not None and billed is not None and entry.result == result and entry.actual == amount(billed):
+        return entry
     if entry.actual is not None or entry.result not in ("pending", "unknown", result):
         raise SpendBlocked("Conflicting or settled result.")
     entry.result = result

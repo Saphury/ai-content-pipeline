@@ -10,7 +10,9 @@
 {% for post in posts %}
 <article>
 {% if post.clip %}
+<div class="discovery-player">
 <video class="account-cover" controls playsinline preload="none" aria-label="Preview {{ post.kind }} {{ forloop.counter }}" {% if post.cover %}poster="{% url 'direct_cover' post.cover %}"{% endif %} src="{% url 'highlight_video' post.clip %}"></video>
+<button type="button" class="signout" hidden aria-expanded="false">Expand video</button></div>
 {% endif %}
 <label>
 {% if post.cover and not post.clip %}<img class="account-cover" loading="lazy" alt="{{ post.kind }} preview" src="{% url 'direct_cover' post.cover %}">{% endif %}
