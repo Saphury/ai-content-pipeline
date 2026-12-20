@@ -115,3 +115,11 @@ One approved inline six-second MP4 through Kie.ai Gemini 3.8 Flash succeeded in 
 The existing suggestion function accepts separate scene, motion and audio observations. Recreate from scene details, keep reference edits concise and omit audio from muted outputs. Apply destination views and creative changes at composition time without changing cached facts. Structured input is simulated. The live trial returned prose. The development UI still uses local observations. Next connect validated structured observations to the cache and editor with explicit spend approval before live dispatch.
 
 Passed 178 offline tests on development PostgreSQL, including scene reuse, silent video, still output and reference-edit handling.
+
+### D3f structured cache and editor
+
+An internal completion handler accepts a reserved structured-analysis stream for an owner and fingerprint. Configuration includes provider, model, input format, revision and instruction hash. Recheck source eligibility before storing and reading observations. Confirmed usage remains billed even when validation rejects the response. Incomplete streams retain their reservation. Do not automatically retry.
+
+Suggest prompt prefers validated cached observations and falls back to the existing local helper on a cache miss. Scene, motion and sound can be inspected separately. Review warnings stay outside the proposal. Existing text remains until Use suggestion. The workspace cannot dispatch provider requests. Run tests.test_generation.Workspace on development PostgreSQL with simulated streams. The earlier live trials returned prose and do not validate this JSON contract.
+
+Passed all 181 offline tests in development including structured still and clip streams, cross-profile reuse, manual edits, audio switching and duplicate JSON field rejection with confirmed billing.

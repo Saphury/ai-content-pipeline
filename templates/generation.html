@@ -60,11 +60,20 @@
 <section class="services editor">
   <h2>Prompt for this source</h2>
   {{ form.instructions.as_field_group }}
-  <p>Offline helper · Uses framing and colors from the image or first video frame. Add subject, scene and action details yourself. No Gemini calls.</p>
+  <p>Uses saved scene analysis when available, otherwise local framing and colors. No Gemini calls.</p>
   <button type="submit" class="signout" name="action" value="assist" formnovalidate formaction="#helper">Suggest prompt</button>
   <div id="helper" aria-live="polite">
     {% if facts %}
+    {% if facts.scene %}
+    <details><summary>Reused analysis · Review scene details</summary>
+      <p>{{ facts.scene }}</p>
+      {% if facts.motion %}<p>{{ facts.motion }}</p>{% endif %}
+      {% if facts.audio %}<p>{{ facts.audio }}</p>{% endif %}
+    </details>
+    {% if facts.uncertainty %}<p>Check before using · {{ facts.uncertainty }}</p>{% endif %}
+    {% else %}
     <p>{{ facts.description }}{% if facts.palette %} · {{ facts.palette }}{% endif %} · {% if reused %}Reused analysis{% else %}New analysis{% endif %}</p>
+    {% endif %}
     <p id="suggestion">{{ proposal }}</p>
     <button type="button" class="signout" id="use-suggestion" hidden>Use suggestion{% if form.prompt.value %} instead of current prompt{% endif %}</button>
     {% endif %}

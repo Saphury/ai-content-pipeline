@@ -163,3 +163,58 @@ class Workspace(TestCase):
         self.assertIn("5-second video", page.context["proposal"])
         self.assertFalse(SourceUse.objects.exists())
         self.assertFalse(SpendEntry.objects.exists())
+
+    def finish_fixture(self, record, raw):
+        import json
+        from media_assets import structured
+        _, job = structured.identity(record)
+        SpendEntry.objects.create(job=job, provider="Kie.ai", model_name=structured.MODEL,
+                                  endpoint="structured-analysis", reserved=".01", estimate=".01")
+        candidate = {"content": {"parts": [{"text": raw}]}, "finishReason": "STOP"}
+        structured.complete(self.owner, record, [
+            "data: " + json.dumps({"candidates": [candidate]}),
+            'data: {"usageMetadata":{"totalTokenCount":100},"credits_consumed":0.06}',
+            "data: [DONE]"])
+
+    def test_structured_editor(self):
+        self.finish_fixture(self.source.original,
+            '{"scene":"Beach at dawn.","motion":"","audio":"","uncertainty":"Check clouds."}')
+        params = dict(action="assist", candidates=1, resolution="1K", aspect_ratio="9:16",
+                      output_format="PNG", source_role="guide", prompt="My draft", instructions="Rain")
+        for model, change in [(1, "Rain"), (3, "Snow")]:
+            page = self.client.post(self.path.replace("model=1", f"model={model}"),
+                                    dict(params, instructions=change))
+            self.assertContains(page, "Check clouds.")
+            self.assertEqual(page.context["form"]["prompt"].value(), "My draft")
+            proposal = page.context["proposal"]
+            self.assertIn("Beach at dawn.", proposal)
+            self.assertIn(change, proposal)
+            self.assertNotIn("Check clouds", proposal)
+        review = self.client.post(self.path, dict(params, action="review", prompt=proposal+" Edited"))
+        self.assertContains(review, "Edited")
+        self.assertEqual(SpendEntry.objects.count(), 1)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_invalid_structured_result_preserves_charge(self):
+        from decimal import Decimal
+        from media_assets.models import SourceAnalysis
+        with self.assertRaises(ValueError):
+            self.finish_fixture(self.source.original, '{"scene":"A","scene":"B","motion":"","audio":"","uncertainty":""}')
+        self.assertFalse(SourceAnalysis.objects.exists())
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal(".000300"))
+
+    def test_structured_clip(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import sample_clip
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
+        clip = Source.objects.get(original__duration_ms=4000)
+        self.finish_fixture(clip.original,
+            '{"scene":"Forest.","motion":"Pan left.","audio":"Birdsong.","uncertainty":"Timing approximate."}')
+        for audio in ("On", "Off"):
+            page = self.client.post(f"/create/video/?model=1&source={clip.pk}", dict(
+                action="assist", candidates=1, source_role="guide", resolution="720P",
+                aspect_ratio="9:16", duration=5, audio=audio))
+            self.assertContains(page, "Timing approximate.")
+            self.assertIn("Pan left.", page.context["proposal"])
+            self.assertEqual("Birdsong." in page.context["proposal"], audio == "On")

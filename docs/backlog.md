@@ -75,3 +75,5 @@ D3d live synthetic still passed. Next prepare a synthetic video and audio compre
 D3e synthetic video fixture and duplicate protection verified offline. One live trial approved. Evaluate motion, timing, speech and tone separately before choosing a model.
 
 D3e live MP4 passed core checks with a false pause. D3f offline composition started. Validate structured responses and preserve uncertainty before integration.
+
+D3f structured completion and editor reuse with simulated streams. Next validate the JSON contract using synthetic media with separate approval. Keep dispatch disabled in the web workspace.

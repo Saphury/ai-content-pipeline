@@ -8,6 +8,7 @@ from django.db import transaction
 from PIL import Image, ImageOps
 
 from .models import SourceAnalysis
+from .structured import cached
 from .uploads import fetch_image, ready_images
 
 
@@ -32,6 +33,9 @@ def observations(owner, record):
     # Serialize short local work only. Never hold this lock across a paid request.
     current = ready_images(owner, source=True).select_for_update(of=("self",)).get(
         pk=record.pk, sha256=record.sha256, source__route="generate")
+    structured = cached(current)
+    if structured:
+        return structured, True
     entries = SourceAnalysis.objects.filter(original=current, configuration=LOCAL_CONFIG)
     saved = entries.first()
     if saved:
