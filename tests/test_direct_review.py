@@ -138,3 +138,14 @@ class DirectReviewTests(TestCase):
         self.client.post("/review/", dict(direct=ticket, decision="approved", order=ids[::-1]))
         self.assertEqual([row[0] for row in DirectReview.objects.get().manifest], ids[::-1])
         self.assertEqual(list(Source.objects.order_by("position").values_list("pk", flat=True)), ids)
+
+    def test_preview_is_bound_to_approved_copy(self):
+        from media_assets.export_worker import run_next
+        self.queue()
+        batch = run_next()
+        url = f"/exports/{batch.pk}/1/?preview=1"
+        self.assertIn("inline", self.client.get(url)["Content-Disposition"])
+        self.assertEqual(Client().get(url).status_code, 302)
+        batch.files[0] = batch.files[1]
+        batch.save(update_fields=["files"])
+        self.assertEqual(self.client.get(url).status_code, 404)

@@ -127,7 +127,7 @@ def save_output(job, entry, data):
     else:
         with Image.open(BytesIO(data), formats=["JPEG", "PNG"]) as image:
             w, h = image.size
-            if max(w, h) > 8192 or w*h > 25000000 or image.is_animated:
+            if max(w, h) > 8192 or w*h > 25000000 or getattr(image, "is_animated", False):
                 raise ValueError
             image.load()
             mime = Image.MIME[image.format]

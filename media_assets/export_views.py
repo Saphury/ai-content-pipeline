@@ -1,4 +1,5 @@
 from hashlib import sha256
+from uuid import uuid5
 
 from django import forms
 from django.conf import settings
@@ -114,15 +115,25 @@ def download_export(request, pk, index):
             or len(batch.files) != len(assets) or not 1 <= index <= len(assets)):
         raise Http404
     file = batch.files[index - 1]
+    asset = assets[index - 1]
+    if (not isinstance(file, dict) or file.get("key") != "media/" + uuid5(batch.pk, str(index)).hex
+            or file.get("original") != str(asset.pk) or file.get("original_sha256") != asset.sha256
+            or file.get("mime") not in ("image/png", "image/jpeg", "video/mp4")):
+        raise Http404
     try:
         data = private_store().read(file["key"])
-        if len(data) != file["size"] or sha256(data).hexdigest() != file["sha256"]:
+        if len(data) != file.get("size") or sha256(data).hexdigest() != file.get("sha256"):
             raise StorageError
     except StorageError:
         return HttpResponse("Export unavailable.", status=503)
+    preview = request.GET.get("preview") == "1"
+    if preview and file["mime"] == "video/mp4":
+        from .views import video_response
+        return video_response(request, data)
+    disposition = "inline" if preview else "attachment"
     suffix = {"image/png": "png", "image/jpeg": "jpg", "video/mp4": "mp4"}[file["mime"]]
     return HttpResponse(data, content_type=file["mime"], headers={
-        "Content-Disposition": f'attachment; filename="export-{pk.hex[:10]}-{index:02d}.{suffix}"',
+        "Content-Disposition": f'{disposition}; filename="export-{pk.hex[:10]}-{index:02d}.{suffix}"',
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Cross-Origin-Resource-Policy": "same-origin",
     })

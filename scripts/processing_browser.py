@@ -32,6 +32,10 @@ def exercise(page, base, stage):
     else:
         links = page.locator("#exports a[download], #exports a[href^='/exports/']")
         assert links.count() == 2
+        page.get_by_text("Preview exported copy 1", exact=True).click()
+        page.locator("#exports video").evaluate("async v=>{v.muted=true;await v.play();v.pause()}")
+        page.get_by_text("Preview exported copy 2", exact=True).click()
+        page.locator("#exports img").evaluate("img=>img.decode()")
         for index, suffix in enumerate(("-01.mp4", "-02.png")):
             with page.expect_download() as event:
                 links.nth(index).click()

@@ -352,3 +352,6 @@ body:has(.discovery-player.expanded) { overflow:hidden }
 .frame-preview :is(img,video) { display:block; height:100%; width:100%; background:black; border-radius:0 }
 .frame-preview[data-ratio="original"] :is(img,video) { height:auto; max-height:480px }
 .frame-preview[data-mode="crop"] :is(img,video) { object-fit:cover }
+
+.finished-preview { margin-bottom: 1rem; }
+.finished-preview :is(img, video) { display: block; max-width: 100%; max-height: 65vh; margin: .75rem auto; }

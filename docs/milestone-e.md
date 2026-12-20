@@ -35,3 +35,9 @@ Development evidence: all four synthetic Wan outputs passed native remux, 1:1 cr
 Move slides earlier or later before approving a complete direct import. The review records the chosen order with each decision. Reset approval to change it. Every submitted order must include exactly the original members once each. The library, preview and exports use the decision order. Source positions and prior decisions remain intact. Changing order never adds a usage event or starts a generation job.
 
 Passed in development with 226 automated checks, including a reversed mixed carousel in Chromium and invalid order rejection in PostgreSQL.
+
+## E6 — Inspect final copies
+
+Expand an exported item to inspect the processed result before download. The private preview and attachment both validate the approval, item order, original ID and checksum, expected output key and actual bytes. Video previews support range requests. A mismatched manifest entry is denied. JPEG delivery now tolerates decoders without an animation flag.
+
+Passed 12 focused development checks, including isolated Chromium playback and image decoding after processing, reversed order, a swapped manifest entry, unauthenticated requests and simulated JPEG delivery. No external calls.

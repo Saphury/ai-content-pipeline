@@ -348,13 +348,14 @@ class Workspace(TestCase):
         with patch("media_assets.dispatch.api", side_effect=[
                 {"downloadUrl": "https://tempfile.redpandaai.co/test"}, {"taskId":"one"}, {"taskId":"two"},
                 result("one"), result("two"), result("one")]) as api, patch(
-                "media_assets.dispatch.download", side_effect=[TimeoutError, picture(), picture()]):
+                "media_assets.dispatch.download", side_effect=[TimeoutError, picture("JPEG"), picture()]):
             self.assertEqual(advance(job), "running")
             self.assertFalse(SourceUse.objects.exists())
             self.assertEqual(advance(job), "retry_read")
             self.assertEqual(advance(job), "complete")
             self.assertEqual(advance(job), "complete")
             self.assertEqual(api.call_count, 6)
+        self.assertTrue(GenerationOutput.objects.filter(content_type="image/jpeg").exists())
         self.assertEqual(GenerationOutput.objects.count(), 2)
         self.assertEqual(SourceUse.objects.count(), 1)
         self.assertEqual(SpendEntry.objects.filter(actual="0.09").count(), 2)

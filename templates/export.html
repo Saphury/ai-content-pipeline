@@ -31,7 +31,7 @@
     <input type="hidden" name="ticket" value="{{ ticket }}">
     <button class="submit">Export private copies · {{ options.ratio }}{% if options.ratio != "original" %} · {{ options.framing }}{% endif %}</button>
   </form>
-  <p>Original files stay private and unchanged. Processing checks descriptive metadata separately from embedded watermarks and platform disclosures.</p>
+  <p>Original files stay private and unchanged. Metadata cleanup does not remove visible watermarks or embedded signals such as SynthID. Platform disclosures are handled separately.</p>
 </section>
 <section class="services editor review-job" id="exports">
   <div class="row"><h2>Exports</h2><a href="?ratio={{ options.ratio }}&amp;framing={{ options.framing }}#exports">Refresh</a></div>
@@ -41,8 +41,17 @@
     <p>{{ batch.created_at|date:"M j, Y · g:i A T" }} {{ batch.reason }}</p>
     {% if batch.status == "ready" %}
       {% for file in batch.files %}
-        <a href="{% url 'download_export' batch.pk forloop.counter %}">Download {{ forloop.counter }} · {{ file.width }} × {{ file.height }} · {{ file.size|filesizeformat }}</a>
+        {% url 'download_export' batch.pk forloop.counter as file_url %}
+        <a download href="{{ file_url }}">Download {{ forloop.counter }} · {{ file.width }} × {{ file.height }} · {{ file.size|filesizeformat }}</a>
         <p>{{ file.report }}</p>
+        <details class="finished-preview">
+          <summary>Preview exported copy {{ forloop.counter }}</summary>
+          {% if file.mime == "video/mp4" %}
+            <video controls playsinline preload="none" src="{{ file_url }}?preview=1"></video>
+          {% else %}
+            <img loading="lazy" alt="Exported copy {{ forloop.counter }}" src="{{ file_url }}?preview=1">
+          {% endif %}
+        </details>
       {% endfor %}
     {% endif %}
   </article>
