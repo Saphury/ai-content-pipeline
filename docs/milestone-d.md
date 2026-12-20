@@ -85,3 +85,7 @@ Development PostgreSQL suite passed all 174 offline tests, including synthetic r
 Owner authorized one synthetic still request from existing Kie.ai credits. The development-only script scripts/gemini_still_trial.py checks remaining credits first, requires at least two credits and records a one-cent reservation under a fixed job ID on local PostgreSQL. It submits once, disallows redirects and compares reported credits with the balance change. Balance changes may include unrelated account activity or delayed settlement. Any unclear submission retains its hold. Never repeat against a replacement database or change the ID to retry. No automatic execution or UI connection. Keep the temporary key outside Git and remove after use. Test with tests.test_analysis.OneStillTrial using mock balances and response.
 
 All 175 development tests passed offline. Live trial pending temporary development key.
+
+### D3d live result
+
+Passed in development. One approved synthetic JPEG request through Kie.ai Gemini 3.8 Flash correctly described the white background, left red circle and smaller blue square on the right. The completed stream reported 0.06 credits, matching the account balance decrease. The local job settled at USD 0.000300 using USD 0.005 per credit. Verified temporary local credential removal. No retry or production change. This single result establishes still input and billing for the fixture only. Video duration, audio comprehension, realistic scene quality and final model choice remain open.
