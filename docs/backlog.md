@@ -77,3 +77,5 @@ D3e synthetic video fixture and duplicate protection verified offline. One live 
 D3e live MP4 passed core checks with a false pause. D3f offline composition started. Validate structured responses and preserve uncertainty before integration.
 
 D3f structured completion and editor reuse with simulated streams. Next validate the JSON contract using synthetic media with separate approval. Keep dispatch disabled in the web workspace.
+
+D3f live JSON replay passed after handling fenced responses. Audio completeness is partial. Next test the full analysis request lifecycle offline, with an explicit owner action and cache reuse before any dispatch.

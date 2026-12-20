@@ -48,6 +48,17 @@ def validate(data, clip):
     return {key: value.strip() for key, value in data.items()}
 
 
+def parse_response(raw, clip):
+    """Accept a single JSON object, optionally in one Gemini Markdown block."""
+    if len(raw) > 32768:
+        raise ValueError("Oversized analysis.")
+    raw = raw.strip()
+    lines = raw.splitlines()
+    if lines and lines[0].lower() == "```json" and lines[-1] == "```":
+        raw = "\n".join(lines[1:-1])
+    return validate(json.loads(raw, object_pairs_hook=unique_fields), clip)
+
+
 def complete(owner, record, lines):
     """Consume a reserved job's response. Preserve known bills even for invalid JSON."""
     config, job = identity(record)
@@ -62,9 +73,7 @@ def complete(owner, record, lines):
         reconcile(job, "unknown")
         raise ValueError("Unconfirmed analysis.") from None
     reconcile(job, "succeeded", cost)
-    if len(raw) > 32768:
-        raise ValueError("Oversized analysis.")
-    facts = validate(json.loads(raw, object_pairs_hook=unique_fields), record.duration_ms)
+    facts = parse_response(raw, record.duration_ms)
     with transaction.atomic():
         current = ready_images(owner, source=True).select_for_update(of=("self",)).get(
             pk=record.pk, sha256=record.sha256, source__route="generate")

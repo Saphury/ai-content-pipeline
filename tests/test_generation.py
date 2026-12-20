@@ -210,7 +210,7 @@ class Workspace(TestCase):
             image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
         clip = Source.objects.get(original__duration_ms=4000)
         self.finish_fixture(clip.original,
-            '{"scene":"Forest.","motion":"Pan left.","audio":"Birdsong.","uncertainty":"Timing approximate."}')
+            '```json\n{"scene":"Forest.","motion":"Pan left.","audio":"Birdsong.","uncertainty":"Timing approximate."}\n```')
         for audio in ("On", "Off"):
             page = self.client.post(f"/create/video/?model=1&source={clip.pk}", dict(
                 action="assist", candidates=1, source_role="guide", resolution="720P",
@@ -218,3 +218,13 @@ class Workspace(TestCase):
             self.assertContains(page, "Timing approximate.")
             self.assertIn("Pan left.", page.context["proposal"])
             self.assertEqual("Birdsong." in page.context["proposal"], audio == "On")
+
+    def test_gemini_markdown_boundaries(self):
+        from media_assets.structured import parse_response
+        body = '{"scene":"Beach","motion":"","audio":"","uncertainty":""}'
+        block = f"```json\r\n{body}\r\n```"
+        self.assertEqual(parse_response(block, False), parse_response(body, False))
+        for invalid in (block + " extra", "intro " + block, block[:-3], block + "\n" + block,
+                        block.replace('"Beach"', '"Beach","scene":"Dunes"'), " " * 32769 + block):
+            with self.assertRaises(ValueError):
+                parse_response(invalid, False)

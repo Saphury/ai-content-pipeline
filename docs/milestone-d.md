@@ -123,3 +123,11 @@ An internal completion handler accepts a reserved structured-analysis stream for
 Suggest prompt prefers validated cached observations and falls back to the existing local helper on a cache miss. Scene, motion and sound can be inspected separately. Review warnings stay outside the proposal. Existing text remains until Use suggestion. The workspace cannot dispatch provider requests. Run tests.test_generation.Workspace on development PostgreSQL with simulated streams. The earlier live trials returned prose and do not validate this JSON contract.
 
 Passed all 181 offline tests in development including structured still and clip streams, cross-profile reuse, manual edits, audio switching and duplicate JSON field rejection with confirmed billing.
+
+### D3f live structured checks
+
+Two one-time development trials used the existing synthetic still and six-second clip. The Kie.ai balance decreases matched the reported 0.07 and 0.11 credits respectively. Ledger costs were USD 0.000350 and 0.000550. No retries. Both Gemini replies used a JSON Markdown fence. Initial strict decoding failed. After accepting a single fenced JSON object, local replay of the same replies passed validation and prompt composition including muted video. Extra prose, multiple blocks and duplicate fields remain invalid.
+
+Still shape descriptions, clip motion, cut time and spoken words matched. The structured clip reply wrongly reported silence after speech and missed the beep despite reporting no uncertainty. Treat sound and timing as estimates. This trial exercised live transport and local replay separately. Web dispatch stays disabled. No real media submitted.
+
+All 182 offline tests passed on development PostgreSQL including fenced input through the video editor and malformed block rejection.
