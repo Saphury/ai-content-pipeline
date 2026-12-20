@@ -41,3 +41,7 @@ Passed in development with 226 automated checks, including a reversed mixed caro
 Expand an exported item to inspect the processed result before download. The private preview and attachment both validate the approval, item order, original ID and checksum, expected output key and actual bytes. Video previews support range requests. A mismatched manifest entry is denied. JPEG delivery now tolerates decoders without an animation flag.
 
 Passed 12 focused development checks, including isolated Chromium playback and image decoding after processing, reversed order, a swapped manifest entry, unauthenticated requests and simulated JPEG delivery. No external calls.
+
+## E7 — Restart and restore
+
+Passed PostgreSQL 17 restart and independent temporary database and file restore. The initial drill expected two simulated usage records after adding a real review event. The corrected fixture uses one simulated prior use and one actual approval. No change to usage accounting. Reversed output order, three file hashes, approval history, anonymous denial and session exclusion passed. See [recovery](recovery.md). This is a disposable development check. Independent production retention remains outstanding.

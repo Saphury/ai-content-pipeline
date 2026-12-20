@@ -201,14 +201,9 @@ def exercise(stage, port):
     cover = Source.objects.get(original__filename="red.png", position=1)
     if stage == "seed":
         from uuid import uuid4
-        for index, phase in enumerate(("review", "generate"), 1):
-            model = Profile.objects.get(pk=1 if index == 1 else 3)
-            cover.uses.create(actor=owner, profile=model, model_name=model.name,
-                              phase=phase, sequence=index, workflow_id=uuid4())
-    require(cover.uses.count() == 2 and b"Previously used" in client.get("/sources/").content,
-            "Usage history missing")
-    reference_ids.extend(list(cover.uses.values_list("pk", "sequence", "actor_id", "profile_id",
-                                                   "model_name", "phase", "recorded_at", "workflow_id")))
+        model = Profile.objects.get(pk=3)
+        cover.uses.create(actor=owner, profile=model, model_name=model.name,
+                          phase="generate", sequence=1, workflow_id=uuid4())
     ordered = [cover, *cover.slides.order_by("position")]
     require([s.original.filename for s in ordered] == ["red.png", "green.png", "yellow.png"],
             "Carousel order changed")
@@ -217,6 +212,35 @@ def exercise(stage, port):
         require(response.status_code == 200, "Missing slide")
         reference_ids.extend([slide.pk, slide.position, slide.cover_id, slide.original_id,
                               hashlib.sha256(b"".join(response.streaming_content)).hexdigest()])
+    from django.test.utils import setup_test_environment
+    from media_assets.models import MediaExport
+    from media_assets.export_worker import run_next
+    setup_test_environment()
+    order = [item.pk for item in reversed(ordered)]
+    if stage == "seed":
+        roots = client.get("/review/").context["direct"]
+        token = next(row.ticket for row in roots if row.pk == cover.pk)
+        response = client.post("/review/", dict(direct=token, decision="approved", order=order))
+        require(response.status_code == 302, "Carousel approval failed")
+        prepare = f"/library/direct/{cover.decisions.get().pk}/"
+        ticket = client.get(prepare).context["ticket"]
+        response = client.post(prepare, dict(ticket=ticket, ratio="original", framing="fit"))
+        require(response.status_code == 302 and run_next().status == "ready", "Export failed")
+    require(cover.uses.count() == 2 and b"Previously used" in client.get("/sources/").content,
+            "Usage history missing")
+    reference_ids.extend(list(cover.uses.values_list("pk", "sequence", "actor_id", "profile_id",
+                                                   "model_name", "phase", "recorded_at", "workflow_id")))
+    decision = cover.decisions.get(actor=owner, decision="approved")
+    require([row[0] for row in decision.manifest] == order, "Approval order lost")
+    batch = MediaExport.objects.get(owner=owner, direct=decision, status="ready")
+    require(len(batch.files) == 3, "Incomplete export or missing use")
+    reference_ids.extend([decision.pk, decision.manifest, batch.pk, batch.fingerprint, batch.files])
+    for index, slide in enumerate(reversed(ordered), 1):
+        path = f"/exports/{batch.pk}/{index}/"
+        require(Client(HTTP_HOST="127.0.0.1").get(path).status_code == 302, "Anonymous export")
+        response = client.get(path)
+        require(response.status_code == 200 and hashlib.sha256(response.content).hexdigest() ==
+                slide.original.sha256, "Ordered lossless derivative changed")
     asset = FileRecord.objects.get(state="ready", reference__isnull=True, source__isnull=True)
     creation = asset.events.get(action="uploaded", actor=owner)
     require(asset.owner_id == owner.pk, "Media ownership changed")
@@ -259,7 +283,7 @@ def main():
             shutil.copytree(storage, backup)
             subprocess.run(
                 [*DOCKER, "exec", source, "pg_dump", "-U", ROLE, "-d", DB, "-Fc",
-                 "--exclude-table-data=public.django_session"], stdout=archive, check=True,
+                 "--exclude-table-data=public.accounts_loginwindow", "--exclude-table-data=public.django_session"], stdout=archive, check=True,
             )
         # The source database and source media directory have both been removed.
         restored = Path(copies) / "restored"
