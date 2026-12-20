@@ -210,3 +210,7 @@ Passed in local development. The application daily limit blocked the initial res
 * One 2.020-second MP4 as Wan reference. The resulting blue boat appeared in four sampled frames. H.264 480 × 854, 2.000 s, AAC 2.020 s. The estimate rounded input duration up to three seconds and reserved $0.20. Kie billed $0.16. Keep the conservative estimate until more durations are verified.
 * The 68-credit balance decrease matched $0.34 in settled entries. The duplicate signed POST for each job returned the existing job. The synthetic profile was deactivated. A fresh worker skipped completed jobs. A guarded direct recheck invoked no provider API, left one use per job and verified all three private SHA-256 digests.
 * 204 PostgreSQL tests passed. Tests cover both budget periods and scopes, shared master uploads, candidate payloads and MP4 reference pricing. Synthetic objects do not establish human identity consistency or exact motion fidelity. Live R2 and mid-flight production recovery remain open.
+
+### Worker interruption checks
+
+206 tests passed after adding two simulated interruption states. After a claim without a task receipt, the batch becomes uncertain, holds both reservations and makes no new provider requests. Reconcile before resuming. After a settled bill and private file write without an output row, the worker reads the original task, verifies identical bytes, and completes exactly one output and usage record. This requires the original result to remain available. No paid recovery tests or production changes.

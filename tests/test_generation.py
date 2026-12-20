@@ -454,3 +454,38 @@ class Workspace(TestCase):
                 self.assertNotIn("reference_image_urls", body)
             self.assertEqual(SpendEntry.objects.get().reserved, Decimal(".24"))
             self.assertFalse(SourceUse.objects.exists())
+
+    def test_restart_after_claim_without_receipt_stops_batch(self):
+        from unittest.mock import patch
+        from media_assets.dispatch import advance, GenerationJob, candidate_plan
+        self.client.post(self.path, self.paid_review(2))
+        job = GenerationJob.objects.get()
+        key = candidate_plan(job)[0][0]
+        SpendEntry.objects.filter(pk=key).update(result="unknown")
+        with patch("media_assets.dispatch.api") as provider:
+            self.assertEqual(advance(GenerationJob.objects.get()), "uncertain")
+            provider.assert_not_called()
+        self.assertEqual(SpendEntry.objects.filter(actual=None).count(), 2)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_restart_after_private_write_before_database_commit(self):
+        from unittest.mock import patch
+        from media_assets.dispatch import advance, GenerationJob, GenerationOutput, candidate_plan
+        from media_assets.storage import private_store
+        from media_assets.spending import reconcile
+        self.client.post(self.path, self.paid_review())
+        job = GenerationJob.objects.get()
+        key = candidate_plan(job)[0][0]
+        SpendEntry.objects.filter(pk=key).update(provider_run="existing")
+        reconcile(key, "succeeded", "0.09")
+        data = picture()
+        private_store().put("media/" + key.hex, data, "image/png")
+        result = dict(taskId="existing", model="nano-banana-pro", state="success",
+                      creditsConsumed=18, resultJson='{"resultUrls":["https://tempfile.aiquickdraw.com/test"]}')
+        with patch("media_assets.dispatch.api", return_value=result) as api, patch(
+                "media_assets.dispatch.download", return_value=data):
+            self.assertEqual(advance(GenerationJob.objects.get()), "complete")
+            self.assertEqual(advance(GenerationJob.objects.get()), "complete")
+            api.assert_called_once_with("jobs/recordInfo?taskId=existing")
+        self.assertEqual(GenerationOutput.objects.count(), 1)
+        self.assertEqual(SourceUse.objects.count(), 1)
