@@ -1,4 +1,4 @@
-"""Single development-only Nano Banana Pro integration check. No implicit dispatch."""
+"""Single-use development image and video trials. No implicit dispatch."""
 from decimal import Decimal
 from io import BytesIO
 import json
@@ -39,34 +39,43 @@ def api(route, body=None):
     return result["data"]
 
 
-def submit():
+VIDEO_JOB = UUID("4a27e73a-2ef3-42ef-95ff-300ee20c632e")
+VIDEO_MODEL = "wan/3-0-video"
+
+
+def submit(*, video=False):
+    job = VIDEO_JOB if video else JOB
+    model = VIDEO_MODEL if video else MODEL
+    price = Decimal("0.08") if video else PRICE
+    inputs = ({"prompt": PROMPT + " The boat drifts gently right. Locked camera. Soft water sounds.",
+               "resolution": "480P", "aspect_ratio": "9:16", "duration": 2, "audio": True}
+              if video else {"prompt": PROMPT, "image_input": [], "aspect_ratio": "9:16",
+                             "resolution": "1K", "output_format": "png"})
     if (settings.PRODUCTION or not transaction.get_autocommit()
-            or not isinstance(private_store(), LocalStore) or SpendEntry.objects.filter(pk=JOB).exists()):
+            or not isinstance(private_store(), LocalStore) or SpendEntry.objects.filter(pk=job).exists()):
         raise SpendBlocked("Unavailable or already recorded.")
     before = api("chat/credit")
-    if before < 18:
+    if before < price / Decimal("0.005"):
         raise SpendBlocked("Insufficient existing credits.")
     with transaction.atomic(durable=True):
-        check_budget(JOB, PRICE, provider="Kie.ai",
+        check_budget(job, price, provider="Kie.ai",
                      limits=(settings.KIE_DAILY_USD, settings.KIE_MONTHLY_USD))
-        entry = SpendEntry.objects.create(job=JOB, provider="Kie.ai", endpoint="createTask",
-                                          model_name=MODEL, estimate=PRICE, reserved=PRICE)
+        entry = SpendEntry.objects.create(job=job, provider="Kie.ai", endpoint="createTask",
+                                          model_name=model, estimate=price, reserved=price)
     try:
-        result = api("jobs/createTask", {"model": MODEL, "input": {
-            "prompt": PROMPT, "image_input": [], "aspect_ratio": "9:16",
-            "resolution": "1K", "output_format": "png"}})
+        result = api("jobs/createTask", {"model": model, "input": inputs})
         task = result["taskId"]
         if not re.fullmatch("[a-zA-Z0-9_-]{1,64}", task):
             raise ValueError
         entry.provider_run = task
         entry.save(update_fields=["provider_run"])
     except Exception:
-        reconcile(JOB, "unknown")
+        reconcile(job, "unknown")
         raise SpendBlocked("Submission uncertain. Do not retry.") from None
     return before
 
 
-def retrieve(url):
+def retrieve(url, *, video=False):
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.netloc not in {"tempfile.aiquickdraw.com"}:
         raise ValueError("Unrecognized delivery host.")
@@ -74,27 +83,40 @@ def retrieve(url):
         data = response.read(10_000_001)
     if len(data) > 10_000_000:
         raise ValueError("Oversized output.")
-    with Image.open(BytesIO(data), formats=["PNG"]) as image:
-        if max(image.size) > 2048 or image.is_animated:
-            raise ValueError("Unexpected output.")
-        image.load()
-        size = image.size
+    if video:
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import inspect_video
+        _, _, _, w, h, ms = inspect_video(SimpleUploadedFile("trial.mp4", data, "video/mp4"))
+        size = (w, h, ms)
+    else:
+        size = png_size(data)
+    key = "media/" + VIDEO_JOB.hex if video else KEY
     store = private_store()
     try:
-        store.put(KEY, data, "image/png")
+        store.put(key, data, "video/mp4" if video else "image/png")
     except KeyOccupied:
         pass
-    if store.read(KEY) != data:
+    if store.read(key) != data:
         raise ValueError("Storage verification failed.")
     return size
 
 
-def poll():
+def png_size(data):
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        if max(image.size) > 2048 or image.is_animated:
+            raise ValueError("Unexpected output.")
+        image.load()
+        return image.size
+
+
+def poll(*, video=False):
+    job = VIDEO_JOB if video else JOB
+    model = VIDEO_MODEL if video else MODEL
     if settings.PRODUCTION or not isinstance(private_store(), LocalStore):
         raise SpendBlocked("Development only.")
-    entry = SpendEntry.objects.get(pk=JOB, provider_run__isnull=False)
+    entry = SpendEntry.objects.get(pk=job, provider_run__isnull=False)
     result = api("jobs/recordInfo?taskId=" + entry.provider_run)
-    if result["taskId"] != entry.provider_run or result["model"] != MODEL:
+    if result["taskId"] != entry.provider_run or result["model"] != model:
         raise ValueError("Task mismatch.")
     state = result["state"]
     if state in ("waiting", "queuing", "generating"):
@@ -103,8 +125,8 @@ def poll():
         raise ValueError("Unexpected task state.")
     credits = result.get("creditsConsumed")
     cost = None if credits is None else Decimal(str(credits)) * Decimal("0.005")
-    reconcile(JOB, "succeeded" if state == "success" else "failed", cost)
+    reconcile(job, "succeeded" if state == "success" else "failed", cost)
     if state == "fail":
         return state, None
     url, = json.loads(result["resultJson"])["resultUrls"]
-    return state, retrieve(url)
+    return state, retrieve(url, video=video)

@@ -163,3 +163,7 @@ All 189 offline PostgreSQL tests passed including both provider mappings, stable
 One approved Nano Banana Pro text-only createTask through scripts/image_trial.py. No uploaded media, callbacks, retry or production access. Fixed reservation and task link in development PostgreSQL. Resume only through poll. Uncertain submission stays blocked. Download only from the allowlisted HTTPS delivery host without credentials or redirects. Check PNG decoding and byte-for-byte private local readback. A confirmed bill survives a failed download.
 
 Passed. The requested vertical red origami boat and teal water appeared. Original PNG 768 × 1376, 1,977,783 bytes, slightly taller than exact 9:16. Preserve original dimensions for later export validation. Task charge and account balance delta both 18 credits (USD 0.09). All 192 offline tests passed, including simulated resume, duplicate prevention, timeout and unsafe delivery URL rejection. Actual restart during live generation and R2 delivery remain untested.
+
+## D4d video preflight
+
+The same trial module now supports a distinct fixed Wan task with video=True. The offline test verifies separate billing identity, a two-second 480P audio-enabled request, MP4 validation and readback using a four-second fixture. All four trial tests passed. Actual duration, audio presence and provider delivery host must be checked separately on live output. No live video generation during preflight.

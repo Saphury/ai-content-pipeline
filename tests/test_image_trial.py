@@ -51,3 +51,17 @@ class Trial(TransactionTestCase):
             with self.assertRaises(ValueError):
                 trial.retrieve(url)
         self.opener.assert_not_called()
+
+    def test_video_separate_identity(self):
+        from media_assets.videos import sample_clip
+        self.api.side_effect = [16, {"taskId": "video"},
+                                dict(taskId="video", model=trial.VIDEO_MODEL, state="success",
+                                     creditsConsumed=16, resultJson='{"resultUrls":["https://tempfile.aiquickdraw.com/test"]}')]
+        trial.submit(video=True)
+        body = self.api.call_args.args[1]["input"]
+        self.assertEqual(body["duration"], 2)
+        self.assertTrue(body["audio"])
+        self.assertNotIn("image_input", body)
+        self.opener.return_value.open.return_value = BytesIO(sample_clip())
+        self.assertEqual(trial.poll(video=True), ("success", (480, 270, 4000)))
+        self.assertEqual(SpendEntry.objects.get(job=trial.VIDEO_JOB).actual, Decimal(".08"))
