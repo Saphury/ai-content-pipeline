@@ -108,3 +108,16 @@ class Trial(TransactionTestCase):
         self.assertEqual(inputs["image_input"], [url])
         self.assertEqual(inputs["prompt"], trial.EDIT)
         self.assertTrue(SpendEntry.objects.filter(pk=trial.REFERENCE_JOB).exists())
+
+    @patch.object(trial, "upload_boat", return_value="https://tempfile.redpandaai.co/boat.png")
+    def test_video_reference(self, upload):
+        self.api.side_effect = [20, {"taskId": "animated"}]
+        trial.submit(video=True, reference=True)
+        inputs = self.api.call_args.args[1]["input"]
+        self.assertEqual(inputs["reference_image_urls"], [upload.return_value])
+        self.assertNotIn("image_input", inputs)
+        self.assertEqual(inputs["prompt"], trial.ANIMATE)
+        self.assertEqual(SpendEntry.objects.get(pk=trial.VIDEO_REFERENCE_JOB).reserved, Decimal(".08"))
+        with self.assertRaises(SpendBlocked):
+            trial.submit(video=True, reference=True)
+        upload.assert_called_once()

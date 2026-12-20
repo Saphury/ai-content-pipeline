@@ -305,3 +305,18 @@ class Workspace(TestCase):
         self.assertEqual(body["reference_video_urls"], ["https://offline.invalid/source.mp4"])
         self.assertNotIn("reference_image_urls", body)
         self.assertFalse(SourceUse.objects.exists())
+
+    def test_changed_master_blocks_offline_check(self):
+        from media_assets.job_queue import check_next
+        from unittest.mock import patch
+        self.client.post("/models/1/references/", dict(
+            pose="face", previous=0, image=image(picture(size=(300, 300)))))
+        ref = ReferenceVersion.objects.get()
+        params = dict(candidates=1, aspect_ratio="9:16", source_role="guide",
+                      references=[ref.pk], prompt="Reviewed", resolution="1K", output_format="PNG")
+        page = self.client.post(self.path, params)
+        self.client.post(self.path, dict(params, action="queue", review_ticket=page.context["review_ticket"]))
+        with patch("media_assets.storage.LocalStore.read", return_value=b"x" * ref.original.size_bytes):
+            self.assertEqual(check_next().status, "blocked")
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertFalse(SourceUse.objects.exists())

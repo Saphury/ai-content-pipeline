@@ -66,10 +66,18 @@ def upload_boat():
     return url
 
 
+VIDEO_REFERENCE_JOB = UUID("4ecbdad8-996a-49cb-9262-7cde3df95651")
+ANIMATE = "Animate the reference image. Preserve the paper boat, beam of light and teal water. The boat drifts gently right. Locked camera. Soft water sounds."
+
+
+def trial_id(video, reference):
+    if video:
+        return VIDEO_REFERENCE_JOB if reference else VIDEO_JOB
+    return REFERENCE_JOB if reference else JOB
+
+
 def submit(*, video=False, reference=False):
-    if video and reference:
-        raise SpendBlocked("Image trial only.")
-    job = VIDEO_JOB if video else REFERENCE_JOB if reference else JOB
+    job = trial_id(video, reference)
     model = VIDEO_MODEL if video else MODEL
     price = Decimal("0.08") if video else PRICE
     inputs = ({"prompt": PROMPT + " The boat drifts gently right. Locked camera. Soft water sounds.",
@@ -82,7 +90,9 @@ def submit(*, video=False, reference=False):
     before = api("chat/credit")
     if before < price / Decimal("0.005"):
         raise SpendBlocked("Insufficient existing credits.")
-    if reference:
+    if reference and video:
+        inputs.update(prompt=ANIMATE, reference_image_urls=[upload_boat()])
+    elif reference:
         inputs.update(prompt=EDIT, image_input=[upload_boat()])
     with transaction.atomic(durable=True):
         check_budget(job, price, provider="Kie.ai",
@@ -117,7 +127,7 @@ def retrieve(url, *, video=False, reference=False):
         size = (w, h, ms)
     else:
         size = png_size(data)
-    key = "media/" + VIDEO_JOB.hex if video else "media/" + REFERENCE_JOB.hex if reference else KEY
+    key = "media/" + trial_id(video, reference).hex
     store = private_store()
     try:
         store.put(key, data, "video/mp4" if video else "image/png")
@@ -137,7 +147,7 @@ def png_size(data):
 
 
 def poll(*, video=False, reference=False):
-    job = VIDEO_JOB if video else REFERENCE_JOB if reference else JOB
+    job = trial_id(video, reference)
     model = VIDEO_MODEL if video else MODEL
     if settings.PRODUCTION or not isinstance(private_store(), LocalStore):
         raise SpendBlocked("Development only.")
@@ -169,7 +179,7 @@ def register_trial(owner, *, video=False, reference=False):
     store = private_store()
     if settings.PRODUCTION or not isinstance(store, LocalStore) or not owner.is_owner:
         raise SpendBlocked("Development owner required.")
-    entry = SpendEntry.objects.get(pk=VIDEO_JOB if video else REFERENCE_JOB if reference else JOB, provider="Kie.ai",
+    entry = SpendEntry.objects.get(pk=trial_id(video, reference), provider="Kie.ai",
                                    model_name=VIDEO_MODEL if video else MODEL,
                                    endpoint="createTask", result="succeeded")
     data = store.read("media/" + entry.pk.hex)
@@ -177,7 +187,7 @@ def register_trial(owner, *, video=False, reference=False):
     ms = None
     if video:
         _, _, _, w, h, ms = inspect_video(SimpleUploadedFile("trial.mp4", data, "video/mp4"))
-        prompt += " The boat drifts gently right. Locked camera. Soft water sounds."
+        prompt = ANIMATE if reference else PROMPT + " The boat drifts gently right. Locked camera. Soft water sounds."
     else:
         w, h = png_size(data)
     return GenerationOutput.objects.get_or_create(

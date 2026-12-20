@@ -46,3 +46,5 @@ Follow the [recovery plan](recovery.md). Never commit credentials, production me
 ## Instagram discovery provider
 
 Owner retained apify/instagram-scraper for account discovery. Keep live Instagram ranges ending today. Revisit historical alternatives only if the limitation interferes with research. Two development TopAPI trials cost USD 0.0008 combined. The carousel matched all 12 slide IDs. The October NBA search returned one collaboration with a different primary owner. Coverage remains uncertain. No provider switch or automatic fallback.
+
+During D4g the owner authorized individual development tests estimated strictly below USD 1 without separate approval. Keep existing provider and aggregate budget checks, use existing credits and synthetic inputs, and reconcile costs. Ask first for unknown costs or estimates at or above USD 1. No authorization to split a larger test, fund accounts, add providers, deploy or send private owner media.

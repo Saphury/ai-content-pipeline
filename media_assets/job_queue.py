@@ -8,8 +8,20 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import GenerationJob
+from .storage import private_store, StorageError, LocalStore
 from .generation_plan import dry_requests, media_slot
 from profiles.models import ReferenceVersion
+
+
+def verified_input(record):
+    store = private_store()
+    if not isinstance(store, LocalStore):
+        return False
+    try:
+        data = store.read(record.object_key)
+    except (StorageError, OSError):
+        return False
+    return len(data) == record.size_bytes and hashlib.sha256(data).hexdigest() == record.sha256
 
 
 def fingerprint(snapshot):
@@ -53,12 +65,14 @@ def check_next():
     valid = (job.fingerprint == fingerprint(data) and job.profile.active
              and data["profile"] == job.profile_id and data["source"] == source.pk
              and source.route == "generate" and source.original.state == "ready"
-             and source.original.sha256 == data["sha256"])
+             and source.original.sha256 == data["sha256"]
+             and (data["inputs"]["source_role"] != "reference" or verified_input(source.original)))
     for ref in (data["references"] if valid else []):
         version = ReferenceVersion.objects.select_related("original").filter(
             pk=ref["id"], profile=job.profile, version=ref["version"], original__state="ready",
             original__owner_id=source.original.owner_id, original__sha256=ref["sha256"]).first()
-        if not version or not media_slot(version.original, data["engine"] == "Wan 3.0"):
+        if (not version or not media_slot(version.original, data["engine"] == "Wan 3.0")
+                or not verified_input(version.original)):
             valid = False
             break
     if valid:

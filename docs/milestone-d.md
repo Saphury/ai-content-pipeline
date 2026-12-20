@@ -183,3 +183,11 @@ Passed 194 PostgreSQL tests. Chromium decoded the existing PNG at desktop width 
 One approved Nano Banana Pro 1K PNG edit using only the digest-checked synthetic D4c boat. [Kie base64 upload](https://docs.kie.ai/file-upload-api/upload-file-base-64.md) documents 24-hour retention. The temporary link was used in image_input and never stored in the app. The 18-credit balance change matched $0.09. No retries. The 768 × 1376 original stayed intact. The separate 1,930,687-byte output turned the boat yellow with visually consistent framing, folds, water and lighting. Verified private readback and owner preview using the local development host. All 195 PostgreSQL tests passed.
 
 Use poll(reference=True) only for a recorded task. Index a recovered file with register_trial(owner, reference=True). Never submit again to recover. This fixed trial does not validate multiple masters, real identities, Wan reference input or production storage.
+
+## D4g — Wan still reference passed in development
+
+One approved 480P, 9:16, audio-enabled Wan 3.0 request used reference_image_urls with the original synthetic red boat PNG. The balance fell 16 credits, matching the $0.08 ledger charge. No retries. Verified 1,070,874 bytes of private local MP4, 480 × 854 H.264 with 60 frames in 2 seconds, AAC 2.02 seconds. Four sampled frames showed rightward drift with consistent lighting and framing. Verified authenticated readback and HTTP 206 seeking. Audio quality, multiple masters, clip inputs and production R2 remain untested by this trial.
+
+Recover an existing task with poll(video=True, reference=True), then register_trial(owner, video=True, reference=True). Never repeat submission to recover a result.
+
+The offline queue checks local private byte counts and SHA-256 against the reviewed master and source reference records before accepting the plan. Guidance-only sources stay out of the provider inputs. Missing or changed inputs block the check. All 197 PostgreSQL tests passed, including a same-size altered master and duplicate submission prevention. Workspace dispatch remains offline.
