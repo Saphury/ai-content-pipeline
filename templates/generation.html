@@ -3,7 +3,7 @@
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a></nav>
 <section class="reference-heading">
-  <div class="label">D3 · {{ engine }}</div>
+  <div class="label">D4 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
   <p>Draft review is free. No image or video will be generated.</p>
 </section>
@@ -86,6 +86,9 @@
 </section>
 <div id="review" aria-live="polite">
 {% if form.errors %}<section class="services editor" role="alert">Check your draft above. {{ form.non_field_errors }}</section>{% endif %}
+{% if queued %}
+<p role="status">{% if created %}Offline check queued{% else %}Already saved{% endif %} · {{ queued.pk }}</p>
+{% endif %}
 {% if review %}
 <section class="services editor">
   <h2>Draft preview · {{ engine }}</h2>
@@ -94,13 +97,26 @@
   <p>{{ review.resolution }} · {{ review.aspect_ratio }} · {% if video %}{{ review.duration }}s output + {{ estimate.reference_seconds }}s reference at {{ estimate.rate }} credits/s · Audio {{ review.audio }}{% else %}{{ review.output_format }}{% endif %}</p>
   <p>Source use · {% if review.source_role == "reference" %}Include as a reference{% else %}Prompt guidance only{% endif %}</p>
   <p>Kie.ai list estimate only. Excludes analysis and retries.{% if video %} Reference seconds round up for planning.{% endif %}</p>
-  <p>Review is the final step in this version. You can edit the draft above. Generation and publishing are not connected yet.</p>
+  <p>An offline check saves this draft and its reference versions. No generation or charge.</p>
   <p>{{ model.name }} · Source #{{ source.pk }} · References {% for label in chosen %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
   <h3>Final prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>
   {% if review.instructions %}<h3>Creative instructions</h3><p>{{ review.instructions|linebreaksbr }}</p>{% endif %}
+  <input type="hidden" name="review_ticket" value="{{ review_ticket }}">
+  <button class="submit" name="action" value="queue">Queue offline check</button>
 </section>
 {% endif %}
 </div>
 </form>
+{% endif %}
+{% if recent_jobs %}
+<section class="services editor">
+  <h2>Recent offline checks</h2>
+  {% for job in recent_jobs %}
+  <details><summary>{{ job.snapshot.model_code }} · Source #{{ job.source_id }} · {{ job.status|capfirst }}</summary>
+    <p>{{ job.pk }} · {{ job.snapshot.inputs.candidates }} candidate{{ job.snapshot.inputs.candidates|pluralize }} · Estimated USD {{ job.snapshot.estimate_usd|floatformat:2 }}</p>
+    <p>{{ job.snapshot.inputs.prompt|linebreaksbr }}</p>
+  </details>
+  {% endfor %}
+</section>
 {% endif %}
 {% endblock %}

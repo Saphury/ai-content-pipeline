@@ -228,3 +228,24 @@ class Workspace(TestCase):
                         block.replace('"Beach"', '"Beach","scene":"Dunes"'), " " * 32769 + block):
             with self.assertRaises(ValueError):
                 parse_response(invalid, False)
+
+    def test_reviewed_queue(self):
+        from media_assets.models import GenerationJob
+        from media_assets.job_queue import check_next
+        params = dict(candidates=2, resolution="1K", aspect_ratio="9:16",
+                      output_format="PNG", source_role="guide", prompt="Reviewed")
+        page = self.client.post(self.path, params)
+        self.assertContains(page, "Queue offline check")
+        self.assertFalse(GenerationJob.objects.exists())
+        params.update(action="queue", review_ticket=page.context["review_ticket"])
+        self.assertEqual(self.client.post(self.path, dict(params, prompt="Changed")).status_code, 400)
+        self.assertFalse(GenerationJob.objects.exists())
+        self.assertContains(self.client.post(self.path, params), "Offline check queued")
+        self.assertContains(self.client.post(self.path, params), "Already saved")
+        job = GenerationJob.objects.get()
+        self.assertEqual(job.snapshot["inputs"]["prompt"], "Reviewed")
+        self.assertEqual(check_next().status, "checked")
+        self.assertIsNone(check_next())
+        self.assertContains(self.client.get("/create/image/"), "Checked")
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertFalse(SourceUse.objects.exists())

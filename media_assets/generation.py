@@ -1,5 +1,5 @@
 """Development composition with optional explicit analysis."""
-from . import analysis_request
+from . import analysis_request, job_queue
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.signing import BadSignature
 import subprocess
@@ -16,7 +16,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from profiles.models import Pose, Profile, ReferenceVersion
 from .assistance import observations, suggest
 from .storage import StorageError
-from .models import Source
+from .models import Source, GenerationJob
 from .output_options import Composition
 
 
@@ -86,10 +86,23 @@ def workspace(request, video=False):
                     form.add_error(None, "Source analysis unavailable. Try a manual prompt.")
                     status = 400
             else:
-                ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=chosen)
+                snapshot = job_queue.snapshot_for(model, source, refs, form, ctx["engine"])
+                if request.POST.get("action") == "queue":
+                    try:
+                        ctx["queued"], ctx["created"] = job_queue.enqueue(
+                            source, model, snapshot, request.POST.get("review_ticket", ""))
+                    except BadSignature:
+                        form.add_error(None, "Draft changed or expired. Review it again.")
+                        status = 400
+                else:
+                    ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=chosen,
+                               review_ticket=job_queue.ticket(snapshot))
         elif reviewing:
             status = 400
         ctx.update(analysis_request.offer(source.original))
     elif inputs.is_bound:
         status = 400
+    ctx["recent_jobs"] = GenerationJob.objects.filter(
+        source__original__owner=request.user, dry_run=True, snapshot__engine=ctx["engine"]
+    ).order_by("-created_at")[:5]
     return render(request, "generation.html", ctx, status=status)

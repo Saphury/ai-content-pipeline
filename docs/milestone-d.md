@@ -139,3 +139,13 @@ Suggest prompt and Review draft never dispatch. A separate owner-only paid butto
 Development limits are deliberately conservative. Use a JPEG preview up to 768 pixels on the long edge or an original MP4 including audio up to six seconds and 1 MiB. No master references or draft text leave the workspace. These limits are local trial choices. The provider may bill above the hold. KIE_ANALYSIS_ENABLED defaults off. KIE_DAILY_USD and KIE_MONTHLY_USD default to zero and include prior Kie trials. App-wide limits also apply. Enable only in an isolated development process within an approved trial. The private key loader now lives in media_assets/kie_development.py. Production remains disabled.
 
 Development PostgreSQL passed 186 offline tests. Additional Chromium checks on an isolated test server passed both image and video selection, narrow and wide layout, mocked Gemini submission, insertion, editing and review. No live request made during these tests. Live interface evidence pending.
+
+### D3g live development evidence
+
+Two synthetic requests through the authenticated Django workspace with CSRF checks passed. The image settled at USD 0.000350 and video at USD 0.000700. Changes in account credits of 0.07 and 0.14 matched even after recomposing with new instructions. Both preserved the current prompt. Browser tests used mock replies. Live opt-in was confined to the trial process.
+
+## D4a durable offline queue
+
+Migration 0014 adds reviewed generation jobs. Review remains free and temporary. Queue offline check saves source and reference fingerprints, selected versions, profile, output settings, prompt, instructions and estimate. An expiring signed review prevents edits on submission. Identical snapshots resolve to one job. Development workers claim one offline job per invocation with PostgreSQL skip-locked semantics. Checked means input validation only. No provider dispatch, new media, billing or source use.
+
+Passed 187 tests on PostgreSQL. Applied 0014 locally. Two synthetic drafts survived process exits, each was checked once in a separate process and repeat submissions returned the checked jobs. No production deployment.

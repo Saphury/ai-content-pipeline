@@ -149,3 +149,16 @@ class SourceAnalysis(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["original", "configuration"],
                                                name="one_analysis_per_original_config")]
+
+
+class GenerationJob(models.Model):
+    """Immutable reviewed inputs. Only offline checks may consume dry runs."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    source = models.ForeignKey(Source, on_delete=models.PROTECT)
+    profile = models.ForeignKey("profiles.Profile", on_delete=models.PROTECT)
+    fingerprint = models.CharField(max_length=64, unique=True)
+    snapshot = models.JSONField()
+    dry_run = models.BooleanField(default=True)
+    status = models.CharField(max_length=16, default="queued")
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True)

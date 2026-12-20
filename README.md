@@ -108,3 +108,5 @@ With the existing development server running, open /create/image/ or /create/vid
 [D2 cost review](docs/milestone-d.md#d2-acceptance) uses the same workspaces and focused test command as D1. No provider key or new database migration is required.
 
 D3b development requires `uv run --locked --env-file .env python manage.py migrate` for migration 0013. Run `uv run --locked --env-file .env python manage.py test tests.test_analysis tests.test_generation`. No provider credentials required.
+
+For the development [offline generation queue](docs/milestone-d.md#d4a-durable-offline-queue), run `uv run --locked --env-file .env python manage.py migrate`, review an image or video draft, choose Queue offline check, then run `uv run --locked --env-file .env python manage.py check_generation_queue` once per job. Refresh the creation workspace to see recent checks.
