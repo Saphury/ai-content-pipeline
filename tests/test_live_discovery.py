@@ -157,3 +157,52 @@ class SearchImport(Search, TestCase):
         self.assertEqual(self.client.get(url).status_code, 404)
         download.assert_called_once()
         self.assertFalse(Source.objects.exists())
+
+
+@override_settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2")
+class SelectedTikTokClip(Search, TransactionTestCase):
+    @patch("media_assets.discovery_live.staged", return_value=None)
+    @patch("media_assets.discovery_live.download")
+    @patch("media_assets.apify_probe.api")
+    def test_confirm_poll_import_and_replay(self, api, download, staged):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.spending import reconcile
+        from media_assets.videos import sample_clip
+
+        from profiles.models import Profile
+        Profile.objects.get_or_create(pk=1, defaults={"name": "Test model"})
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=self.token.parent / "private"))
+        job, _, _ = plan("tiktok", "demo", self.today - timedelta(days=6), self.today, 50)
+        reserve_search(job, "tiktok", 50, dated=True)
+        reconcile(job, "succeeded", "0.01")
+        rows = [dict(authorMeta={"name": "demo"}, id=str(i), createTimeISO=timezone.now().isoformat(),
+                     playCount=i) for i in (123, 456)]
+        cache.set(f"account:{job}", (rows, Decimal("0.01")))
+        grid = self.post()
+        args = dict(selected=["123"], ticket=grid.context["ticket"], profile=1, route="review")
+        review = self.post(action="select", **args)
+        url = "https://www.tiktok.com/@demo/video/123"
+        self.assertEqual(review.context["clip_url"], url)
+        confirm = dict(action="retrieve", quote=review.context["clip"]["quote"], clip_url=url)
+        self.post(**dict(args, selected=["456"]), **confirm)
+        api.assert_not_called()
+        download.assert_not_called()
+        run = dict(id="single", status="RUNNING")
+        api.side_effect = [{"data": run}, {"data": run}]
+        self.assertContains(self.post(**args, **confirm), "Check clip and continue")
+        self.assertEqual(api.call_args_list[0].args[2]["postURLs"], [url])
+        self.assertFalse(Source.objects.exists())
+        counts = {"result": 1, "video-download": 1}
+        run.update(status="SUCCEEDED", defaultDatasetId="sample", defaultKeyValueStoreId="files",
+                   usageTotalUsd="0.006", chargedEventCounts=counts, accountedChargedEventCounts=counts)
+        link = "https://api.apify.com/v2/key-value-stores/files/records/example.mp4"
+        api.side_effect = [{"data": run}, [dict(id="123", webVideoUrl=url, mediaUrls=[link])]]
+        download.return_value = [SimpleUploadedFile("test.mp4", sample_clip(), "video/mp4")]
+        self.assertRedirects(self.post(action="select", **args), "/sources/", fetch_redirect_response=False)
+        self.assertContains(self.post(**args, **confirm), "Already saved")
+        download.assert_called_once_with([(link, True)])
+        self.assertEqual(api.call_count, 4)
+        source = Source.objects.get()
+        self.assertEqual((source.url, source.profile_id, source.route), (url, 1, "review"))
+        self.assertFalse(source.uses.exists())
+        self.assertEqual(SpendEntry.objects.get(provider_run="single").actual, Decimal("0.006"))

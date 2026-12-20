@@ -137,13 +137,28 @@ def exercise(stage, port):
             pose="new", label="Back", previous=0,
             image=SimpleUploadedFile("back.png", sample.getvalue(), "image/png")))
         require(result.status_code == 302, "Extra master failed")
-        for payload in [dict(action="poses", poses=["face", "extra:Back"]),
-                        dict(action="mapping", zernio_profile="demo", account="demo_ig")]:
-            require(client.post("/models/1/settings/", payload).status_code == 302,
-                    "Settings save failed")
+        payload = dict(action="mapping", zernio_profile="demo", account="demo_ig")
+        require(client.post("/models/1/settings/", payload).status_code == 302, "Settings save failed")
     profile = Profile.objects.get(pk=1)
-    require(profile.preferred_poses == ["face", "extra:Back"] and profile.settings_events.count() == 2,
-            "Settings history or defaults lost")
+    require(profile.settings_events.count() == 1, "Settings history lost")
+    from media_assets.models import SpendEntry
+    from media_assets.spending import reserve_search, reconcile
+    from django.test import override_settings
+    if stage == "seed":
+        from uuid import uuid4
+        profile.reference_profiles.create(platform="instagram", username="fixture")
+        with override_settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2"):
+            settled = reserve_search(uuid4(), "instagram", 50)
+            reconcile(settled.pk, "succeeded", "0.01")
+            pending = reserve_search(uuid4(), "tiktok", 50)
+            reconcile(pending.pk, "unknown")
+    reference_ids.append(profile.reference_profiles.get(platform="instagram").url)
+    require(SpendEntry.objects.filter(result="unknown", actual=None).count() == 1,
+            "Unconfirmed submission lost")
+    require(SpendEntry.objects.filter(result="succeeded", actual="0.01").count() == 1,
+            "Settled cost lost")
+    reference_ids.extend(SpendEntry.objects.order_by("job").values_list(
+        "job", "endpoint", "reserved", "actual", "result", "created_at", "reconciled_at"))
     extra = profile.references.get(pose="extra:Back")
     response = client.get(f"/models/1/references/{extra.original_id.hex}/download/")
     require(response.status_code == 200, "Extra master unavailable")

@@ -325,3 +325,15 @@ Development review pending. Open a saved Instagram video search and play a previ
 Owner confirmed inline Instagram playback and reported a transient settlement message. Overlapping polls can both read an unsettled job. Return the original settlement for identical outcomes and amounts under the existing lock. Inconsistent bills remain blocked. Check progress disables during submission. Expand video enlarges the same player within the page. Escape or Return to grid restores it.
 
 154 offline PostgreSQL tests passed. Chromium verified the linked account layout at 390 and 1280 pixels and expansion with an isolated player fixture. Owner confirmed inline playback but reported that Expand video still failed in Cloud Desktop. The cause is unconfirmed. Retest in a regular browser once Discovery is available on the deployed website. Verify expansion, uninterrupted playback and return to the grid with selection unchanged. No new provider run or deployment.
+
+## Milestone C development acceptance review
+
+C1–C4 cover private manual images, video, ordered carousels and shared history. C5 adds individual URLs, account discovery, Highlights, current stories and reference profiles. Owner confirmed inline Instagram playback. Expanded playback is deferred to the hosted site.
+
+The offline TikTok selection test follows two search results through one selected clip, signed confirmation, a pending run, settlement, private MP4 import and replay. It verifies the requested post, destination, review route, single download, one recorded clip charge and unused state. Provider responses and media are synthetic. Separate live evidence covers individual TikTok imports and the account grid. A live selected TikTok import from that grid remains unverified.
+
+Disposable PostgreSQL restart and restore passed with local private media, ordered sources, model references, bookmark, settings history, usage history and both settled and unresolved spend records. Sessions were excluded. This does not validate production backups or R2.
+
+Carry forward sample-based ranking and provider coverage limits. Instagram history must end today. Individual Story links use manual fallback. TikTok video previews use the original link. Live R2 validation and production recovery checks remain before deployment. Rotate credentials and establish independent retention before valuable content.
+
+Pending owner acceptance of C. Proposed D1 begins with separate image and video workspaces, model and master image selection, source preview and editable manual input. No generation submission or new paid service in that first step.

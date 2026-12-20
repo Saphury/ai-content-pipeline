@@ -65,3 +65,7 @@ For a drill, restore to an empty isolated database and a separate private bucket
 ## B2 master references
 
 The same isolated drill now includes two versions of M01's face reference. Restore profiles_referenceversion together with profiles_profile, media_assets_filerecord and audit records. Preserve all historical keys in the private inventory. Confirm the version links, identity, original bytes and access restrictions after restart and after restore. See [B2 review](milestone-b.md#b2-review) for compatibility limits.
+
+### Milestone C drill coverage
+
+The disposable drill also checks a reference profile, Instagram draft history and unchanged spending records for a settled search and an unconfirmed submission. It uses synthetic jobs and local media. Reconcile unknown jobs with provider history before restarting production work.

@@ -55,3 +55,5 @@ Owner confirmed C5f direct collection links and C5g reference profiles at a0b18e
 [C5i Instagram discovery previews](milestone-c.md#c5i-instagram-discovery-previews) in development review. Check playback against saved results before starting any new paid search.
 
 [Owner revision v1.8](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.8.md) retires preferred reference selection. Verify TikTok and Facebook mapping requirements when integrating Zernio. Owner confirmed live Instagram video playback. Expand video failed in Cloud Desktop. Defer the [C5i retest](milestone-c.md#c5i-review) to the deployed website without blocking development.
+
+[Milestone C development review](milestone-c.md#milestone-c-development-acceptance-review) ready for owner acceptance. All 155 offline tests and disposable recovery passed. Keep outstanding live checks in the review open.
