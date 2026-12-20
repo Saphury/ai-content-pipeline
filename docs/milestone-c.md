@@ -294,10 +294,18 @@ Acceptance check: enter nba, choose Review Highlights, open ACCESS and play any 
 
 Owner accepted live Highlights browsing at 50c203c. Individual URL Import now accepts HTTPS Instagram /stories/highlights/<numeric ID>/ links and strips sharing parameters. Review goes straight to the collection scope. Check the returned collection, consistent account and item permalinks before showing media. Reuse the same job as account browsing. New requests require signed price confirmation. Chromium replay displayed five saved ACCESS videos without a new run.
 
-The [actor schema](https://api.apify.com/v2/acts/khadinakbar~instagram-highlights-scraper/builds/default) supports account-wide current Stories and specific Highlight collections. No exact current Story input was documented. Individual Story links keep the manual fallback without requesting an account. A separate opt-in Current Stories tab remains under consideration. At the reviewed free-tier rates a lookup plus ten stories would cost about USD 0.04105 with one start event. Expiring links need independent freshness checks. No live Current Stories run in this increment.
+The [actor schema](https://api.apify.com/v2/acts/khadinakbar~instagram-highlights-scraper/builds/default) supports account-wide current Stories and specific Highlight collections. No exact current Story input was documented. Individual Story links keep the manual fallback without requesting an account. See C5h for the subsequent account tab. At the reviewed free-tier rates a lookup plus ten stories would cost about USD 0.04105 with one start event. Expiring links need independent freshness checks. No live Current Stories run in this increment.
 
-### C5g Reference Profiles
+### C5g Reference profiles
 
-Under a model open Reference Profiles. Save an Instagram or TikTok username or matching HTTPS profile link. Only the model association, platform and normalized username are stored. Derive the canonical URL when rendering. Copy link uses the browser clipboard with selectable text fallback. Opening a link is an explicit external navigation. No background lookups, publishing mappings or API requests. Remove affects only that model's bookmark.
+Under a model open Reference profiles. Save an Instagram or TikTok username or matching HTTPS profile link. Only the model association, platform and normalized username are stored. Derive the canonical URL when rendering. Copy link uses the browser clipboard with selectable text fallback. Opening a link is an explicit external navigation. No background lookups, publishing mappings or API requests. Remove affects only that model's bookmark.
 
-Development migration profiles 0007 applied. Chromium verified save, copy and removal with no horizontal overflow at 390 and 1280 pixels. Automated checks include duplicate normalization, model isolation, malformed links, access control and zero Apify activity. Owner review pending. Production unchanged.
+Development migration profiles 0007 applied. Chromium verified save, copy and removal with no horizontal overflow at 390 and 1280 pixels. Automated checks include duplicate normalization, model isolation, malformed links, access control and zero Apify activity. Owner confirmed the NBA bookmark test. Production unchanged.
+
+### C5h Current stories
+
+Owner confirmed C5f direct Highlight and C5g reference profile tests with NBA. Approved an account-wide tab inside Stories & Highlights. Highlights remains the default. No new route, infrastructure or actor. Single Story links never trigger account searches.
+
+Review one public account. Confirm only after reviewing the maximum. The existing actor requests active stories only, disables costly fallback and caps results at 100. At the reviewed free-tier rates one start plus one answered lookup and 100 items costs USD 0.31105. Empty searches can still cost money. Provider limits or inaccessible accounts can leave results incomplete. Reuse each search for 15 minutes and keep pending runs until reconciled. Recheck expiry on import. Select up to 20 items within the shared size cap. Imports stay unused.
+
+Passed in development with 153 offline PostgreSQL tests and Chromium checks of tab switching, NBA estimate and layout at 390 and 1280 pixels. Live current stories untested. For acceptance review nba, confirm once within the free allowance, check progress and verify available previews and selection. Verify expiry independently when possible. No production release.

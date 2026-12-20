@@ -97,4 +97,6 @@ C5e development source images allow 24 megapixels, 5 MiB and 6,000 pixels per si
 
 For [C5e carousel and date review](docs/milestone-c.md#c5e-carousel-and-date-review), apply development migration 0012 with `uv run --locked --env-file .env python manage.py migrate`. The import limit is 20 files within 25 MiB total. TikTok accepts past end dates. Live Instagram searches end today.
 
-[C5f direct links](docs/milestone-c.md#c5f-direct-collection-links) use /sources/url/. For [C5g Reference Profiles](docs/milestone-c.md#c5g-reference-profiles), run `uv run --locked --env-file .env python manage.py migrate profiles 0007` in development. Run `uv run --locked --env-file .env python manage.py test tests.test_live_highlights tests.test_saved_accounts` offline.
+[C5f direct links](docs/milestone-c.md#c5f-direct-collection-links) use /sources/url/. For [C5g Reference profiles](docs/milestone-c.md#c5g-reference-profiles), run `uv run --locked --env-file .env python manage.py migrate profiles 0007` in development. Run `uv run --locked --env-file .env python manage.py test tests.test_live_highlights tests.test_saved_accounts` offline.
+
+[C5h Current stories](docs/milestone-c.md#c5h-current-stories) uses the same development settings at /sources/stories/?tab=current. Review is free of new actor runs. Confirming a new search consumes Apify credits.

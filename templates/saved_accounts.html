@@ -1,9 +1,9 @@
 {% extends "index.html" %}
-{% block title %}Reference Profiles · {{ profile.name }}{% endblock %}
+{% block title %}Reference profiles · {{ profile.name }}{% endblock %}
 {% block content %}
 <nav class="profile-nav"><a href="{% url 'profile' profile.pk %}">← {{ profile.code }} · {{ profile.name }}</a></nav>
 <section class="reference-heading">
-  <h1>Reference Profiles</h1>
+  <h1>Reference profiles</h1>
   <p>Save Instagram and TikTok accounts for {{ profile.name }}. Saving is free and never starts a search.</p>
 </section>
 <div class="preferences">

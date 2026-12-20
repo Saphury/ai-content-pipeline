@@ -46,9 +46,9 @@ def stories(request):
     if settings.PRODUCTION:
         raise Http404
     form = HighlightSearch(request.POST if request.method == "POST" else None)
-    ctx = {"form": form}
+    ctx = {"form": form, "current": request.GET.get("tab") == "current"}
     if form.is_valid():
-        if request.POST.get("mode") == "live":
+        if ctx["current"] or request.POST.get("mode") == "live":
             ctx["account"] = form.cleaned_data["account"]
             return live(request, ctx) or render(request, "stories.html", ctx)
         key = request.POST.get("collection")

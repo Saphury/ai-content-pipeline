@@ -17,9 +17,9 @@
 {% if quote or waiting %}
 <form method="post" action="#collection">{% csrf_token %}
   <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
-  {% if direct_url %}<input type="hidden" name="url" value="{{ direct_url }}">{% else %}<input type="hidden" name="collection" value="{{ active.key }}">{% endif %}
+  {% if current %}<input type="hidden" name="snapshot" value="{{ snapshot }}">{% elif direct_url %}<input type="hidden" name="url" value="{{ direct_url }}">{% else %}<input type="hidden" name="collection" value="{{ active.key }}">{% endif %}
   {% if quote %}
-    <p>Retrieve up to {{ limit }} {% if active %}items from this Highlight only{% else %}collection names and covers for @{{ account }}{% endif %}. Estimated maximum USD {{ price|floatformat:5 }}.</p>
+    <p>Retrieve up to {{ limit }} {% if current %}current stories for @{{ account }}{% elif active %}items from this Highlight only{% else %}collection names and covers for @{{ account }}{% endif %}. Estimated maximum USD {{ price|floatformat:5 }}.</p>
     <input type="hidden" name="quote" value="{{ quote }}">
     <button class="submit" name="action" value="retrieve">Confirm retrieval</button>
   {% else %}
@@ -29,12 +29,14 @@
 </form>
 {% endif %}
 {% if opened %}
+{% if current %}<h3>@{{ account }} · Current stories</h3>
+{% if not media %}<p>No available current stories. The account may have none, or the provider could not retrieve them.</p>{% endif %}{% endif %}
 <p>{{ returned }} items returned · limit {{ limit }} · USD {{ cost|floatformat:5 }} recorded. Select up to 20 files totaling 25 MiB. Each saves separately and stays unused.</p>
 {% if media %}
 <div id="samples">
 <form method="post" action="#collection">{% csrf_token %}
   <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
-  {% if direct_url %}<input type="hidden" name="url" value="{{ direct_url }}">{% else %}<input type="hidden" name="collection" value="{{ active.key }}">{% endif %}
+  {% if current %}<input type="hidden" name="snapshot" value="{{ snapshot }}">{% elif direct_url %}<input type="hidden" name="url" value="{{ direct_url }}">{% else %}<input type="hidden" name="collection" value="{{ active.key }}">{% endif %}
   <div class="sample-toolbar"><output aria-live="polite">{{ selected|length }} selected</output><button type="reset" class="signout">Clear selection</button></div>
   <div class="sample-grid">
     {% for item in media %}

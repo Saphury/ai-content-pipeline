@@ -35,14 +35,14 @@ D and E must implement [success-only source usage](requirements/AI_Content_Pipel
 2. Owner confirmed saved-result URL import in development. Live Instagram URL retrieval in development review. Owner confirmed live TikTok video and photo carousel imports. Keep manual fallback.
 3. Validate account actors and costs with bounded trials. Test both date edges, pinned and mixed feeds, core metrics against originals, recurring price and completeness. Adapt reservations to verified 1,000-item scopes without raising budgets. Cache live results privately, separate refresh from reranking, show real thumbnails, playback, links and usage. Retire redundant account planner controls once parity is verified.
 4. Validate Highlight collections first, then individual Story and Highlight links and proportionate Current Stories support. Never silently expand a single-item request.
-5. Add per-model Reference Profiles as an independent local list under Model Management. Test CRUD, copy/open, isolation, persistence and zero provider traffic.
+5. Add per-model Reference profiles as an independent local list under Model Management. Test CRUD, copy/open, isolation, persistence and zero provider traffic.
 6. Recheck private playback, duplicate and automatic usage safeguards, recovery and live R2 before production. Retain manual release control.
 
 C5e account review checkpoint. [Bounded trials](milestone-c.md#c5e-live-account-review) passed for recent metadata, billing and representative thumbnails. Before claiming full discovery coverage verify historical and type-specific retrieval, pinned ordering, metric accuracy, selected live imports, preview playback and expired-link handling. Keep earlier end dates offline until verified. Owner review pending.
 
 Owner accepted the recent TikTok grid and original links. [Carousel and historical checks](milestone-c.md#c5e-carousel-and-date-review) cover the Instagram 12-slide selected import, 20-file capacity and a bounded historical TikTok sample. Retain Instagram historical limitations and verify deeper coverage before promising completeness. Review Highlights provider capabilities next.
 
-[Instagram provider decision](decisions.md#instagram-discovery-provider) supersedes the historical alternative investigation. [C5f offline review](milestone-c.md#c5f-highlights-offline-review) is separate from live Highlights validation. Keep live discovery, individual Story and Highlight retrieval pending provider support. Reference Profiles remains the next independent local increment.
+[Instagram provider decision](decisions.md#instagram-discovery-provider) supersedes the historical alternative investigation. [C5f offline review](milestone-c.md#c5f-highlights-offline-review) is separate from live Highlights validation. Keep live discovery, individual Story and Highlight retrieval pending provider support. Reference profiles remains the next independent local increment.
 
 [C5f dedicated trial](milestone-c.md#c5f-dedicated-highlight-validation) passed list, covers, targeted collection and private photo import checks. Wire these into the development workspace with explicit cost confirmation, settled-event checks and saved result reuse. Validate a video collection separately.
 
@@ -50,4 +50,4 @@ C5f [Highlight video trial](milestone-c.md#c5f-highlight-video-trial) passed. Ke
 
 [C5f live workspace](milestone-c.md#c5f-live-highlights-workspace) in development review. Validate direct Highlight URL input, keep precise Story scope and manual fallback, and assess Current Stories separately. Retain live R2 before production.
 
-Owner accepted account Highlights at 50c203c. [Direct collection links](milestone-c.md#c5f-direct-collection-links) and [Reference Profiles](milestone-c.md#c5g-reference-profiles) in development review. Individual current Story links use manual fallback. Account-based Current Stories requires a separate opt-in decision. Live R2 and recovery remain pending before deployment.
+Owner confirmed C5f direct collection links and C5g reference profiles at a0b18ed. [C5h Current stories](milestone-c.md#c5h-current-stories) approved for development. Live account results and expiry checks pending. Individual Story links retain manual fallback. Live R2 and recovery remain pending before deployment.

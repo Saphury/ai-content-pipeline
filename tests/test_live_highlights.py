@@ -109,3 +109,35 @@ class LiveHighlights(TransactionTestCase):
             self.assertContains(page, "manual import")
         self.send.assert_not_called()
         self.read.assert_not_called()
+
+    def test_current_stories(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        url = "/sources/stories/?tab=current"
+        self.assertContains(self.client.get(url), "Review current stories")
+        self.assertNotContains(self.client.get("/sources/stories/"), "Review current stories")
+        params = dict(account="demo", mode="live")
+        review = self.client.post(url, params)
+        self.assertContains(review, "0.31105")
+        params.update(snapshot=review.context["snapshot"], quote=review.context["quote"], action="retrieve")
+        self.assertContains(self.client.post(url, dict(params, account="other")), "Could not verify")
+        self.send.assert_not_called()
+        row = dict(self.item, highlightId=None, recordType="active_story",
+                   expiresAt=(timezone.now() + timedelta(minutes=5)).isoformat())
+        expired = dict(row, expiresAt=(timezone.now() - timedelta(minutes=1)).isoformat())
+        counts = {"apify-actor-start": 1, "active-story-lookup": 1, "story-item": 2}
+        run = dict(id="abc", status="SUCCEEDED", defaultDatasetId="abc", usageTotalUsd="0.01705",
+                   chargedEventCounts=counts, accountedChargedEventCounts=counts)
+        self.send.return_value = {"data": {"id": "abc"}}
+        self.read.side_effect = [{"data": run}, [expired, row]]
+        page = self.client.post(url, params)
+        self.assertContains(page, "Photo 1")
+        self.assertEqual(len(page.context["media"]), 1)
+        self.assertContains(self.client.post(url, params), "Photo 1")
+        self.assertContains(self.client.post(url, {"account": "demo"}), "Photo 1")
+        self.send.assert_called_once()
+        body = self.send.call_args.args[2]
+        self.assertTrue(body["includeActiveStories"])
+        self.assertFalse(body["includeHighlights"])
+        self.assertFalse(body["allowCostlyFallback"])
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal("0.01705"))

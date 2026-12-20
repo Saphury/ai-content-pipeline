@@ -15,6 +15,8 @@ HIGHLIGHT_ACTOR = "khadinakbar/instagram-highlights-scraper"
 
 
 def highlight_price(feed, limit):
+    if feed == "current-stories":
+        return Decimal("0.01105") + Decimal("0.003") * limit
     rate = {"highlight-list": "0.002", "highlight-items": "0.003"}[feed]
     return Decimal("0.00005") + Decimal(rate) * limit
 
@@ -43,7 +45,7 @@ def lock_budget():
 @transaction.atomic
 def reserve_search(job, feed, limit, *, download=False, dated=False):
     """Call once per stable job ID. A repeated ID never authorizes submission."""
-    if feed in ("highlight-list", "highlight-items"):
+    if feed in ("highlight-list", "highlight-items", "current-stories"):
         if download or dated or limit != (25 if feed == "highlight-list" else 100):
             raise SpendBlocked("Unsupported Highlight request.")
         endpoint = HIGHLIGHT_ACTOR

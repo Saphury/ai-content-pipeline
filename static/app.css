@@ -294,3 +294,7 @@ button.story-card:hover,.story-card[aria-current] { background:#e5f8ef; border-c
 .reference-heading .story-import:hover { background:#d9f7eb }
 .reference-heading .story-import:focus-visible { outline:3px solid #9dffdc; outline-offset:4px }
 #collection .story-card :is(img,video) { aspect-ratio:9/16; max-height:420px }
+
+.story-tabs { display: flex; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #dae5df }
+.story-tabs a { padding: .65rem .2rem; color: #486059; text-decoration: none }
+.story-tabs a[aria-current], .story-tabs a:hover { color: #105747; box-shadow: inset 0 -3px #105747 }
