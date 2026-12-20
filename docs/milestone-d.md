@@ -97,3 +97,11 @@ Owner approved one six-second synthetic MP4 analysis on existing credits. Use ru
 Run tests.test_analysis.OneStillTrial with development FFmpeg including flite, libx264 and AAC. Decode the actual inline fixture to verify motion endpoints, the cut at three seconds, speech energy, silence and the 880 Hz tone. Assess the reply independently for a red circle moving right on white, followed by a yellow square moving down on black. Expect “Seven green apples” near the beginning and a beep around 4.2 seconds. The instruction does not disclose these answers. One short clip cannot establish maximum supported duration or accuracy on real footage.
 
 Development PostgreSQL validation passed all 176 offline tests. Live response and actual billing remain pending.
+
+### Reusable development credential
+
+Owner requested reusing the development key across approved trials. This supersedes the one-trial local deletion workflow. Store the key as a plain file named kie with mode 0600 in a private directory named .pipeline-dev with mode 0700 beside the repository, outside Git and Docker build context. The file remains available to this OS user until removed or the workspace is reset. Do not include it in backups or logs. Replace it when rotating and revoke the old key at Kie.ai. Configure production independently.
+
+The local video trial reads the file on demand when invoked without an explicit key. Production, nonlocal database settings, symlinks and broad file permissions are rejected. Saving a credential never starts a job or grants a spending allowance. Each separately approved trial retains its own job identity and spend controls.
+
+Passed 177 offline tests in development, including repeated reads, production rejection and rejection of a broadly readable test file.

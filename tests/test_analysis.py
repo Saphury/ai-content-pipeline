@@ -259,3 +259,20 @@ class OneStillTrial(TransactionTestCase):
                 tone = samples[68800:75200]
                 crossings = sum(a <= 0 < b for a, b in zip(tone, tone[1:]))
                 self.assertAlmostEqual(crossings / .4, 880, delta=10)
+
+
+class DevelopmentKey(SimpleTestCase):
+    def test_reuse_and_isolation(self):
+        from scripts import kie_development as dev
+        with TemporaryDirectory() as root:
+            path = Path(root) / "kie"
+            path.write_text("offline-fixture-only")
+            path.chmod(0o600)
+            with patch.object(dev, "KEY_FILE", path):
+                self.assertEqual(dev.development_key(), "offline-fixture-only")
+                self.assertEqual(dev.development_key(), "offline-fixture-only")
+                with self.settings(PRODUCTION=True), self.assertRaises(PermissionError):
+                    dev.development_key()
+                path.chmod(0o644)
+                with self.assertRaises(PermissionError):
+                    dev.development_key()
