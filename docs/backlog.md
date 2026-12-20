@@ -49,3 +49,5 @@ Owner accepted the recent TikTok grid and original links. [Carousel and historic
 C5f [Highlight video trial](milestone-c.md#c5f-highlight-video-trial) passed. Keep video support in the shared workflow. No separate video workspace required.
 
 [C5f live workspace](milestone-c.md#c5f-live-highlights-workspace) in development review. Validate direct Highlight URL input, keep precise Story scope and manual fallback, and assess Current Stories separately. Retain live R2 before production.
+
+Owner accepted account Highlights at 50c203c. [Direct collection links](milestone-c.md#c5f-direct-collection-links) and [Reference Profiles](milestone-c.md#c5g-reference-profiles) in development review. Individual current Story links use manual fallback. Account-based Current Stories requires a separate opt-in decision. Live R2 and recovery remain pending before deployment.

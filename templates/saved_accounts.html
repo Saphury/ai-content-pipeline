@@ -1,0 +1,30 @@
+{% extends "index.html" %}
+{% block title %}Reference Profiles · {{ profile.name }}{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="{% url 'profile' profile.pk %}">← {{ profile.code }} · {{ profile.name }}</a></nav>
+<section class="reference-heading">
+  <h1>Reference Profiles</h1>
+  <p>Save Instagram and TikTok accounts for {{ profile.name }}. Saving is free and never starts a search.</p>
+</section>
+<div class="preferences">
+<section class="services editor">
+  <h2>Add a profile</h2>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Save profile</button></form>
+</section>
+<section class="services editor">
+  <h2>Saved accounts</h2>
+  {% for entry in accounts %}
+  <form method="post">{% csrf_token %}
+    <label for="link-{{ entry.pk }}">{{ entry.get_platform_display }} · @{{ entry.username }}</label>
+    <input id="link-{{ entry.pk }}" readonly value="{{ entry.url }}">
+    <div class="profile-nav">
+      <a href="{{ entry.url }}" rel="noopener noreferrer" target="_blank">Open ↗</a>
+      <button class="signout" type="button" data-copy-profile="link-{{ entry.pk }}">Copy link</button>
+      <button class="signout" name="remove" value="{{ entry.pk }}">Remove</button>
+    </div>
+    <output aria-live="polite"></output>
+  </form>
+  {% empty %}<p>No reference profiles saved for this model.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

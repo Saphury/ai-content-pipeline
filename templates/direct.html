@@ -1,10 +1,18 @@
 {% extends "index.html" %}
-{% block title %}Individual URL Import{% endblock %}
+{% block title %}Individual URL Import
+{% endblock %}
 {% block content %}
 <nav class="profile-nav"><a href="/sources/">← Manual import</a><a href="/sources/discovery/">Content Discovery</a></nav>
 <section class="reference-heading"><div class="label"><span>C5</span> Development · Instagram and TikTok</div>
 <h1>Individual URL Import</h1>
-<p>Check a link for free. Paste a full Instagram or TikTok post link. New links require a separate retrieval.</p></section>
+<p>Check a link for free. Paste an Instagram Highlight collection, post, Reel or TikTok post URL. New links require a separate retrieval.</p></section>
+{% if direct_url %}
+<section class="services editor">
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Check link</button></form>
+  {% if account %}<p>Instagram · @{{ account }}</p>{% endif %}
+  {% include "live_highlights.html" %}
+</section>
+{% else %}
 <div class="preferences">
 <section class="services editor"><h2>Find a post</h2>
 <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Check link</button></form>
@@ -26,4 +34,5 @@
 {{ destination.profile.as_field_group }}{{ destination.route.as_field_group }}
 <button name="action" value="import" class="submit">Import privately</button></form></section>
 {% endif %}</div>
+{% endif %}
 {% endblock %}

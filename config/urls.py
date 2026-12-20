@@ -1,3 +1,4 @@
+from profiles.saved_accounts import saved_accounts
 from media_assets.highlights import video as highlight_video
 from media_assets.stories import stories, story_preview
 from media_assets.direct import direct, cover
@@ -31,6 +32,7 @@ urlpatterns = [
     re_path(reference_path + "$", references, name="references"),
     re_path(original_path + "preview/$", media.retrieve, name="reference_preview"),
     re_path(original_path + "download/$", media.retrieve, {"download": True}, name="reference_download"),
+    re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/reference-profiles/$", saved_accounts, name="saved_accounts"),
     path("models/", workspace, name="profiles"),
     re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/$", workspace, name="profile"),
     path("", views.index, name="index"),

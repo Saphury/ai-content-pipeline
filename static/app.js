@@ -203,3 +203,17 @@ if (discovery) {
   period.addEventListener("change", showDates);
   showDates();
 }
+
+document.querySelectorAll("[data-copy-profile]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const field = document.getElementById(button.dataset.copyProfile);
+    const message = button.form.querySelector("output");
+    try {
+      await navigator.clipboard.writeText(field.value);
+      message.textContent = "Link copied";
+    } catch {
+      field.select();
+      message.textContent = "Link selected. Copy with Ctrl+C or ⌘C.";
+    }
+  });
+});

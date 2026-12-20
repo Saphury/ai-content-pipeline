@@ -17,7 +17,7 @@
 {% if quote or waiting %}
 <form method="post" action="#collection">{% csrf_token %}
   <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
-  <input type="hidden" name="collection" value="{{ active.key }}">
+  {% if direct_url %}<input type="hidden" name="url" value="{{ direct_url }}">{% else %}<input type="hidden" name="collection" value="{{ active.key }}">{% endif %}
   {% if quote %}
     <p>Retrieve up to {{ limit }} {% if active %}items from this Highlight only{% else %}collection names and covers for @{{ account }}{% endif %}. Estimated maximum USD {{ price|floatformat:5 }}.</p>
     <input type="hidden" name="quote" value="{{ quote }}">
@@ -34,7 +34,7 @@
 <div id="samples">
 <form method="post" action="#collection">{% csrf_token %}
   <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
-  <input type="hidden" name="collection" value="{{ active.key }}">
+  {% if direct_url %}<input type="hidden" name="url" value="{{ direct_url }}">{% else %}<input type="hidden" name="collection" value="{{ active.key }}">{% endif %}
   <div class="sample-toolbar"><output aria-live="polite">{{ selected|length }} selected</output><button type="reset" class="signout">Clear selection</button></div>
   <div class="sample-grid">
     {% for item in media %}

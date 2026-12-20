@@ -96,3 +96,5 @@ C5e adds migration 0011 and an internal [development probe](docs/milestone-c.md#
 C5e development source images allow 24 megapixels, 5 MiB and 6,000 pixels per side. Other image uploads keep the 12 MP limit. See [retest evidence](docs/milestone-c.md#c5e-controlled-retests-and-source-resolution).
 
 For [C5e carousel and date review](docs/milestone-c.md#c5e-carousel-and-date-review), apply development migration 0012 with `uv run --locked --env-file .env python manage.py migrate`. The import limit is 20 files within 25 MiB total. TikTok accepts past end dates. Live Instagram searches end today.
+
+[C5f direct links](docs/milestone-c.md#c5f-direct-collection-links) use /sources/url/. For [C5g Reference Profiles](docs/milestone-c.md#c5g-reference-profiles), run `uv run --locked --env-file .env python manage.py migrate profiles 0007` in development. Run `uv run --locked --env-file .env python manage.py test tests.test_live_highlights tests.test_saved_accounts` offline.

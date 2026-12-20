@@ -289,3 +289,15 @@ Check collection ownership, Highlight ID and each media ID against the Story per
 Passed 148 tests. Replayed four previously billed NBA datasets without submission. Three covers and representative thumbnails loaded. Disposable private imports saved two photos and one video, all unused. Anonymous video requests redirected. Chromium played a clip and updated selection count, with no horizontal overflow at 390 or 1280 pixels. New submission and billing-delay paths tested with doubles. No production release. Owner review pending.
 
 Acceptance check: enter nba, choose Review Highlights, open ACCESS and play any video. Check one box and clear it. No purchase is necessary. Stop if a new estimate appears. Current Stories and direct Story or Highlight URL input remain separate work.
+
+### C5f direct collection links
+
+Owner accepted live Highlights browsing at 50c203c. Individual URL Import now accepts HTTPS Instagram /stories/highlights/<numeric ID>/ links and strips sharing parameters. Review goes straight to the collection scope. Check the returned collection, consistent account and item permalinks before showing media. Reuse the same job as account browsing. New requests require signed price confirmation. Chromium replay displayed five saved ACCESS videos without a new run.
+
+The [actor schema](https://api.apify.com/v2/acts/khadinakbar~instagram-highlights-scraper/builds/default) supports account-wide current Stories and specific Highlight collections. No exact current Story input was documented. Individual Story links keep the manual fallback without requesting an account. A separate opt-in Current Stories tab remains under consideration. At the reviewed free-tier rates a lookup plus ten stories would cost about USD 0.04105 with one start event. Expiring links need independent freshness checks. No live Current Stories run in this increment.
+
+### C5g Reference Profiles
+
+Under a model open Reference Profiles. Save an Instagram or TikTok username or matching HTTPS profile link. Only the model association, platform and normalized username are stored. Derive the canonical URL when rendering. Copy link uses the browser clipboard with selectable text fallback. Opening a link is an explicit external navigation. No background lookups, publishing mappings or API requests. Remove affects only that model's bookmark.
+
+Development migration profiles 0007 applied. Chromium verified save, copy and removal with no horizontal overflow at 390 and 1280 pixels. Automated checks include duplicate normalization, model isolation, malformed links, access control and zero Apify activity. Owner review pending. Production unchanged.

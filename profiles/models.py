@@ -101,3 +101,21 @@ class SettingsEvent(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     action = models.CharField(max_length=80)
     recorded_at = models.DateTimeField(auto_now_add=True)
+
+
+class ReferenceProfile(models.Model):
+    profile = models.ForeignKey(Profile, related_name="reference_profiles", on_delete=models.CASCADE)
+    platform = models.CharField(max_length=9, choices=[("instagram", "Instagram"), ("tiktok", "TikTok")])
+    username = models.CharField(max_length=30)
+
+    class Meta:
+        ordering = ["platform", "username"]
+        constraints = [
+            models.UniqueConstraint(fields=["profile", "platform", "username"], name="unique_reference_account")
+        ]
+
+    @property
+    def url(self):
+        if self.platform == "instagram":
+            return f"https://www.instagram.com/{self.username}/"
+        return f"https://www.tiktok.com/@{self.username}"

@@ -42,7 +42,7 @@ class LinkForm(forms.Form):
         tik = re.fullmatch(r"https://(?:www\.)?tiktok\.com/@([\w.]{1,24})/(video|photo)/([0-9]+)/?", url, re.ASCII)
         if tik:
             return f"https://www.tiktok.com/@{tik[1].lower()}/{tik[2]}/{tik[3]}"
-        raise forms.ValidationError("Use a direct post link. For Stories and Highlights use manual import.")
+        raise forms.ValidationError("Use a direct post link. For individual Stories use manual import. No account lookup was made.")
 
 
 def tiktok_image(link):
@@ -131,6 +131,13 @@ def direct(request):
         raise Http404
     form = LinkForm(request.POST if request.method == "POST" else None)
     context = {"form": form}
+    raw = request.POST.get("url", "").strip()
+    match = re.fullmatch(r"https://(?:www\.)?instagram\.com/stories/highlights/([1-9][0-9]{0,29})/?(?:[?#].*)?", raw)
+    if match and len(raw) <= 500:
+        from .highlights import live
+        url = f"https://www.instagram.com/stories/highlights/{match[1]}/"
+        context.update(form=LinkForm(initial={"url": url}), direct_url=url)
+        return live(request, context, direct_id=match[1]) or render(request, "direct.html", context)
     if form.is_valid():
         url = form.cleaned_data["url"]
         try:

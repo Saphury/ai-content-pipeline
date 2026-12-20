@@ -164,27 +164,37 @@ def parse(rows, account, group):
     return found
 
 
-def live(request, ctx):
+def live(request, ctx, *, direct_id=None):
     ctx["live"] = True
     try:
         path = os.environ.get("C5_TOKEN_FILE")
         if settings.PRODUCTION or not path or not (token := Path(path).read_text().strip()):
             raise SpendBlocked("Live retrieval is unavailable. Try samples or manual import.")
-        rows = fetch(request, ctx, token)
-        if rows is None:
-            return
-        groups = parse(rows, ctx["account"], "")
-        ctx.update(collections=groups.values(), listed=True, list_cost=ctx["cost"], list_limit=ctx["limit"])
-        for item in groups.values():
-            if item["poster"]:
-                item["cover"] = preview_key(request, item["poster"])
-        group = request.POST.get("collection")
-        if not group:
-            return
-        ctx["active"] = groups[group]
+        if direct_id:
+            group = direct_id
+            ctx.update(account="", active=dict(key=group, title="Linked Highlight"))
+        else:
+            rows = fetch(request, ctx, token)
+            if rows is None:
+                return
+            groups = parse(rows, ctx["account"], "")
+            ctx.update(collections=groups.values(), listed=True, list_cost=ctx["cost"], list_limit=ctx["limit"])
+            for item in groups.values():
+                if item["poster"]:
+                    item["cover"] = preview_key(request, item["poster"])
+            group = request.POST.get("collection")
+            if not group:
+                return
+            ctx["active"] = groups[group]
         rows = fetch(request, ctx, token, group)
         if rows is None:
             return
+        if direct_id and rows:
+            owner = rows[0]["ownerUsername"].lower()
+            if not re.fullmatch(r"[a-z0-9_.]{1,30}", owner) or ".." in owner or owner.endswith("."):
+                raise ValueError
+            ctx["account"] = owner
+            ctx["active"]["title"] = rows[0].get("highlightTitle") or "Linked Highlight"
         items = parse(rows, ctx["account"], group)
         ordered = sorted(items.values(), key=lambda i: i["position"])
         for item in ordered:

@@ -84,3 +84,28 @@ class LiveHighlights(TransactionTestCase):
             self.assertEqual(self.post(**args, selected=["42"]).status_code, 302)
             self.assertEqual(Source.objects.get().url, self.item["storyUrl"])
         self.assertEqual(self.send.call_count, 2)
+
+    def test_direct_collection_skips_profile_and_reuses_run(self):
+        path = "/sources/url/"
+        url = "https://www.instagram.com/stories/highlights/321/"
+        page = self.client.post(path, {"url": url + "?igsh=discard"})
+        self.assertNotContains(page, "discard")
+        self.assertContains(page, "Confirm retrieval")
+        self.send.assert_not_called()
+        self.setup_run("direct1", "story-item", "0.00305", [self.item])
+        params = dict(url=url, action="retrieve", quote=page.context["quote"])
+        self.assertContains(self.client.post(path, params), "Photo 1")
+        self.assertContains(self.client.post(path, params), "@demo")
+        self.send.assert_called_once()
+        self.assertEqual(self.send.call_args.args[2]["highlightIds"], ["321"])
+        self.assertNotIn("usernames", self.send.call_args.args[2])
+        self.assertEqual(self.read.call_count, 2)
+
+    def test_story_never_expands_to_profile(self):
+        for url in ("https://www.instagram.com/stories/demo/42/",
+                    "https://instagram.com/stories/highlights/321/42/",
+                    "https://instagram.com.example.org/stories/highlights/321/"):
+            page = self.client.post("/sources/url/", dict(url=url))
+            self.assertContains(page, "manual import")
+        self.send.assert_not_called()
+        self.read.assert_not_called()
