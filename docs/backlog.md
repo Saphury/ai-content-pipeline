@@ -99,3 +99,5 @@ D4h workspace dispatch passed for single synthetic image and video jobs. Carry f
 D4i passed in development. Keep conservative clip rounding, verify long and large output delivery and interrupted-worker recovery before production. The temporary test limit expired with the process.
 
 D4j generated candidate decisions added. For E, include eligible direct imports in review, retain decision history and preserve original files. Recheck owner access and approvals before any downstream action.
+
+Milestone D development acceptance checks passed. Owner acceptance pending. See [D validation and remaining limitations](milestone-d.md#development-acceptance-review). Start E only after acceptance.

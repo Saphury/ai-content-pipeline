@@ -224,3 +224,21 @@ Approve or reject each candidate independently. No automatic rejection of siblin
 Development Chromium verified four existing jobs with five outputs at 1280 and 390 pixels, including private PNG decoding, MP4 playback and pending filtering. Existing candidates were left untouched. Isolated PostgreSQL tests cover independent decisions, stale and duplicate actions, reset, access control, CSRF, hidden trials, failures and prompt escaping.
 
 Full development regression passed with 209 tests. Migration check clean. No provider calls or production deployment.
+
+## Development acceptance review
+
+The owner decision remains pending. The latest approved addenda govern prompting and reference selection. Saved templates, libraries, preferred categories and model default prompts remain removed.
+
+| Area | Evidence |
+| --- | --- |
+| Composition and estimates | Separate image and video workspaces, automatic reference selection, editable suggestions, manual prompts, source preview and signed review. A browser edit invalidates the previous review. |
+| Analysis | Earlier live synthetic Gemini still and clip trials passed. Offline coverage includes cache reuse, concurrent requests and failure behavior. The current prompt is composed from observations and creative instructions. |
+| Delivery | Earlier live trials covered both models, multiple masters, clip reference and two candidates. The final read-only check matched byte counts and SHA-256 for all nine private originals. Four workspace jobs produced five outputs and exactly one usage event per job. Four standalone trial outputs were excluded from workspace history. |
+| Spend | Development ledger audit found 15 settled Kie entries, USD 0.850000 for generation and USD 0.002550 for analysis. No open Kie reservations. No additional charge for the final review. |
+| Human review | Owner decisions retain history independently of provider status. The isolated browser flow uses mock provider replies. Existing development decisions were untouched. |
+
+### Carry forward
+
+Keep production generation disabled until consolidated integration and live R2 validation, worker recovery, deployment review and spending checks. Rotate exposed credentials and establish independent backup retention before sensitive or valuable content. Development analysis still uses local clip limits of six seconds and 1 MiB. Verify large deliveries, longer clips, provider retention, real identity consistency and directional motion. The MVP works on one source per batch. Multi-source batching and provider cancellation remain unverified. No automatic paid retries. Direct-import review, processing and exports belong to E.
+
+Final rerun passed 210 tests on fresh PostgreSQL, including the optional Chromium test at desktop image and narrow video widths. Django system checks, migration drift check and JavaScript syntax passed.

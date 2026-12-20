@@ -132,3 +132,14 @@ Use --once for one pass and --job UUID to narrow it to one reviewed batch. Start
 ### D4j generation history
 
 Apply migration 0017 with `uv run --locked --env-file .env python manage.py migrate`. Open Generation history from the development dashboard or either creation workspace. Review job opens one batch. Approve, Reject and Reset append decisions. A conflicting stale submission returns HTTP 409. Refresh the page to see the latest decision. No worker or provider credentials are required for review. Run `uv run --locked --env-file .env python manage.py test tests.test_candidate_review` for isolated decision tests.
+
+### Milestone D browser acceptance
+
+From the development checkout, point PLAYWRIGHT_PYTHON at an existing Python interpreter with Playwright and CHROMIUM_PATH at Chromium. Run the full suite and optional browser check together.
+
+```sh
+PLAYWRIGHT_PYTHON="$(command -v python3)" CHROMIUM_PATH=/usr/bin/chromium \
+  uv run --locked --env-file .env python manage.py test . scripts.accept_generation
+```
+
+The browser test uses disposable PostgreSQL test data, temporary private storage, a loopback Django server and mocked Kie generation and downloads. It exercises prompt suggestion and editing, mandatory re-review, generation, worker restarts, playback, decision changes and filtering. It never needs live credentials. The regular Django suite does not require Playwright.
