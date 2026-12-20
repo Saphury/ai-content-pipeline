@@ -39,7 +39,7 @@ class Workspace(TestCase):
         self.assertEqual([r.version for _, _, r in page.context["refs"]], [2, 1])
         self.assertIn("no-store", page.headers["Cache-Control"])
         stale = ReferenceVersion.objects.get(pose="face", version=1)
-        data = dict(prompt="<script>test</script>", instructions="Sunlight")
+        data = dict(candidates=1, resolution="1K", aspect_ratio="4:5", output_format="PNG", source_role="guide", prompt="<script>test</script>", instructions="Sunlight")
         self.assertEqual(self.client.post(self.path, dict(data, references=[stale.pk])).status_code, 400)
         side = ReferenceVersion.objects.get(pose="side")
         page = self.client.post(self.path, dict(data, references=[side.pk]))
@@ -81,9 +81,50 @@ class Workspace(TestCase):
         self.source.uses.create(profile_id=1, model_name=self.source.profile.name, actor=self.owner,
                                 workflow_id=uuid4(), sequence=1, phase="generate")
         path = f"/create/video/?model=3&source={slide.pk}"
-        page = self.client.post(path, {"prompt": "Move slowly"})
+        page = self.client.post(path, dict(prompt="Move slowly", candidates=1, source_role="guide", resolution="720P", aspect_ratio="9:16", duration=5, audio="On"))
         self.assertContains(page, "Previously used")
         self.assertContains(page, "Carousel slide 2")
         self.assertContains(page, "Draft preview")
         self.assertEqual(SourceUse.objects.count(), 1)
         self.assertFalse(SpendEntry.objects.exists())
+
+    def test_image_estimates_and_invalid_choices(self):
+        params = dict(prompt="Study", candidates=4, resolution="4K", aspect_ratio="4:5",
+                      output_format="PNG", source_role="reference", credits=0)
+        page = self.client.post(self.path, params)
+        self.assertContains(page, "USD 0.48")
+        self.assertContains(page, "96 credits")
+        for change in (dict(candidates=5), dict(candidates=0), dict(resolution="720P"),
+                       dict(aspect_ratio="8:1"), dict(source_role="invalid"), dict(output_format="SVG")):
+            self.assertEqual(self.client.post(self.path, dict(params, **change)).status_code, 400)
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_wan_reference_billing(self):
+        path = self.path.replace("image", "video")
+        clip = self.source.original
+        clip.duration_ms = 4100
+        clip.save()
+        params = dict(prompt="Move", candidates=2, resolution="720P", aspect_ratio="adaptive",
+                      duration=5, audio="Off", source_role="reference")
+        self.assertContains(self.client.post(path, params), "USD 1.60")
+        self.assertContains(self.client.post(path, dict(params, source_role="guide")), "USD 0.80")
+        for seconds in (1, 26, 31):
+            self.assertEqual(self.client.post(path, dict(params, duration=seconds)).status_code, 400)
+        clip.duration_ms = 15001
+        clip.save()
+        self.assertEqual(self.client.post(path, params).status_code, 400)
+        self.assertContains(self.client.post(path, dict(params, source_role="guide")), "USD 0.80")
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_image_limit_includes_source(self):
+        for index in range(8):
+            self.client.post("/models/1/references/", dict(pose="new", label=f"View {index}",
+                previous=0, image=image(picture(size=(70+index, 28)))))
+        keys = list(ReferenceVersion.objects.values_list("pk", flat=True))
+        self.assertEqual(len(keys), 8)
+        params = dict(prompt="Portrait", candidates=1, resolution="2K", aspect_ratio="auto",
+                      output_format="JPG", source_role="reference", references=keys)
+        self.assertContains(self.client.post(self.path, params), "up to 8 images", status_code=400)
+        self.assertContains(self.client.post(self.path, dict(params, source_role="guide")), "USD 0.09")

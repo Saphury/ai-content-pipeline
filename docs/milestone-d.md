@@ -29,3 +29,17 @@ Consolidate live R2, recovery and provider integration validation before deploym
 Local development logins now last up to seven days with browser-close cookies. Existing sessions keep their original expiry. Production remains at eight hours maximum and 30 minutes idle. Chromium verified separate source and master sample controls without saving test uploads. All 159 tests passed after the change.
 
 Next proposed increment is D2 configuration and candidate count review, with provider capabilities checked before exposing settings. No generation submission or publishing in D1.
+
+## D2 · Configuration and estimates
+
+Owner authorized continuing after D1 draft checks. Local review remains temporary. No generation, publishing, provider authentication, budget reservation, usage update or deployment. The source defaults to prompt guidance only. Selecting reference includes it in the planned model inputs alongside checked masters. No automatic analysis occurs.
+
+- [Nano Banana Pro parameters](https://docs.kie.ai/market/google/pro-image-to-image.md) and [image pricing](https://kie.ai/nano-banana-pro). Plan 1K or 2K at 18 credits and 4K at 24 credits per image. Eight images maximum including the source if included. Explicit PNG or JPG and documented ratios.
+- [Wan 3.0 parameters](https://docs.kie.ai/market/wan/3-0-video.md) and [standard video pricing](https://kie.ai/wan3.0-video). Fixed 2–30 seconds, audio on or off, documented ratios and up to ten images. 480P, 720P and 1080P cost respectively 8, 16 and 32 credits per second. One optional reference clip of 1–15 seconds. Combined duration at most 30 seconds. Round reference duration up to a whole second for conservative planning. No automatic duration or Prime pricing.
+- Use [published list prices](https://kie.ai/pricing) at USD 0.005 per credit. Multiply by 1–4 candidates, treating each as an independent output. Ignore posted prices. This snapshot excludes analysis, retries and account-specific pricing. Recheck rates, input formats, transparency, dimensions, size, reference mode compatibility, billing precision and full media eligibility before enabling any submission. Local review is not a provider eligibility guarantee.
+
+### D2 acceptance
+
+Choose any source and enter a prompt. Review four 4K images for USD 0.48. In Video keep guidance only and review two five-second 720P outputs for USD 0.80. A four-second reference clip included with those settings increases the estimate to USD 1.44. Changing settings invalidates the prior review. No credit purchase is required.
+
+162 offline tests passed on PostgreSQL. Chromium verified default and edited estimates, reset and layout at 1280 pixels for images and 390 pixels for video. Live provider behavior remains untested. Owner review pending.

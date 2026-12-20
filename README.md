@@ -104,3 +104,5 @@ For [C5e carousel and date review](docs/milestone-c.md#c5e-carousel-and-date-rev
 ## D1 development workspaces
 
 With the existing development server running, open /create/image/ or /create/video/. No new configuration. Run `uv run --locked --env-file .env python manage.py test tests.test_generation` for focused checks. See [D1 acceptance](docs/milestone-d.md#acceptance).
+
+[D2 cost review](docs/milestone-d.md#d2-acceptance) uses the same workspaces and focused test command as D1. No provider key or new database migration is required.

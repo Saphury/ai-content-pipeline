@@ -10,6 +10,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from profiles.models import Pose, Profile, ReferenceVersion
 from .models import Source
+from .output_options import Composition
 
 
 class ModelChoice(forms.ModelChoiceField):
@@ -38,13 +39,6 @@ class Inputs(forms.Form):
             children=Count("slides")).order_by("-original__created_at")
 
 
-class Composition(forms.Form):
-    references = forms.MultipleChoiceField(required=False)
-    prompt = forms.CharField(max_length=10000, label="Manual prompt", widget=forms.Textarea(attrs={"rows": 5}))
-    instructions = forms.CharField(required=False, max_length=3000, label="Creative instructions (optional)",
-                                   widget=forms.Textarea(attrs={"rows": 3}))
-
-
 @sensitive_post_parameters("prompt", "instructions")
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -62,14 +56,12 @@ def workspace(request, video=False):
             original__state="ready").order_by("pose", "-version").distinct("pose")
         labels = dict(Pose.choices)
         refs = [(str(r.pk), labels.get(r.pose, r.pose.removeprefix("extra:")), r) for r in latest]
-        keys = [key for key, _, _ in refs]
-        form = Composition(request.POST if reviewing else None, initial={"references": keys})
-        form.fields["references"].choices = [(key, label) for key, label, _ in refs]
+        form = Composition(request.POST if reviewing else None, video=video, source=source, refs=refs)
         selected = form["references"].value() or []
         ctx.update(model=model, source=source, refs=refs, selected=selected, form=form,
                    used=(source.cover or source).uses.filter(workflow_id__isnull=False).exists())
         if form.is_valid():
-            ctx.update(review=form.cleaned_data, chosen=[label for key, label, _ in refs if key in selected])
+            ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=[label for key, label, _ in refs if key in selected])
         elif reviewing:
             status = 400
     elif inputs.is_bound:

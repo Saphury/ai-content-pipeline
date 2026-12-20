@@ -3,7 +3,7 @@
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a></nav>
 <section class="reference-heading">
-  <div class="label">D1 · {{ engine }}</div>
+  <div class="label">D2 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
   <p>Local preview only. Nothing is generated, sent to Kie.ai or charged.</p>
 </section>
@@ -48,15 +48,31 @@
 </section>
 </div>
 <section class="services editor">
+  <h2>Output settings</h2>
+  <div class="output-options">
+    {{ form.candidates.as_field_group }}{{ form.source_role.as_field_group }}
+    {{ form.resolution.as_field_group }}{{ form.aspect_ratio.as_field_group }}
+    {% if video %}{{ form.duration.as_field_group }}{{ form.audio.as_field_group }}{% else %}{{ form.output_format.as_field_group }}{% endif %}
+  </div>
+  <p>Guidance keeps the source out of the planned inputs. Selected masters are included either way.</p>
+  {% if video %}<p>Wan bills output and reference seconds for each candidate. Reference clips must be 1–15 seconds. Combined limit 30 seconds.</p>{% endif %}
+</section>
+<section class="services editor">
   <h2>Prompt for this source</h2>
   {{ form.prompt.as_field_group }}{{ form.instructions.as_field_group }}
   <p>Drafts are temporary. Review again after editing.</p>
   <button class="submit">Review draft</button>
 </section>
 <div id="review" aria-live="polite">
+{% if form.errors %}<section class="services editor" role="alert">Check your draft above. {{ form.non_field_errors }}</section>{% endif %}
 {% if review %}
 <section class="services editor">
   <h2>Draft preview · {{ engine }}</h2>
+  <h3>Estimated generation cost · USD {{ estimate.usd|floatformat:2 }}</h3>
+  <p>{{ review.candidates }} × {{ estimate.unit }} credits = {{ estimate.credits }} credits</p>
+  <p>{{ review.resolution }} · {{ review.aspect_ratio }} · {% if video %}{{ review.duration }}s output + {{ estimate.reference_seconds }}s reference at {{ estimate.rate }} credits/s · Audio {{ review.audio }}{% else %}{{ review.output_format }}{% endif %}</p>
+  <p>Source use · {% if review.source_role == "reference" %}Include as a reference{% else %}Prompt guidance only{% endif %}</p>
+  <p>Kie.ai list estimate only. Excludes analysis and retries.{% if video %} Reference seconds round up for planning.{% endif %}</p>
   <p>Review is the final step in this version. You can edit the draft above. Generation and publishing are not connected yet.</p>
   <p>{{ model.name }} · Source #{{ source.pk }} · References {% for label in chosen %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
   <h3>Manual prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>

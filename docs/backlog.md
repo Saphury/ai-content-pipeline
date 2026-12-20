@@ -59,3 +59,5 @@ Owner confirmed C5f direct collection links and C5g reference profiles at a0b18e
 [Milestone C development review](milestone-c.md#milestone-c-development-acceptance-review) ready for owner acceptance. All 155 offline tests and disposable recovery passed. Keep outstanding live checks in the review open.
 
 Milestone C formally accepted. [D1 local composition](milestone-d.md) approved for development. Carry open C checks forward to predeployment validation. No paid generation or analysis.
+
+[D2 configuration and estimates](milestone-d.md#d2-acceptance) ready for development review. Next proposed step is a local source-analysis and editable prompting workflow with cache reuse tests before any paid integration.
