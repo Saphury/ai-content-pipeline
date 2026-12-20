@@ -110,3 +110,11 @@ With the existing development server running, open /create/image/ or /create/vid
 D3b development requires `uv run --locked --env-file .env python manage.py migrate` for migration 0013. Run `uv run --locked --env-file .env python manage.py test tests.test_analysis tests.test_generation`. No provider credentials required.
 
 For the development [offline generation queue](docs/milestone-d.md#d4a-durable-offline-queue), run `uv run --locked --env-file .env python manage.py migrate`, review an image or video draft, choose Queue offline check, then run `uv run --locked --env-file .env python manage.py check_generation_queue` once per job. Refresh the creation workspace to see recent checks.
+
+### D4 private development previews
+
+Run `uv run --locked --env-file .env python manage.py migrate` locally. For development databases with successful text-only trials and their original private files, index them once using
+```sh
+uv run --locked --env-file .env python manage.py shell -c 'from accounts.models import User; from scripts.image_trial import register_trial; owner = User.objects.get(is_owner=True); register_trial(owner); register_trial(owner, video=True)'
+```
+This reads local files only. Missing or invalid originals require investigation. Never repeat a paid submission to restore a missing file. Run `uv run --locked --env-file .env python manage.py test tests.test_image_trial` for offline checks.

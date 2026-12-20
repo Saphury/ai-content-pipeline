@@ -65,3 +65,33 @@ class Trial(TransactionTestCase):
         self.opener.return_value.open.return_value = BytesIO(sample_clip())
         self.assertEqual(trial.poll(video=True), ("success", (480, 270, 4000)))
         self.assertEqual(SpendEntry.objects.get(job=trial.VIDEO_JOB).actual, Decimal(".08"))
+
+    def test_private_trial_preview(self):
+        from accounts.models import User
+        from media_assets.models import GenerationOutput, SourceUse
+        self.test_resume()
+        owner = User.objects.create_user("owner", is_owner=True)
+        other = User.objects.create_user("staff", is_staff=True)
+        output, created = trial.register_trial(owner)
+        self.assertTrue(created)
+        self.assertFalse(trial.register_trial(owner)[1])
+        url = f"/create/output/{output.pk}/"
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(owner)
+        response = self.client.get(url)
+        self.assertEqual(response.content, trial.private_store().read(trial.KEY))
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertContains(self.client.get("/create/image/"), url)
+        self.assertNotContains(self.client.get("/create/video/"), url)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        with self.settings(PRODUCTION=True):
+            from media_assets.outputs import visible_outputs
+            self.assertFalse(visible_outputs(owner).exists())
+        GenerationOutput.objects.update(sha256="0"*64)
+        self.assertEqual(self.client.get(url).status_code, 503)
+        GenerationOutput.objects.update(owner=other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertFalse(SourceUse.objects.exists())
+        self.assertEqual(self.api.call_count, 4)

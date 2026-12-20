@@ -11,6 +11,23 @@
   <a href="/create/image/" {% if not video %}aria-current="page"{% endif %}>Image</a>
   <a href="/create/video/" {% if video %}aria-current="page"{% endif %}>Video</a>
 </nav>
+{% if outputs %}
+<section class="services editor">
+  <h2>Recent outputs</h2>
+  {% for output in outputs %}
+  <details>
+    <summary>{% if not output.generation_id %}Development trial · {% endif %}{{ output.spend.created_at }} · {{ output.width }} × {{ output.height }}{% if output.spend.actual != None %} · USD {{ output.spend.actual|floatformat:2 }}{% endif %}</summary>
+    {% url 'output_preview' output.pk as media_url %}
+    {% if video %}
+      <video controls playsinline preload="none" width="240" src="{{ media_url }}"></video>
+    {% else %}
+      <img loading="lazy" width="240" src="{{ media_url }}" alt="Generated image">
+    {% endif %}
+    <p>{{ output.prompt|linebreaksbr }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
 {% if not model %}
 <form class="services editor compose" method="get">
   <h2>Choose your inputs</h2>

@@ -162,3 +162,18 @@ class GenerationJob(models.Model):
     status = models.CharField(max_length=16, default="queued")
     created_at = models.DateTimeField(auto_now_add=True)
     finished_at = models.DateTimeField(null=True)
+
+
+class GenerationOutput(models.Model):
+    """One private original per billed candidate. Trials have no source job."""
+    spend = models.OneToOneField(SpendEntry, primary_key=True, on_delete=models.PROTECT)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    generation = models.ForeignKey(GenerationJob, null=True, on_delete=models.PROTECT)
+    prompt = models.TextField()
+    sha256 = models.CharField(max_length=64)
+    content_type = models.CharField(max_length=32)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    duration_ms = models.PositiveIntegerField(null=True)
+    byte_size = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)

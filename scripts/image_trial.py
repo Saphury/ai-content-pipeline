@@ -130,3 +130,30 @@ def poll(*, video=False):
         return state, None
     url, = json.loads(result["resultJson"])["resultUrls"]
     return state, retrieve(url, video=video)
+
+
+def register_trial(owner, *, video=False):
+    """Index already verified local trial bytes without contacting Kie."""
+    from hashlib import sha256
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from media_assets.models import GenerationOutput
+    from media_assets.videos import inspect_video
+
+    store = private_store()
+    if settings.PRODUCTION or not isinstance(store, LocalStore) or not owner.is_owner:
+        raise SpendBlocked("Development owner required.")
+    entry = SpendEntry.objects.get(pk=VIDEO_JOB if video else JOB, provider="Kie.ai",
+                                   model_name=VIDEO_MODEL if video else MODEL,
+                                   endpoint="createTask", result="succeeded")
+    data = store.read("media/" + entry.pk.hex)
+    prompt = PROMPT
+    ms = None
+    if video:
+        _, _, _, w, h, ms = inspect_video(SimpleUploadedFile("trial.mp4", data, "video/mp4"))
+        prompt += " The boat drifts gently right. Locked camera. Soft water sounds."
+    else:
+        w, h = png_size(data)
+    return GenerationOutput.objects.get_or_create(
+        spend=entry, owner=owner, sha256=sha256(data).hexdigest(),
+        defaults=dict(prompt=prompt, content_type="video/mp4" if video else "image/png",
+                      width=w, height=h, duration_ms=ms, byte_size=len(data)))

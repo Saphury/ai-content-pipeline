@@ -105,4 +105,8 @@ def workspace(request, video=False):
     ctx["recent_jobs"] = GenerationJob.objects.filter(
         source__original__owner=request.user, dry_run=True, snapshot__engine=ctx["engine"]
     ).order_by("-created_at")[:5]
+    from .outputs import visible_outputs
+    ctx["outputs"] = visible_outputs(request.user).filter(
+        content_type="video/mp4" if video else "image/png"
+    ).order_by("-spend__created_at")[:5]
     return render(request, "generation.html", ctx, status=status)

@@ -1,3 +1,4 @@
+from media_assets.outputs import preview as output_preview
 from media_assets.generation import workspace as generation_workspace
 from profiles.saved_accounts import saved_accounts
 from media_assets.highlights import video as highlight_video
@@ -18,6 +19,7 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    path("create/output/<uuid:pk>/", output_preview, name="output_preview"),
     path("create/image/", generation_workspace, name="create_image"),
     path("create/video/", generation_workspace, {"video": True}, name="create_video"),
     path("sources/stories/", stories, name="stories"),

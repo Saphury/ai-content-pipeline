@@ -171,3 +171,9 @@ The same trial module now supports a distinct fixed Wan task with video=True. Th
 ## D4d live video trial — passed in development
 
 One authorized text-only Wan 3.0 generation, no retries. The 16-credit balance decrease matched the $0.08 ledger charge. Verified 1,153,271 bytes by private local readback (mode 0600). FFprobe measured 480 × 854 H.264, 60 frames at 30 fps (2.000 s), AAC 44.1 kHz (2.020 s). FFmpeg measured non-silent audio (-26.7 dB mean). Four sampled frames showed the red paper boat drifting right. Audio fidelity was not evaluated. All 193 PostgreSQL tests passed. Reference inputs, live R2 and production remain untested here.
+
+## D4e private previews — development
+
+Migration 0015 associates a verified original with its owner, spend record, prompt, dimensions, size and digest. The two synthetic trials have no source or generation job. Recent outputs in each creation workspace show the matching format. Production access disabled. Preview verifies the stored bytes and supports MP4 byte ranges. No source usage or provider calls during indexing or playback.
+
+Passed 194 PostgreSQL tests. Chromium decoded the existing PNG at desktop width and started the MP4 at mobile width, with no horizontal overflow. Anonymous, non-owner, mismatched ownership and checksum failures tested. Reference upload, live R2 and submission from the workspace remain pending.
