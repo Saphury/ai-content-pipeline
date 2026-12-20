@@ -81,3 +81,7 @@ Candidate only. The [Kie listing](https://kie.ai/gemini-3-8-flash) quotes USD 0.
 The offline builder accepts no external media. Run tests.test_analysis.TrialPreflight with the D3c command. Live validation pending separate approval and isolated credentials. Scope is one chat request, no tools or retries. Check for a red circle left of a blue square on white, completion, reported credits and agreement with account billing. No production connection or automatic fallback.
 
 Development PostgreSQL suite passed all 174 offline tests, including synthetic request and illustrative price checks.
+
+Owner authorized one synthetic still request from existing Kie.ai credits. The development-only script scripts/gemini_still_trial.py checks remaining credits first, requires at least two credits and records a one-cent reservation under a fixed job ID on local PostgreSQL. It submits once, disallows redirects and compares reported credits with the balance change. Balance changes may include unrelated account activity or delayed settlement. Any unclear submission retains its hold. Never repeat against a replacement database or change the ID to retry. No automatic execution or UI connection. Keep the temporary key outside Git and remove after use. Test with tests.test_analysis.OneStillTrial using mock balances and response.
+
+All 175 development tests passed offline. Live trial pending temporary development key.

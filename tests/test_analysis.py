@@ -192,3 +192,22 @@ class TrialPreflight(SimpleTestCase):
         self.assertEqual(illustrative_usd(1000, 200), Decimal(".000450"))
         with self.assertRaises(ValueError):
             illustrative_usd(-1, 200)
+
+
+class OneStillTrial(TransactionTestCase):
+    def test_once(self):
+        from scripts.gemini_still_trial import run
+        from media_assets.spending import SpendBlocked
+        with self.settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2"), patch(
+                "scripts.gemini_still_trial.build_opener") as factory:
+            send = factory.return_value.open
+            send.side_effect = [
+                BytesIO(b'{"code":200,"data":10}'),
+                BytesIO(b'data: {"candidates":[{"content":{"parts":[{"text":"red circle"}]},"finishReason":"STOP"}]}\n'
+                        b'data: {"usageMetadata":{"totalTokenCount":100},"credits_consumed":0.1}\ndata: [DONE]'),
+                BytesIO(b'{"code":200,"data":9.9}')]
+            self.assertEqual(run("fixture"), ("red circle", Decimal("0.1"), Decimal("0.1")))
+            with self.assertRaises(SpendBlocked):
+                run("fixture")
+            self.assertEqual([c.args[0].get_method() for c in send.call_args_list], ["GET", "POST", "GET"])
+            self.assertEqual(SpendEntry.objects.get().actual, Decimal(".0005"))
