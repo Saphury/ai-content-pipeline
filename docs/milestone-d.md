@@ -73,3 +73,11 @@ The ledger checks global limits and separate Kie daily and monthly allowances un
 Next validate live terms and enforceable bounds before a separately approved single synthetic still trial. Video, audio, production storage and real provider billing remain untested.
 
 Passed in development on fresh PostgreSQL test databases. All 172 offline tests passed, including concurrent dispatch, cache reuse, timeout, incomplete streaming, spending limits, overrun and cache write failure after confirmed billing. Confirmed bills survive failed cache writes and block resubmission. Process restart was not separately exercised in this step.
+
+## D3d synthetic still preflight
+
+Candidate only. The [Kie listing](https://kie.ai/gemini-3-8-flash) quotes USD 0.225 and 1.125 per million input and output tokens respectively. For example 1,000 input and 200 output tokens cost USD 0.00045 at those rates. Actual image tokenization, reasoning charges and rounding remain unverified. The [native schema](https://docs.kie.ai/market/gemini/gemini-3-8-flash.md) documents low thinking and inline JPEG. No per-call dollar cap was evident. A word request and a local reservation cannot enforce an upstream ceiling.
+
+The offline builder accepts no external media. Run tests.test_analysis.TrialPreflight with the D3c command. Live validation pending separate approval and isolated credentials. Scope is one chat request, no tools or retries. Check for a red circle left of a blue square on white, completion, reported credits and agreement with account billing. No production connection or automatic fallback.
+
+Development PostgreSQL suite passed all 174 offline tests, including synthetic request and illustrative price checks.

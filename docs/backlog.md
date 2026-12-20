@@ -67,3 +67,5 @@ D2 estimates confirmed. [D3a offline review](milestone-d.md#d3a-offline-prompt-a
 D3a confirmed. [D3b offline checks](milestone-d.md) passed. Next implement and test metered analysis safeguards offline before requesting a live trial.
 
 [D3c](milestone-d.md#d3c-offline-spending-checks) adds offline duplicate and expenditure checks. Routine validation is automated. Keep live analysis disabled pending verified pricing, bounded trial approval and isolated credentials.
+
+D3d synthetic preflight prepared. Live still analysis and billing verification await owner approval. No model commitment.

@@ -167,3 +167,28 @@ class AnalysisSpend(TransactionTestCase):
         self.assertEqual(SpendEntry.objects.get().actual, Decimal(".00005"))
         with self.assertRaisesRegex(SpendBlocked, "already recorded"):
             self.submit(self.fail)
+
+
+class TrialPreflight(SimpleTestCase):
+    def test_synthetic_only(self):
+        from base64 import b64decode
+        from media_assets.gemini_trial import trial_request
+        endpoint, body = trial_request()
+        self.assertTrue(endpoint.startswith("https://api.kie.ai/gemini/"))
+        self.assertEqual(set(body), {"contents", "stream", "generationConfig"})
+        self.assertEqual(body["generationConfig"]["thinkingConfig"],
+                         {"includeThoughts": False, "thinkingLevel": "low"})
+        content, = body["contents"]
+        prompt, part = content["parts"]
+        self.assertIn("50 words", prompt["text"])
+        with Image.open(BytesIO(b64decode(part["inline_data"]["data"], validate=True))) as preview:
+            self.assertEqual(preview.size, (256, 192))
+            self.assertFalse(preview.getexif())
+            self.assertGreater(preview.getpixel((70, 96))[0], 240)
+            self.assertGreater(preview.getpixel((185, 96))[2], 240)
+
+    def test_illustration(self):
+        from media_assets.gemini_trial import illustrative_usd
+        self.assertEqual(illustrative_usd(1000, 200), Decimal(".000450"))
+        with self.assertRaises(ValueError):
+            illustrative_usd(-1, 200)
