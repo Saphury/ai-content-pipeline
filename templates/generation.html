@@ -3,7 +3,7 @@
 {% block content %}
 <nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a></nav>
 <section class="reference-heading">
-  <div class="label">D2 · {{ engine }}</div>
+  <div class="label">D3 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
   <p>Local preview only. Nothing is generated, sent to Kie.ai or charged.</p>
 </section>
@@ -50,16 +50,27 @@
 <section class="services editor">
   <h2>Output settings</h2>
   <div class="output-options">
-    {{ form.candidates.as_field_group }}{{ form.source_role.as_field_group }}
-    {{ form.resolution.as_field_group }}{{ form.aspect_ratio.as_field_group }}
-    {% if video %}{{ form.duration.as_field_group }}{{ form.audio.as_field_group }}{% else %}{{ form.output_format.as_field_group }}{% endif %}
+    <div>{{ form.candidates.as_field_group }}</div><div>{{ form.source_role.as_field_group }}</div>
+    <div>{{ form.resolution.as_field_group }}</div><div>{{ form.aspect_ratio.as_field_group }}</div>
+    {% if video %}<div>{{ form.duration.as_field_group }}</div><div>{{ form.audio.as_field_group }}</div>{% else %}<div>{{ form.output_format.as_field_group }}</div>{% endif %}
   </div>
   <p>Guidance keeps the source out of the planned inputs. Selected masters are included either way.</p>
   {% if video %}<p>Wan bills output and reference seconds for each candidate. Reference clips must be 1–15 seconds. Combined limit 30 seconds.</p>{% endif %}
 </section>
 <section class="services editor">
   <h2>Prompt for this source</h2>
-  {{ form.prompt.as_field_group }}{{ form.instructions.as_field_group }}
+  {{ form.instructions.as_field_group }}
+  <p>Offline helper · Uses framing and colors from the image or first video frame. Add subject, scene and action details yourself. No Gemini calls.</p>
+  <button type="submit" class="signout" name="action" value="assist" formnovalidate formaction="#helper">Suggest prompt</button>
+  <div id="helper" aria-live="polite">
+    {% if facts %}
+    <p>{{ facts.description }} · {{ facts.palette }} · {% if reused %}Reused analysis{% else %}New analysis{% endif %}</p>
+    <p id="suggestion">{{ proposal }}</p>
+    <button type="button" class="signout" id="use-suggestion" hidden>Use suggestion{% if form.prompt.value %} instead of current prompt{% endif %}</button>
+    {% endif %}
+    {% if form.errors %}<p role="alert">Check the highlighted fields and messages below.</p>{% endif %}
+  </div>
+  {{ form.prompt.as_field_group }}
   <p>Drafts are temporary. Review again after editing.</p>
   <button class="submit">Review draft</button>
 </section>
@@ -75,7 +86,7 @@
   <p>Kie.ai list estimate only. Excludes analysis and retries.{% if video %} Reference seconds round up for planning.{% endif %}</p>
   <p>Review is the final step in this version. You can edit the draft above. Generation and publishing are not connected yet.</p>
   <p>{{ model.name }} · Source #{{ source.pk }} · References {% for label in chosen %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
-  <h3>Manual prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>
+  <h3>Final prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>
   {% if review.instructions %}<h3>Creative instructions</h3><p>{{ review.instructions|linebreaksbr }}</p>{% endif %}
 </section>
 {% endif %}

@@ -128,3 +128,38 @@ class Workspace(TestCase):
                       output_format="JPG", source_role="reference", references=keys)
         self.assertContains(self.client.post(self.path, params), "up to 8 images", status_code=400)
         self.assertContains(self.client.post(self.path, dict(params, source_role="guide")), "USD 0.09")
+
+    def test_local_assistance_reuses_facts_without_replacing_prompt(self):
+        from django.core.cache import cache
+        from unittest.mock import patch
+        cache.clear()
+        params = dict(action="assist", candidates=1, resolution="1K", aspect_ratio="9:16",
+                      output_format="PNG", source_role="guide", prompt="Existing text",
+                      instructions="Evening sun")
+        first = self.client.post(self.path, params)
+        self.assertContains(first, "New analysis")
+        self.assertIn("Evening sun", first.context["proposal"])
+        self.assertEqual(first.context["form"]["prompt"].value(), "Existing text")
+        with patch("media_assets.assistance.fetch_image") as read:
+            other = self.client.post(self.path.replace("model=1", "model=3"),
+                                     dict(params, instructions="Moonlight", prompt=""))
+            self.assertContains(other, "Reused analysis")
+            self.assertIn("Moonlight", other.context["proposal"])
+            self.assertNotContains(other, "Evening sun")
+            read.assert_not_called()
+        self.assertFalse(SourceUse.objects.exists())
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_local_clip_assistance(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import sample_clip
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
+        clip = Source.objects.get(original__duration_ms=4000)
+        page = self.client.post(f"/create/video/?model=1&source={clip.pk}", dict(
+            action="assist", candidates=1, source_role="reference", resolution="720P",
+            aspect_ratio="9:16", duration=5, audio="Off"))
+        self.assertContains(page, "first frame")
+        self.assertIn("5-second video", page.context["proposal"])
+        self.assertFalse(SourceUse.objects.exists())
+        self.assertFalse(SpendEntry.objects.exists())

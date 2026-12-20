@@ -323,3 +323,5 @@ body:has(.discovery-player.expanded) { overflow:hidden }
 .compose a.sample-help { display:inline; font-size:inherit }
 .output-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:0 16px }
 .output-options > div { min-width:0 }
+#suggestion { white-space:pre-line; padding:14px; background:#eff4f2; border-radius:8px }
+#helper { overflow-wrap:anywhere; scroll-margin-top:20px }

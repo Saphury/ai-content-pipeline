@@ -43,3 +43,13 @@ Owner authorized continuing after D1 draft checks. Local review remains temporar
 Choose any source and enter a prompt. Review four 4K images for USD 0.48. In Video keep guidance only and review two five-second 720P outputs for USD 0.80. A four-second reference clip included with those settings increases the estimate to USD 1.44. Changing settings invalidates the prior review. No credit purchase is required.
 
 162 offline tests passed on PostgreSQL. Chromium verified default and edited estimates, reset and layout at 1280 pixels for images and 390 pixels for video. Live provider behavior remains untested. Owner review pending.
+
+## D3a Offline prompt assistance
+
+Owner confirmed both D2 estimates. Group each output control with its label. Default to 9:16 in both workspaces. Keep resolution independent. Defer visual redesign and consolidate owner review.
+
+Suggest prompt reads verified private media locally. Pillow samples an image or FFmpeg extracts a bounded first frame. Cache only technical observations for one hour in the local process, scoped by owner, fingerprint, sampling configuration and revision. Prompt assembly applies current controls, reference labels and creative changes separately. Use suggestion explicitly replaces the editable text. Review stays local. No provider, persistent prompts, job creation, spending or usage updates.
+
+This trial cannot identify scenes, actions or audio. It does not exercise Gemini or guarantee that paid calls are deduplicated. Next validate Kie.ai Gemini input and price documentation and design durable analysis reuse with concurrent request protection before any paid trial.
+
+164 PostgreSQL tests passed. Chromium verified both workspaces at 390, 870 and 1280 pixels, label alignment, suggestion adoption, editing and review. Owner spot check can use one existing source in either workspace.

@@ -1,4 +1,6 @@
 """D1 local composition only. No provider, job, storage write or usage event."""
+import subprocess
+
 from django import forms
 from django.conf import settings
 from django.db.models import Count
@@ -9,6 +11,8 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
 
 from profiles.models import Pose, Profile, ReferenceVersion
+from .assistance import observations, suggest
+from .storage import StorageError
 from .models import Source
 from .output_options import Composition
 
@@ -60,8 +64,21 @@ def workspace(request, video=False):
         selected = form["references"].value() or []
         ctx.update(model=model, source=source, refs=refs, selected=selected, form=form,
                    used=(source.cover or source).uses.filter(workflow_id__isnull=False).exists())
+        assisting = reviewing and request.POST.get("action") == "assist"
+        if assisting:
+            form.fields["prompt"].required = False
         if form.is_valid():
-            ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=[label for key, label, _ in refs if key in selected])
+            chosen = [label for key, label, _ in refs if key in selected]
+            if assisting:
+                try:
+                    facts, reused = observations(request.user, source.original)
+                    proposal = suggest(facts, form.cleaned_data, chosen, video, bool(source.original.duration_ms))
+                    ctx.update(facts=facts, reused=reused, proposal=proposal)
+                except (StorageError, OSError, ValueError, subprocess.SubprocessError):
+                    form.add_error(None, "Source analysis unavailable. Try a manual prompt.")
+                    status = 400
+            else:
+                ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=chosen)
         elif reviewing:
             status = 400
     elif inputs.is_bound:

@@ -256,3 +256,16 @@ if (composition) {
     composition.querySelector("#review").hidden = true;
   });
 }
+
+const useSuggestion = document.querySelector("#use-suggestion");
+if (useSuggestion) {
+  const promptField = document.querySelector("#id_prompt");
+  useSuggestion.hidden = false;
+  useSuggestion.addEventListener("click", () => {
+    promptField.value = document.querySelector("#suggestion").textContent;
+    promptField.focus();
+  });
+  composition.addEventListener("input", event => {
+    if (event.target !== promptField) document.querySelector("#helper").hidden = true;
+  });
+}

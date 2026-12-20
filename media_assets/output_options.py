@@ -15,7 +15,7 @@ def options(values, initial):
 
 class Composition(forms.Form):
     references = forms.MultipleChoiceField(required=False)
-    prompt = forms.CharField(max_length=10000, label="Manual prompt", widget=forms.Textarea(attrs={"rows": 5}))
+    prompt = forms.CharField(max_length=10000, label="Editable prompt", widget=forms.Textarea(attrs={"rows": 5}))
     instructions = forms.CharField(required=False, max_length=3000, label="Creative instructions (optional)",
                                    widget=forms.Textarea(attrs={"rows": 3}))
     candidates = forms.TypedChoiceField(choices=[(n, n) for n in range(1, 5)], initial=1, coerce=int)
@@ -34,7 +34,7 @@ class Composition(forms.Form):
                                                            label="Output seconds"),
                                audio=options(("On", "Off"), "On"))
         else:
-            self.fields.update(resolution=options(IMAGE_RATES, "1K"), aspect_ratio=options(IMAGE_RATIOS, "4:5"),
+            self.fields.update(resolution=options(IMAGE_RATES, "1K"), aspect_ratio=options(IMAGE_RATIOS, "9:16"),
                                output_format=options(("PNG", "JPG"), "PNG"))
 
     def clean(self):
