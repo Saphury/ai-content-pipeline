@@ -55,3 +55,11 @@ Development passed 230 checks on fresh PostgreSQL including simulated fsync fail
 ## E9 — Generated candidates and simultaneous workers
 
 Generated approval now checks the active model, expected byte count and checksum. Missing and damaged candidates remain rejectable. A simulated Kie run in the combined development suite exercised both generated media types through owner review and private download. A video byte range matched the rendered copy, with no additional usage or cost. All 231 checks passed. A separate PostgreSQL concurrency test paused rendering, verified another worker skipped the locked batch and reset the approval before rendering finished. The first worker canceled delivery and exposed no files.
+
+## E10 — Descriptive metadata and provenance
+
+The original policy blocks opaque XMP and IPTC. A narrow JPEG exception now handles simple UTF-8 RDF packets containing only the listed camera, author, date or location fields and single Photoshop IPTC resources limited to recognized byline, software, location and date records. Namespaced rights fields, processing instructions, document types, opaque resources and unsupported structures still block export. Check every JPEG comment, including earlier comments obscured by a later comment. Descriptive fields with recognizable AI or rights markers block removal across images and videos. Detection is conservative, heuristic and format-specific.
+
+**SynthID assessment** — Unsupported and unverified. There is no validated signal removal or verification path in this stack. No change to original media or provenance policy. Ordinary metadata inspection cannot establish the presence or absence of a signal watermark. Platform disclosures remain independent.
+
+Passed 235 checks including the two Chromium workflows, simultaneous workers and a byte-for-byte JPEG comparison after recognized descriptive segments were removed. Django system checks and migration drift checks passed.

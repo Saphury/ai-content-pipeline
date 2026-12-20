@@ -51,3 +51,9 @@ class VideoExport(SimpleTestCase):
             for invalid in (data, b"damaged", b"c2pa"):
                 with self.assertRaises(ExportBlocked):
                     process_video(invalid, "original", "fit")
+
+    def test_disclosure_in_descriptive_field_is_not_silently_removed(self):
+        with TemporaryDirectory() as folder:
+            data = tagged(Path(folder), "-metadata", "description=AIGC disclosure")
+            with self.assertRaises(ExportBlocked):
+                process_video(data, "original", "fit")
