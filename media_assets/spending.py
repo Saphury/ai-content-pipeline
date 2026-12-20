@@ -62,19 +62,29 @@ def reserve_search(job, feed, limit, *, download=False, dated=False):
             rate += 200 if feed == "reels" else 13
         estimate = Decimal(start + rate * limit) / 10000
     hold = max(estimate, Decimal({"tiktok": "0.50", "reels": "0.0073"}.get(feed, "0")))
+    check_budget(job, hold)
+    return SpendEntry.objects.create(job=job, provider="Apify", endpoint=endpoint,
+                                     estimate=estimate, reserved=hold)
+
+
+def check_budget(job, hold, *, provider=None, limits=None):
+    """Caller must insert the reservation within the same transaction."""
     lock_budget()
     if SpendEntry.objects.filter(pk=job).exists():
         raise SpendBlocked("Job already recorded. Check its status.")
     day = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    for since, ceiling in ((day, settings.DAILY_SPEND_USD),
-                           (day.replace(day=1), settings.MONTHLY_SPEND_USD)):
+    for index, (since, ceiling) in enumerate(((day, settings.DAILY_SPEND_USD),
+                                              (day.replace(day=1), settings.MONTHLY_SPEND_USD))):
         # Unsettled jobs carry forward. Attribute confirmed bills to submission time.
         entries = SpendEntry.objects.filter(Q(created_at__gte=since) | Q(actual__isnull=True))
         used = entries.aggregate(total=Sum(Coalesce("actual", "reserved")))["total"] or 0
         if used + hold > amount(ceiling):
             raise SpendBlocked("Insufficient available budget.")
-    return SpendEntry.objects.create(job=job, provider="Apify", endpoint=endpoint,
-                                     estimate=estimate, reserved=hold)
+        if provider:
+            subtotal = entries.filter(provider=provider).aggregate(
+                total=Sum(Coalesce("actual", "reserved")))["total"] or 0
+            if subtotal + hold > amount(limits[index]):
+                raise SpendBlocked("Insufficient provider budget.")
 
 
 @transaction.atomic

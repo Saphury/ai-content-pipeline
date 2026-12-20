@@ -63,3 +63,13 @@ Migration 0013 replaces the one-hour local cache with completed technical observ
 Kie.ai marks [3.5 Flash](https://docs.kie.ai/market/gemini/gemini-3-5-flash.md) deprecated. [3.6 Flash](https://docs.kie.ai/market/gemini/gemini-3-6-flash.md) and [3.8 Flash](https://docs.kie.ai/market/gemini/gemini-3-8-flash.md) document inline JPEG input, streaming content, token counts and credits. The [3.8 listing](https://kie.ai/gemini-3-8-flash) advertises USD 0.225 input and USD 1.125 output per million tokens. Verify multimedia billing separately. No model selected. The offline contract module has no network transport. Test fixtures check JPEG assembly, text extraction, completion, incomplete streams and usage. No real media was sent.
 
 166 offline tests passed including failure rollback, concurrent reuse and invalidation. Chromium verified image and video suggestion, editing and review. No paid duplicate prevention claim. Before any live trial require approval, isolated development credentials, committed spend reservation, durable in-flight identity and reconciliation without automatic retries. Never hold a database lock across a remote call. First validate synthetic stills, then separately verify video, audio and duration support.
+
+## D3c offline spending checks
+
+Run `uv run --locked --env-file .env python manage.py test tests.test_analysis` on development PostgreSQL. The fixture service accepts an authorized still and an injected stream. It has no URL, key, network transport or UI binding. The simulated USD 0.01 reservation and USD 0.005 per credit conversion are test assumptions. Neither guarantees a live price ceiling.
+
+The ledger checks global limits and separate Kie daily and monthly allowances under one lock. Kie defaults to zero. Commit the hold before dispatch. Reuse completed observations by original and configuration. Pending or uncertain jobs block duplicate dispatch even after restart. A new creative direction or destination profile does not create a new analysis identity. Incomplete streams keep their hold. Confirm billing manually before resolving uncertainty. An overrun blocks new Kie work pending review. No automatic retries or source usage changes.
+
+Next validate live terms and enforceable bounds before a separately approved single synthetic still trial. Video, audio, production storage and real provider billing remain untested.
+
+Passed in development on fresh PostgreSQL test databases. All 172 offline tests passed, including concurrent dispatch, cache reuse, timeout, incomplete streaming, spending limits, overrun and cache write failure after confirmed billing. Confirmed bills survive failed cache writes and block resubmission. Process restart was not separately exercised in this step.

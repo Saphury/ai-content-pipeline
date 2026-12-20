@@ -65,3 +65,5 @@ Milestone C formally accepted. [D1 local composition](milestone-d.md) approved f
 D2 estimates confirmed. [D3a offline review](milestone-d.md#d3a-offline-prompt-assistance) underway. Next evaluate Gemini through Kie.ai without spending. Keep owner review short and defer cosmetic refinements.
 
 D3a confirmed. [D3b offline checks](milestone-d.md) passed. Next implement and test metered analysis safeguards offline before requesting a live trial.
+
+[D3c](milestone-d.md#d3c-offline-spending-checks) adds offline duplicate and expenditure checks. Routine validation is automated. Keep live analysis disabled pending verified pricing, bounded trial approval and isolated credentials.

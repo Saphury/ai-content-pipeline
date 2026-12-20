@@ -67,3 +67,103 @@ class AnalysisCache(TransactionTestCase):
         self.assertEqual(SourceAnalysis.objects.count(), 2)
         self.assertFalse(SpendEntry.objects.exists())
         self.assertFalse(SourceUse.objects.exists())
+
+
+class AnalysisSpend(TransactionTestCase):
+    def setUp(self):
+        from media_assets.analysis_spend import simulate
+        self.enterContext(self.settings(
+            PRIVATE_MEDIA_ROOT=Path(self.enterContext(TemporaryDirectory())),
+            DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2",
+            KIE_DAILY_USD=".02", KIE_MONTHLY_USD=".03"))
+        owner = User.objects.create_user("owner", is_owner=True)
+        Profile.objects.get_or_create(pk=1, defaults={"name": "Example"})
+        self.client.force_login(owner)
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual", image=image()))
+        record = Source.objects.get().original
+        self.submit = lambda stream: simulate(owner, record, stream)
+
+    def events(self, request, credits="0.01"):
+        self.assertTrue(connections["default"].get_autocommit())
+        self.assertEqual(SpendEntry.objects.get().result, "pending")
+        return [
+            'data: {"candidates":[{"content":{"parts":[{"text":"sky"}]},"finishReason":"STOP"}]}',
+            'data: {"usageMetadata":{"totalTokenCount":50},"credits_consumed":' + credits + '}',
+            'data: [DONE]',
+        ]
+
+    def test_concurrent(self):
+        from media_assets.spending import SpendBlocked
+        gate = Barrier(2, timeout=5)
+
+        def first(request):
+            gate.wait()
+            gate.wait()
+            return self.events(request)
+
+        def worker():
+            try:
+                return self.submit(first)
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(1) as pool:
+            pending = pool.submit(worker)
+            gate.wait()
+            with self.assertRaisesRegex(SpendBlocked, "already recorded"):
+                self.submit(self.fail)
+            gate.wait()
+            result = pending.result()
+        self.assertEqual(result["description"], "sky")
+        self.assertEqual(self.submit(self.fail), result)
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal(".00005"))
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_unknown(self):
+        from media_assets.spending import SpendBlocked
+        with self.assertRaisesRegex(SpendBlocked, "unresolved"):
+            self.submit(lambda req: self.events(req)[:-1])
+        with self.assertRaisesRegex(SpendBlocked, "already recorded"):
+            self.submit(self.fail)
+        entry = SpendEntry.objects.get()
+        self.assertIsNone(entry.actual)
+        self.assertEqual(entry.result, "unknown")
+        self.assertFalse(SourceAnalysis.objects.exists())
+
+    def test_limits(self):
+        from media_assets.spending import SpendBlocked
+        for key in ("DAILY_SPEND_USD", "MONTHLY_SPEND_USD", "KIE_DAILY_USD", "KIE_MONTHLY_USD"):
+            with self.settings(**{key: 0}), self.assertRaisesRegex(SpendBlocked, "budget"):
+                self.submit(self.fail)
+        with self.settings(PRODUCTION=True), self.assertRaises(SpendBlocked):
+            self.submit(self.fail)
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_overrun(self):
+        from media_assets.spending import SpendBlocked
+        self.submit(lambda req: self.events(req, "3"))
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal(".015"))
+        with patch.object(gemini, "IMAGE_INSTRUCTION", "new"), self.settings(KIE_DAILY_USD=".03"):
+            with self.assertRaisesRegex(SpendBlocked, "overrun"):
+                self.submit(self.fail)
+
+    def test_timeout(self):
+        from media_assets.spending import SpendBlocked
+
+        def timeout(request):
+            raise TimeoutError("private detail")
+
+        with self.assertRaises(SpendBlocked) as error:
+            self.submit(timeout)
+        self.assertNotIn("private detail", str(error.exception))
+        self.assertEqual(SpendEntry.objects.get().result, "unknown")
+
+    def test_cache_write_failure(self):
+        from media_assets.spending import SpendBlocked
+        with patch.object(SourceAnalysis.objects, "create", side_effect=OSError):
+            with self.assertRaisesRegex(SpendBlocked, "Billing recorded"):
+                self.submit(self.events)
+        self.assertFalse(SourceAnalysis.objects.exists())
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal(".00005"))
+        with self.assertRaisesRegex(SpendBlocked, "already recorded"):
+            self.submit(self.fail)
