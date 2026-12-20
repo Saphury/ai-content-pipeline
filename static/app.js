@@ -121,8 +121,8 @@ if (selection && window.DataTransfer) {
     urls = [];
     selection.replaceChildren();
     const files = Array.from(input.files);
-    input.setCustomValidity(files.length > 10 || files.reduce((sum,f) => sum + f.size, 0) > 25*1024*1024
-      ? "Select up to 10 files and 25 MiB total." : "");
+    input.setCustomValidity(files.length > 20 || files.reduce((sum,f) => sum + f.size, 0) > 25*1024*1024
+      ? "Select up to 20 files and 25 MiB total." : "");
     files.slice(0,10).forEach((file,index) => {
       const row = document.createElement("li");
       const name = document.createElement("span");

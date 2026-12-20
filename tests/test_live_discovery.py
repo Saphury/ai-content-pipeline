@@ -88,12 +88,12 @@ class SearchImport(Search, TestCase):
         photo = dict(type="Image", displayUrl="https://a.cdninstagram.com/img",
                      timestamp=timezone.now().isoformat(), ownerUsername="demo", shortCode="one")
         rows = [photo, dict(photo, shortCode="two", type="Sidecar", childPosts=[photo]*2),
-                dict(photo, shortCode="three", type="Sidecar", childPosts=[photo]*12),
+                dict(photo, shortCode="three", type="Sidecar", childPosts=[photo]*21),
                 dict(photo, ownerUsername="other", shortCode="wrong"), photo]
         cache.set(f"account:{job}", (rows, Decimal("0.01")))
         response = self.post(platform="instagram")
         self.assertEqual(response.context["eligible"], 3)
-        self.assertContains(response, "12 slides")
+        self.assertContains(response, "21 slides")
         args = dict(action="select", platform="instagram", profile=1, route="review",
                     ticket=response.context["ticket"])
         self.post(**args, selected=["three"])
@@ -109,7 +109,25 @@ class SearchImport(Search, TestCase):
     @patch("media_assets.account_search.api")
     def test_history_and_access_guards(self, read):
         yesterday = self.today - timedelta(days=1)
-        self.assertContains(self.post(window="custom", start=yesterday, end=yesterday), "must end today")
+        self.assertContains(self.post(platform="instagram", window="custom", start=yesterday, end=yesterday), "ending today")
         self.client.logout()
         self.assertEqual(self.post().status_code, 302)
         read.assert_not_called()
+
+    def test_historical_boundaries_in_eastern_time(self):
+        from datetime import date
+        from media_assets.discovery_live import result_rows
+
+        for day, first, last in [(date(2025, 3, 9), "05", "03"), (date(2025, 11, 2), "04", "04")]:
+            _, body, _ = plan("tiktok", "demo", day, day, 50)
+            start = f"{day}T{first}:00:00Z"
+            end = f"{day + timedelta(days=1)}T{last}:59:59Z"
+            self.assertEqual(body["oldestPostDateUnified"], start)
+            self.assertEqual(body["newestPostDate"], end)
+            records = [dict(authorMeta={"name": "demo"}, id=str(i), createTimeISO=stamp)
+                       for i, stamp in enumerate([f"{day}T03:59:59Z", start, end,
+                                                  f"{day + timedelta(days=1)}T05:00:00Z"])]
+            matches = result_rows(records, dict(self.data, account="demo"), day, day)
+            self.assertEqual([r["id"] for r in matches], ["2", "1"])
+            response = self.post(window="custom", start=day, end=day)
+            self.assertTrue(response.context["confirm"])

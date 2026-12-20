@@ -196,3 +196,14 @@ class SourceTests(TestCase):
         self.assertEqual(b"".join(response.streaming_content), data)
         for size in [(6000, 4001), (6001, 100)]:
             self.assertEqual(self.send(image=image(picture(size=size))).status_code, 400)
+
+    def test_twenty_slide_boundary(self):
+        def files(count):
+            return [image(picture(size=(width, 12))) for width in range(10, 10 + count)]
+
+        self.assertEqual(self.send(mode="carousel", image=files(21)).status_code, 400)
+        self.assertFalse(Source.objects.exists())
+        self.assertRedirects(self.send(mode="carousel", image=files(20)), "/sources/")
+        cover = Source.objects.get(position=1)
+        self.assertEqual(list(cover.slides.order_by("position").values_list("position", flat=True)),
+                         list(range(2, 21)))

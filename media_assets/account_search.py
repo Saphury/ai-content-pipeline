@@ -17,7 +17,9 @@ from .spending import SpendBlocked, reconcile
 
 def plan(platform, account, start, end, limit):
     today = timezone.localdate()
-    if end > today or (platform == "instagram" and end < today):
+    if end > today or (start and start > end):
+        raise SpendBlocked("Choose dates in order ending no later than today.")
+    if platform == "instagram" and end < today:
         raise SpendBlocked("Choose a range ending today. Instagram cannot target an earlier end date efficiently.")
     if limit not in (50, 100, 200, 500, 1000) or platform not in ("instagram", "tiktok"):
         raise SpendBlocked("Unsupported account search.")

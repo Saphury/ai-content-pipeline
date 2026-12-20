@@ -65,20 +65,21 @@ def present(request, rows, platform):
             continue
         if row["kind"] == "Carousel" and isinstance(row["raw"].get("childPosts"), list):
             count = len(row["raw"]["childPosts"])
-            if count > 10:
-                row["blocked"] = f"{count} slides exceed the 10-file limit. No slides were imported."
+            if count > 20:
+                row["blocked"] = f"{count} slides exceed the 20-file limit. No slides were imported."
                 continue
         try:
             row["files"] = assets(row["url"], row["raw"], "")
+            row["slide_count"] = len(row["files"])
         except (ValueError, KeyError, TypeError, AttributeError, InvalidImage):
-            row["blocked"] = "No complete media set within the 10-file limit. Use manual import."
+            row["blocked"] = "No complete media set within the 20-file limit. Use manual import."
 
 
 def selection(request, ctx, rows, platform):
     ids = request.POST.getlist("selected")
     chosen = [row for row in rows if row["id"] in ids and not row.get("blocked") and not row["saved"]]
-    if not chosen or len(chosen) != len(ids) or sum(len(r.get("files", [None])) for r in chosen) > 10:
-        raise InvalidImage("Select distinct available posts with up to 10 files including slides.")
+    if not chosen or len(chosen) != len(ids) or sum(len(r.get("files", [None])) for r in chosen) > 20:
+        raise InvalidImage("Select distinct available posts with up to 20 files including slides.")
     destination = SourceForm(dict(profile=request.POST.get("profile"), route=request.POST.get("route"),
                                   platform=platform))
     ctx.update(destination=destination, selected=ids)
@@ -108,8 +109,6 @@ def account(request, ctx, d, start, end, rank):
     try:
         if settings.PRODUCTION or not os.environ.get("C5_TOKEN_FILE"):
             raise SpendBlocked("Live discovery is off in this environment.")
-        if end != timezone.localdate():
-            raise SpendBlocked("Live searches must end today until historical coverage is verified.")
         platform = d["platform"]
         args = (platform, d["account"], start, end, d["limit"])
         job, _, price = plan(*args)

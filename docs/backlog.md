@@ -39,3 +39,5 @@ D and E must implement [success-only source usage](requirements/AI_Content_Pipel
 6. Recheck private playback, duplicate and automatic usage safeguards, recovery and live R2 before production. Retain manual release control.
 
 C5e account review checkpoint. [Bounded trials](milestone-c.md#c5e-live-account-review) passed for recent metadata, billing and representative thumbnails. Before claiming full discovery coverage verify historical and type-specific retrieval, pinned ordering, metric accuracy, selected live imports, preview playback and expired-link handling. Keep earlier end dates offline until verified. Owner review pending.
+
+Owner accepted the recent TikTok grid and original links. [Carousel and historical checks](milestone-c.md#c5e-carousel-and-date-review) cover the Instagram 12-slide selected import, 20-file capacity and a bounded historical TikTok sample. Retain Instagram historical limitations and verify deeper coverage before promising completeness. Review Highlights provider capabilities next.

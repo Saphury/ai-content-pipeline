@@ -42,7 +42,8 @@ CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "accounts.views.csrf_failure"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
-DATA_UPLOAD_MAX_NUMBER_FIELDS = 20
+# Up to 20 selected sources plus signed search and routing fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 40
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -64,7 +65,7 @@ TEMPLATES = [
 ]
 USE_TZ = True
 TIME_ZONE = "America/New_York"
-DATA_UPLOAD_MAX_NUMBER_FILES = 10
+DATA_UPLOAD_MAX_NUMBER_FILES = 20
 PRODUCTION = os.environ.get("PIPELINE_ENV") == "production"
 if PRODUCTION:
     from .production import production

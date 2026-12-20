@@ -39,7 +39,7 @@
     <p>Base estimate USD {{ estimate|floatformat:4 }} before extras. No provider request.</p>
   {% else %}<h2>Before searching</h2>{% endif %}
   <p>The maximum applies to the account feed. Content type and ranking apply within that sample. A filtered search may return fewer matches than requested. Pinned posts and provider limits can reduce coverage. Rankings cover only the retrieved sample.</p>
-  <p>Live searches must end today. Use offline samples for earlier end dates. Publication dates use Eastern Time.</p>
+  <p>TikTok supports historical date ranges. Instagram live searches must end today. Older posts may be missing from the provider. Publication dates use Eastern Time.</p>
 </section>
 </div>
 {% if ready %}{% include "account_grid.html" %}{% elif discovery %}{% include "sample_results.html" %}{% endif %}

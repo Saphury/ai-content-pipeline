@@ -18,7 +18,7 @@
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {% if form.errors %}<p role="alert" class="ref-error">Check the details below and choose the file again.</p>{% endif %}
-    <label for="image">Original files · 10 maximum, 25 MiB total</label>
+    <label for="image">Original files · 20 maximum, 25 MiB total</label>
     <input type="file" multiple id="image" name="image" accept="image/png,image/jpeg,video/mp4" required>
     {% if not production %}<button type="button" class="ref-sample" id="sample" data-source="{{ page.paginator.count|add:1 }}" hidden>Use sample image</button>{% endif %}
     {% if not production %}<button type="button" id="video-sample" class="ref-sample" hidden>Use sample video</button>{% endif %}

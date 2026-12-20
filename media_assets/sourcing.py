@@ -107,8 +107,8 @@ def import_samples(request, context):
                 context["problem"] = "Choose one or more distinct previews from these results."
             elif destination.is_valid():
                 try:
-                    if sum(len(row["frames"]) for row in rows) > 10:
-                        raise InvalidImage("Select up to 10 files including carousel slides.")
+                    if sum(len(row["frames"]) for row in rows) > 20:
+                        raise InvalidImage("Select up to 20 files including carousel slides.")
                     import_files(request.user, list(sample_files(rows)), destination,
                                  group_sizes=[len(row["frames"]) for row in rows])
                 except InvalidImage as exc:

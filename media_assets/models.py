@@ -84,7 +84,7 @@ class Source(models.Model):
             models.UniqueConstraint(fields=["cover", "position"], name="unique_slide_position"),
             models.CheckConstraint(condition=(
                 models.Q(cover__isnull=True, position=1) |
-                models.Q(cover__isnull=False, position__range=(2, 10))
+                models.Q(cover__isnull=False, position__range=(2, 20))
             ), name="valid_slide_position"),
         ]
 

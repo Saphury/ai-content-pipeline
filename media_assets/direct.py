@@ -65,8 +65,8 @@ def assets(url, row, store):
             if not row.get("isSlideshow") or returned.replace("/video/", "/photo/") != url:
                 raise ValueError
             slides = row["slideshowImageLinks"]
-            if not isinstance(slides, list) or not 1 <= len(slides) <= 10:
-                raise InvalidImage("Use manual import for slideshows outside the 1–10 image limit.")
+            if not isinstance(slides, list) or not 1 <= len(slides) <= 20:
+                raise InvalidImage("Use manual import for slideshows outside the 1–20 image limit.")
             return [(tiktok_image(slide["tiktokLink"]), False) for slide in slides]
         if (returned != url or row.get("isSlideshow") or len(row["mediaUrls"]) != 1
                 or not re.fullmatch("[a-zA-Z0-9]{1,64}", store)):
@@ -80,7 +80,7 @@ def assets(url, row, store):
     if row["shortCode"] != key or ("/reel/" in url and row["type"] != "Video"):
         raise ValueError
     parts = row["childPosts"] if row["type"] == "Sidecar" else [row]
-    if not 1 <= len(parts) <= 10:
+    if not 1 <= len(parts) <= 20:
         raise ValueError
     files = []
     for part in parts:

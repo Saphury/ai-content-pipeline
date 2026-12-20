@@ -44,8 +44,8 @@ class SourceForm(forms.ModelForm):
 
 def import_files(owner, files, form, *, group_sizes=None, group_urls=None):
     carousel = form.cleaned_data["mode"] == "carousel"
-    if not 1 <= len(files) <= 10 or (carousel and len(files) < 2):
-        raise InvalidImage("Choose 1–10 files, or at least two for a carousel.")
+    if not 1 <= len(files) <= 20 or (carousel and len(files) < 2):
+        raise InvalidImage("Choose 1–20 files, or at least two for a carousel.")
     if sum(f.size for f in files) > MAX_VIDEO_BYTES:
         raise InvalidImage("Choose up to 25 MiB in total.")
     if group_sizes is None:
