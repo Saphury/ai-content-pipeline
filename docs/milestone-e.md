@@ -69,3 +69,9 @@ Passed 235 checks including the two Chromium workflows, simultaneous workers and
 Queued batches refresh every five seconds while the export page is visible. Only finished rows replace their queued placeholders. Changing the framing in the meantime does not alter a queued job or reveal the submit button for an unreviewed setting. The refresh link remains available without JavaScript.
 
 Isolated Chromium passed the transition from queued to ready while a separate worker processed the mixed collection. The unsaved aspect selection remained intact. Both previews played or decoded and private downloads matched the export order.
+
+## Development review
+
+All 235 tests passed on the final E11 code with fresh PostgreSQL and isolated Chromium. The E acceptance checks cover approve, reject and reset, direct carousel order, framing choices, original integrity, automatic usage, approved library, worker recovery and private downloads. The restart and restore drill passed on migration 0021. No E provider charges or production changes. Formal owner acceptance is outstanding. Offline handoff tests can continue under the owner's continuous development instruction. No production or external publishing authority is implied.
+
+Keep explicit deletion pending a retention policy. Reject never deletes originals or spend history. Test physical phone playback, supported metadata from real devices, live R2 and worker behavior before rollout. Maintain the earlier credential, independent backup and spending safeguards.

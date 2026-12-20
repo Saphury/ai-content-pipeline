@@ -103,3 +103,5 @@ D4j generated candidate decisions added. For E, include eligible direct imports 
 Milestone D development acceptance checks passed. Owner acceptance pending. See [D validation and remaining limitations](milestone-d.md#development-acceptance-review). Start E only after acceptance.
 
 Owner accepted D. E is active. Keep all production deployment decisions deferred until the owner returns. The one-time D4i spending exception expired. No external spending needed for E development.
+
+[E automated review](milestone-e.md#development-review) passed. Carry forward owner acceptance, rejected-media retention policy, device playback and live storage validation. Keep [publishing preparation](milestone-f.md) simulated. No live account or production actions.

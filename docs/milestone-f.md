@@ -1,0 +1,14 @@
+# Milestone F — Publishing and scheduling
+
+## Development boundary
+
+Use simulated accounts and approved synthetic media for offline checks. No Zernio keys, live account connections, external uploads, scheduling, posting or production changes. Existing model links remain drafts. Reference profiles are bookmarks only. Keep formal owner acceptance separate from automated evidence.
+
+## Provider review
+
+- The [official index](https://docs.zernio.com/llms.txt) recommends API v2 for new work. Use the version-specific schemas. Some general guides still describe v1.
+- [Social pricing](https://docs.zernio.com/pricing/social) lists two free connected accounts. Verify the actual workspace, billing and account count before connecting. No plan changes.
+- [List accounts](https://docs.zernio.com/v2/accounts/list-accounts) uses cursor pagination. Match both profile ID and account ID, Instagram, enabled, active, connected, unrestricted, unparked and no reconnection needed. Keep provider credentials and full account responses out of forms, logs and stored drafts. Trial eligibility requires separate verification.
+- [Start upload](https://docs.zernio.com/v2/media/create-media-upload) and [confirm upload](https://docs.zernio.com/v2/media/complete-media-upload) return a public media URL. Upload only after explicit authorization. The [general guide](https://docs.zernio.com/guides/media-uploads) describes seven-day temporary retention with shorter exceptions. Recheck v2 and the workspace policy before relying on it.
+- [Create post](https://docs.zernio.com/v2/posts/create-post) requires an idempotency key. A past time may publish immediately. Use explicit future instants with UTC offsets, recheck immediately before dispatch and never use publishNow for scheduled work. Reconcile unknown results before any retry. A success can contain warnings. Check all destinations independently.
+- Instagram uses platformOptions with contentType story for Stories. Media decides ordinary Reel, feed photo and carousel. Trial requires trialParams and eligibility. Use manual graduation only in simulations. isAiGenerated covers generated media, independently of caption authorship. Preserve human disclosure review.
