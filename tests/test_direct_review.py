@@ -149,3 +149,48 @@ class DirectReviewTests(TestCase):
         batch.files[0] = batch.files[1]
         batch.save(update_fields=["files"])
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_repaired_retry_preserves_attempt_and_never_duplicates(self):
+        from media_assets.export_worker import run_next
+        batch = self.queue()
+        store = private_store()
+        second = self.root.slides.get(position=2).original
+        original = store.read(second.object_key)
+        store.remove(second.object_key)
+        self.assertEqual(run_next().status, "failed")
+        url = f"/library/direct/{batch.direct_id}/"
+        failed = self.client.get(url).context["batches"][0]
+        retry = dict(ratio="original", framing="fit", retry=failed.retry)
+        store.put(second.object_key, original, second.content_type)
+        self.assertEqual(self.client.post(url, retry).status_code, 302)
+        self.assertEqual(self.client.post(url, retry).status_code, 409)
+        finished = run_next()
+        self.assertEqual(finished.status, "ready")
+        self.assertEqual(len(finished.failures), 1)
+        self.assertIsNone(run_next())
+        self.assertEqual(SourceUse.objects.count(), 1)
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_interruption_before_commit_reuses_verified_private_copies(self):
+        from unittest.mock import patch
+        from media_assets.export_worker import run_next
+        from media_assets.models import MediaExport
+        batch = self.queue()
+        with patch.object(MediaExport, "save", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            run_next()
+        batch.refresh_from_db()
+        self.assertEqual(batch.status, "queued")
+        self.assertEqual(self.client.get(f"/exports/{batch.pk}/1/").status_code, 404)
+        self.assertEqual(run_next().status, "ready")
+        self.assertIsNone(run_next())
+
+    def test_interrupted_write_leaves_no_visible_final_key(self):
+        from unittest.mock import patch
+        from media_assets.storage import StorageError
+        store = private_store()
+        key = "media/" + "a" * 32
+        with patch("media_assets.storage.os.fsync", side_effect=OSError), self.assertRaises(StorageError):
+            store.put(key, b"partial", "image/png")
+        self.assertFalse((store.root / key).exists())
+        store.put(key, b"complete", "image/png")
+        self.assertEqual(store.read(key), b"complete")

@@ -236,6 +236,7 @@ class MediaExport(models.Model):
     status = models.CharField(max_length=16, default="queued")
     reason = models.CharField(max_length=180, blank=True)
     files = models.JSONField(default=list)
+    failures = models.JSONField(default=list)
     created_at = models.DateTimeField(auto_now_add=True)
     finished_at = models.DateTimeField(null=True)
 

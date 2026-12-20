@@ -4,6 +4,7 @@ import re
 from contextlib import closing
 from functools import wraps
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import boto3
 from botocore.config import Config
@@ -49,10 +50,12 @@ class LocalStore:
     def put(self, key, data, content_type):
         path = self.root / key
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with open(path, "xb", opener=lambda p, flags: os.open(p, flags, 0o600)) as stream:
+        # Publish only complete bytes. A collision must never replace a prior object.
+        with NamedTemporaryFile(dir=path.parent, prefix=".writing-") as stream:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
+            os.link(stream.name, path)
 
     @operation
     def read(self, key):

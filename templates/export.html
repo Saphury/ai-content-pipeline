@@ -39,6 +39,14 @@
   <article>
     <h3>{{ batch.ratio|capfirst }}{% if batch.ratio != "original" %} · {{ batch.framing|capfirst }}{% endif %} · {{ batch.status|capfirst }}</h3>
     <p>{{ batch.created_at|date:"M j, Y · g:i A T" }} {{ batch.reason }}</p>
+    {% if batch.retry %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="ratio" value="{{ batch.ratio }}">
+        <input type="hidden" name="framing" value="{{ batch.framing }}">
+        <button class="signout" name="retry" value="{{ batch.retry }}">Retry after repair</button>
+      </form>
+    {% endif %}
     {% if batch.status == "ready" %}
       {% for file in batch.files %}
         {% url 'download_export' batch.pk forloop.counter as file_url %}

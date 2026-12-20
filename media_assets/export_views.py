@@ -85,7 +85,21 @@ def prepare_export(request, kind, pk):
     options = form.cleaned_data
     identity = digest(request.user, kind, pk, assets, options)
     signer = signing.TimestampSigner(salt="export-preview")
+    retry_signer = signing.TimestampSigner(salt="retry-export")
     if submit:
+        if "retry" in request.POST:
+            batch = get_object_or_404(MediaExport, fingerprint=identity, **selector)
+            try:
+                expected = f"{batch.pk}/{len(batch.failures)}"
+                if retry_signer.unsign(request.POST["retry"], max_age=3600) != expected:
+                    raise signing.BadSignature
+            except signing.BadSignature:
+                return HttpResponse("Refresh the export list before retrying.", status=409)
+            changed = MediaExport.objects.filter(pk=batch.pk, status="failed",
+                finished_at=batch.finished_at).update(status="queued", reason="", finished_at=None)
+            if not changed:
+                return HttpResponse("Export status changed. Refresh the list.", status=409)
+            return HttpResponseRedirect(request.path + "?" + urlencode(options) + "#exports")
         try:
             if signer.unsign(request.POST.get("ticket", ""), max_age=3600) != identity:
                 raise signing.BadSignature
@@ -93,10 +107,14 @@ def prepare_export(request, kind, pk):
             return HttpResponse("Refresh the preview before exporting.", status=409)
         MediaExport.objects.get_or_create(fingerprint=identity, defaults={**selector, **options})
         return HttpResponseRedirect(request.path + "?" + urlencode(options) + "#exports")
+    batches = MediaExport.objects.filter(**selector)
+    for batch in batches:
+        if batch.status == "failed":
+            batch.retry = retry_signer.sign(f"{batch.pk}/{len(batch.failures)}")
     return render(request, "export.html", dict(
         profile=profile, assets=assets, form=form, kind=kind, options=options,
         ratio=options["ratio"].replace(":", "/"), ticket=signer.sign(identity),
-        batches=MediaExport.objects.filter(**selector)))
+        batches=batches))
 
 
 

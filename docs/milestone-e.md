@@ -45,3 +45,9 @@ Passed 12 focused development checks, including isolated Chromium playback and i
 ## E7 — Restart and restore
 
 Passed PostgreSQL 17 restart and independent temporary database and file restore. The initial drill expected two simulated usage records after adding a real review event. The corrected fixture uses one simulated prior use and one actual approval. No change to usage accounting. Reversed output order, three file hashes, approval history, anonymous denial and session exclusion passed. See [recovery](recovery.md). This is a disposable development check. Independent production retention remains outstanding.
+
+## E8 — Interrupted export recovery
+
+Migration 0021 keeps a history of failed export attempts with timestamps and safe error summaries. Local writes use a private temporary file on the same filesystem and create the final key using a hard link after synchronization. Existing keys are never replaced. An interrupted worker can resume a queued batch using verified identical copies. After a storage failure, repair the storage problem and choose Retry after repair. Only a fresh, owner-bound failure ticket for the current approval can requeue that batch. A blocked format or revoked approval cannot be retried this way. No provider work is submitted. An abrupt process kill may leave a hidden temporary file. Keep these private and inspect before any manual cleanup.
+
+Development passed 230 checks on fresh PostgreSQL including simulated fsync failure, rollback after derivative writes, duplicate retry and both Chromium scenarios. The disposable restart and restore drill passed again with migration 0021.

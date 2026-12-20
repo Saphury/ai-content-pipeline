@@ -150,7 +150,7 @@ In development run `uv run --locked --env-file .env python manage.py migrate` an
 
 ### E2–E4 approved library and private processing
 
-Use a development database and local media only. Apply migrations through 0020. Run `uv run --locked --env-file .env python manage.py export_worker` alongside the development web process, or add `--once` to consume a single queued export. No provider key, extra service or upload is required. Approved items appear in /library/. Choose Preview and export, review the framing, submit and download the finished copies. Decisions and originals remain separate. See [processing checks](docs/milestone-e.md).
+Use a development database and local media only. Apply migrations through 0021. Run `uv run --locked --env-file .env python manage.py export_worker` alongside the development web process, or add `--once` to consume a single queued export. No provider key, extra service or upload is required. Approved items appear in /library/. Choose Preview and export, review the framing, submit and download the finished copies. Decisions and originals remain separate. See [processing checks](docs/milestone-e.md).
 
 Run all regular tests and the two isolated browser scenarios using Chromium and the existing Playwright interpreter.
 

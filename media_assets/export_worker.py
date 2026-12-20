@@ -1,6 +1,7 @@
 """Process one owner-approved batch at a time, without network services."""
 from hashlib import sha256
 from uuid import uuid5
+from struct import error as StructError
 
 from django.conf import settings
 from django.db import transaction
@@ -67,10 +68,12 @@ def run_next():
         batch.status, batch.reason = "blocked", str(exc)
     except StorageError:
         batch.status, batch.reason = "failed", "Private file verification failed."
-    except (OSError, ValueError, SyntaxError, OverflowError):
+    except (OSError, ValueError, SyntaxError, OverflowError, StructError, TypeError):
         batch.status, batch.reason = "failed", INVALID
     else:
         batch.status = "ready"
     batch.finished_at = timezone.now()
-    batch.save(update_fields=["status", "reason", "files", "finished_at"])
+    if batch.status == "failed":
+        batch.failures.append({"at": batch.finished_at.isoformat(), "reason": batch.reason})
+    batch.save(update_fields=["status", "reason", "files", "finished_at", "failures"])
     return batch
