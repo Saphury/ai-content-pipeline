@@ -75,3 +75,25 @@ class GenerationAcceptance(LiveServerTestCase):
             self.assertEqual(CandidateReview.objects.count(), 4)
             self.assertEqual(SpendEntry.objects.count(), 3)
             self.assertEqual(SourceUse.objects.count(), 2)
+            from media_assets.models import MediaExport
+            from media_assets.export_worker import run_next
+            api.reset_mock()
+            for event in CandidateReview.objects.filter(decision="approved"):
+                url = f"/library/candidate/{event.pk}/"
+                ticket = self.client.get(url).context["ticket"]
+                response = self.client.post(url, dict(ticket=ticket, ratio="original", framing="fit"))
+                self.assertEqual(response.status_code, 302)
+                batch = run_next()
+                self.assertEqual(batch.status, "ready", batch.reason)
+                path = f"/exports/{batch.pk}/1/"
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                if batch.files[0]["mime"] == "video/mp4":
+                    preview = self.client.get(path+"?preview=1", HTTP_RANGE="bytes=0-19")
+                    self.assertEqual(preview.status_code, 206)
+                    self.assertEqual(preview.content, response.content[:20])
+            self.assertEqual(MediaExport.objects.count(), 2)
+            self.assertEqual({b.files[0]["mime"] for b in MediaExport.objects.all()}, {"image/png", "video/mp4"})
+            self.assertEqual(SourceUse.objects.count(), 2)
+            self.assertEqual(SpendEntry.objects.count(), 3)
+            api.assert_not_called()

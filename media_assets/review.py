@@ -12,7 +12,8 @@ from django.views.decorators.http import require_http_methods
 
 from profiles.models import Profile
 from .models import CandidateReview, GenerationJob, SpendEntry
-from .outputs import visible_outputs
+from .outputs import visible_outputs, verified_output
+from .storage import StorageError
 from .direct_review import direct_page, decide_direct, roots
 
 
@@ -36,6 +37,13 @@ def decide(request):
     if current != decision:
         if request.POST.get("revision") != str(last.pk if last else 0):
             return HttpResponse("This decision changed. Refresh history before reviewing again.", status=409)
+        if decision == "approved":
+            if not output.generation.profile.active:
+                return HttpResponse("Activate the destination model before approval.", status=409)
+            try:
+                verified_output(output)
+            except (StorageError, OSError):
+                return HttpResponse("Candidate unavailable. Nothing was approved.", status=503)
         output.reviews.create(actor=request.user, decision=decision)
     return HttpResponseRedirect(request.get_full_path() + "#job-" + str(output.generation_id))
 

@@ -1,4 +1,6 @@
 from pathlib import Path
+from hashlib import sha256
+from media_assets.storage import private_store
 from tempfile import TemporaryDirectory
 from uuid import uuid4, uuid5
 
@@ -6,7 +8,7 @@ from django.test import Client, TestCase
 
 from accounts.models import User
 from media_assets.models import CandidateReview, GenerationJob, GenerationOutput, Source, SourceUse, SpendEntry
-from .test_media import image
+from .test_media import image, picture
 
 
 class CandidateHistory(TestCase):
@@ -23,12 +25,14 @@ class CandidateHistory(TestCase):
             status="complete", fingerprint="a"*64, snapshot=dict(engine="Nano Banana Pro",
             inputs=dict(candidates=2, prompt="<script>secret</script>", source_role="guide")))
         self.rows = []
+        data = picture()
         for i in range(2):
             entry = SpendEntry.objects.create(job=uuid5(self.job.pk, str(i)), provider="Kie.ai",
                 estimate=".09", reserved=".09", result="succeeded", endpoint="createTask")
             self.rows.append(GenerationOutput.objects.create(spend=entry, owner=self.owner,
-                generation=self.job, sha256="a"*64, content_type="image/png", width=768,
-                height=1376, byte_size=1000, prompt="example"))
+                generation=self.job, sha256=sha256(data).hexdigest(), content_type="image/png", width=32,
+                height=24, byte_size=len(data), prompt="example"))
+            private_store().put("media/" + entry.pk.hex, data, "image/png")
         self.data = dict(output=self.rows[0].pk, decision="approved", revision="0")
 
     def test_independent_decisions_replay_and_stale_form(self):
@@ -99,3 +103,13 @@ class CandidateHistory(TestCase):
         self.client.post(self.url, dict(self.data, revision=decision.pk, decision="rejected"))
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(Client().get(url).status_code, 302)
+
+    def test_unavailable_candidate_cannot_be_approved(self):
+        key = "media/" + self.rows[0].pk.hex
+        store = private_store()
+        store.remove(key)
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 503)
+        store.put(key, b"damaged", "image/png")
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 503)
+        self.assertFalse(CandidateReview.objects.exists())
+        self.assertEqual(self.client.post(self.url, dict(self.data, decision="rejected")).status_code, 302)
