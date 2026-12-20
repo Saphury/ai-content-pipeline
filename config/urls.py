@@ -1,3 +1,4 @@
+from media_assets.stories import stories, story_preview
 from media_assets.direct import direct, cover
 from media_assets.discovery import discovery
 from profiles.preferences import preferences
@@ -14,6 +15,8 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    path("sources/stories/", stories, name="stories"),
+    path("sources/stories/sample/<slug:key>/", story_preview, name="story_preview"),
     path("sources/url/", direct, name="source_url"),
     path("sources/url/cover/<uuid:key>/", cover, name="direct_cover"),
     path("sources/discovery/", discovery, name="discovery"),

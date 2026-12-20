@@ -42,3 +42,7 @@ Development retains 30 minutes. A5 uses an eight-hour absolute limit with 30 min
 Railway Pro is the preferred production plan with a $20 monthly minimum, approved by the owner during A5. Aim for $20–25 per month for infrastructure, excluding ingestion, generation and publishing. Check current prices and confirm Railway and Cloudflare policies for the intended non-explicit social media workflow before deployment. Configure expenditure monitoring and alerts when provisioned. The owner reports Pro signup. Configure a compute usage alert and pause for owner review if projected monthly infrastructure exceeds $25.
 
 Follow the [recovery plan](recovery.md). Never commit credentials, production media, personal data, database contents, exports or backups, even to private GitHub.
+
+## Instagram discovery provider
+
+Owner retained apify/instagram-scraper for account discovery. Keep live Instagram ranges ending today. Revisit historical alternatives only if the limitation interferes with research. Two development TopAPI trials cost USD 0.0008 combined. The carousel matched all 12 slide IDs. The October NBA search returned one collaboration with a different primary owner. Coverage remains uncertain. No provider switch or automatic fallback.

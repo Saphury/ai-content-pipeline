@@ -1,0 +1,55 @@
+{% extends "index.html" %}
+{% block title %}Stories &amp; Highlights · AI Content Pipeline{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/sources/">← Source media</a><a href="/sources/discovery/">Content Discovery</a></nav>
+<section class="reference-heading">
+  <div class="label">Instagram · Offline preview</div>
+  <h1>Stories &amp; Highlights</h1>
+  <p>Every account shows the same fictional samples. No Instagram lookup or charges. For real files, use <a href="/sources/">manual import</a>.</p>
+</section>
+<section class="services editor">
+  <h2>Highlights</h2>
+  <form method="post">{% csrf_token %}
+    {{ form.account.as_field_group }}
+    <button class="submit">Browse sample collections</button>
+  </form>
+  {% if groups %}
+  <h3>Sample collections for @{{ account }}</h3>
+  <form class="sample-grid" method="post" action="#samples">{% csrf_token %}
+    <input type="hidden" name="account" value="{{ account }}">
+    {% for entry in groups %}
+    <button class="story-card" name="collection" value="{{ entry.key }}" {% if entry == group %}aria-current="true"{% endif %}>
+      <img src="{% url 'story_preview' entry.items.0.id %}" alt="">
+      {{ entry.title }} · {{ entry.items|length }} items
+    </button>
+    {% endfor %}
+  </form>
+  {% endif %}
+</section>
+{% if group %}
+<section class="services samples" id="samples">
+  <h2>{{ group.title }} · Sample items</h2>
+  <p>Each selection saves a separate private test file. Importing leaves usage unchanged.</p>
+  <form method="post" action="#samples">{% csrf_token %}
+    <input type="hidden" name="account" value="{{ account }}">
+    <input type="hidden" name="collection" value="{{ group.key }}">
+    {% if problem %}<p role="alert" class="used">{{ problem }}</p>{% endif %}
+    <div class="sample-toolbar"><output aria-live="polite">{{ selected|length }} selected</output><button class="signout" type="reset">Clear selection</button></div>
+    <div class="sample-grid">
+    {% for item in samples %}
+      <article class="story-card">
+        {% url 'story_preview' item.id as preview %}
+        {% if item.kind == 'Video' %}<video controls playsinline preload="metadata" src="{{ preview }}" aria-label="{{ item.title }}"></video>
+        {% else %}<img src="{{ preview }}" alt="{{ item.title }}">{% endif %}
+        <label><span><input type="checkbox" name="selected" value="{{ item.id }}" {% if item.id in selected %}checked{% endif %}> {{ item.title }} · {{ item.kind }}</span></label>
+      </article>
+    {% endfor %}
+    </div>
+    <div class="editor">
+      {{ destination.profile.as_field_group }}{{ destination.route.as_field_group }}
+      <button class="submit" name="action" value="import">Import selected samples</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

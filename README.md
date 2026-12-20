@@ -2,6 +2,8 @@
 
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
+**[C5f · Stories and Highlights](docs/milestone-c.md#c5f-highlights-offline-review)** is an offline development preview at `/sources/stories/`. Run `uv run --locked --env-file .env python manage.py test tests.test_stories`.
+
 **[C5e · Individual URL Import](docs/milestone-c.md#c5e-individual-url-import-from-saved-results)** supports opt-in Instagram and TikTok links and saved results in development at `/sources/url/`.
 
 **[C5e · Content Discovery](docs/milestone-c.md#c5e-live-account-review)** offers offline samples and opt-in development account searches at `/sources/discovery/`. Run `uv run --locked --env-file .env python manage.py test` offline. Keep the live token outside Git.
