@@ -45,3 +45,5 @@ Owner accepted the recent TikTok grid and original links. [Carousel and historic
 [Instagram provider decision](decisions.md#instagram-discovery-provider) supersedes the historical alternative investigation. [C5f offline review](milestone-c.md#c5f-highlights-offline-review) is separate from live Highlights validation. Keep live discovery, individual Story and Highlight retrieval pending provider support. Reference Profiles remains the next independent local increment.
 
 [C5f dedicated trial](milestone-c.md#c5f-dedicated-highlight-validation) passed list, covers, targeted collection and private photo import checks. Wire these into the development workspace with explicit cost confirmation, settled-event checks and saved result reuse. Validate a video collection separately.
+
+C5f [Highlight video trial](milestone-c.md#c5f-highlight-video-trial) passed. Keep video support in the shared workflow. No separate video workspace required.
