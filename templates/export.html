@@ -48,6 +48,7 @@
       </form>
     {% endif %}
     {% if batch.status == "ready" %}
+      <p><a class="master-link" href="{% url 'compose' batch.pk %}">Prepare local draft →</a></p>
       {% for file in batch.files %}
         {% url 'download_export' batch.pk forloop.counter as file_url %}
         <a download href="{{ file_url }}">Download {{ forloop.counter }} · {{ file.width }} × {{ file.height }} · {{ file.size|filesizeformat }}</a>

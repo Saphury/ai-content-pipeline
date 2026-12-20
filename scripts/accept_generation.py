@@ -85,6 +85,13 @@ class GenerationAcceptance(LiveServerTestCase):
                 self.assertEqual(response.status_code, 302)
                 batch = run_next()
                 self.assertEqual(batch.status, "ready", batch.reason)
+                from publishing.models import Draft
+                draft_url = f"/drafts/new/{batch.pk}/"
+                ticket = self.client.get(draft_url).context["ticket"]
+                kind = "reel" if batch.files[0]["mime"] == "video/mp4" else "photo"
+                response = self.client.post(draft_url, dict(ticket=ticket, kind=kind, disclosure="no"))
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(Draft.objects.get(batch=batch).disclosure)
                 path = f"/exports/{batch.pk}/1/"
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)

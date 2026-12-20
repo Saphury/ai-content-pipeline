@@ -1,0 +1,27 @@
+{% extends "index.html" %}
+{% block title %}Prepare local draft{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/library/">← Approved library</a><a href="/drafts/">Drafts</a></nav>
+<section class="reference-heading">
+  <div class="label">{{ profile.code }} · {{ profile.name }} · Instagram</div>
+  <h1>Prepare local draft</h1>
+  <p>Nothing will be uploaded, scheduled or published. Destination and format eligibility are unverified.</p>
+</section>
+<section class="services editor review-job">
+  <div class="candidate-grid">
+  {% for file in batch.files %}
+    <article>
+      {% url 'download_export' batch.pk forloop.counter as url %}
+      {% if file.mime == "video/mp4" %}<video controls playsinline preload="metadata" src="{{ url }}?preview=1"></video>
+      {% else %}<img alt="Approved copy {{ forloop.counter }}" src="{{ url }}?preview=1">{% endif %}
+      <p>{{ forloop.counter }} / {{ batch.files|length }} · {{ file.width }} × {{ file.height }}</p>
+    </article>
+  {% endfor %}
+  </div>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="ticket" value="{{ ticket }}">
+    {{ form.as_p }}
+    <button class="submit">Save local draft</button>
+  </form>
+</section>
+{% endblock %}

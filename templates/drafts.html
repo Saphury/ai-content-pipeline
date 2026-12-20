@@ -1,0 +1,24 @@
+{% extends "index.html" %}
+{% block title %}Local drafts{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/library/">← Approved library</a><a href="/review/">Media review</a></nav>
+<section class="reference-heading">
+  <h1>Local drafts</h1>
+  <p>Start from a finished export in the approved library. No drafts are scheduled or sent to Instagram.</p>
+</section>
+{% for draft in page %}
+<section class="services editor">
+  <div class="label">{{ draft.profile.code }} · {{ draft.profile.name }} · Instagram</div>
+  <h2>{{ draft.label }}</h2>
+  <p>Saved {{ draft.created_at|date:"M j, Y · g:i A T" }} · AI media label {{ draft.disclosure|yesno:"on,off" }}</p>
+  {% if draft.proposed_at %}<p>Proposed {{ draft.proposed_at|date:"M j, Y · g:i A T" }}</p>{% endif %}
+  <p>{{ draft.caption|linebreaksbr }}</p>
+  {% if draft.available %}<a href="{% url 'compose' draft.batch_id %}">View media and start another draft →</a>
+  {% else %}<p>Media unavailable or approval changed. Review the source again.</p>{% endif %}
+</section>
+{% empty %}<section class="services editor"><p>No drafts yet.</p></section>{% endfor %}
+<nav class="profile-nav">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer drafts</a>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older drafts</a>{% endif %}
+</nav>
+{% endblock %}

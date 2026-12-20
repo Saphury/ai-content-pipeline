@@ -158,3 +158,7 @@ Run all regular tests and the two isolated browser scenarios using Chromium and 
 PLAYWRIGHT_PYTHON="$(command -v python3)" CHROMIUM_PATH=/usr/bin/chromium \
   uv run --locked --env-file .env python manage.py test . scripts.accept_generation scripts.accept_processing
 ```
+
+### F development drafts
+
+Run `uv run --locked --env-file .env python manage.py migrate` in development. From a ready private export choose Prepare local draft. Review saved drafts at /drafts/. No additional key or worker is required. [Publishing checks and limitations](docs/milestone-f.md).

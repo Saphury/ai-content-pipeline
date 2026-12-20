@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "accounts",
     "profiles",
     "media_assets",
+    "publishing",
     "audit",
 ]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

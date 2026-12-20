@@ -16,3 +16,9 @@ Use simulated accounts and approved synthetic media for offline checks. No Zerni
 ## F1 — Offline checks
 
 Passed three development test groups covering Eastern standard and daylight time, nonexistent and repeated clock times, stale schedules, mismatched IDs, missing account fields, disabled destinations, eligibility and disclosure. The local format checks use the [Instagram guide](https://docs.zernio.com/platforms/instagram) as provisional limits, including 20 carousel items, a conservative 8 MB per image and 90 seconds per carousel video. Verify the actual v2 account capabilities and limits before live integration. No transport, credentials or live calls.
+
+## F2 — Local drafts
+
+A finished approved export opens a local Instagram draft. The application derives the model and media order from the current approval, checks all files on save, holds an AI media label on for generated candidates, and asks for a disclosure decision for direct media. The local draft has no destination account or dispatch mechanism. Trial is a format preview only. Proposed times use Eastern local time. Identical submissions resolve to one saved draft. Revocation hides the media link and prevents resubmission.
+
+Passed 20 focused checks with PostgreSQL and isolated Chromium, including direct mixed carousel, image and video draft saves, generated disclosure tampering, repeated submissions, production denial, missing copy, revoked approval and cross-model request fields. No new spending or usage events.

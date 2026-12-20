@@ -117,31 +117,41 @@ def prepare_export(request, kind, pk):
         batches=batches))
 
 
+def approved_batch(owner, pk, *, lock=False):
+    if settings.PRODUCTION or not owner.is_active or not owner.is_owner:
+        raise Http404
+    batch = get_object_or_404(MediaExport, pk=pk, owner=owner, status="ready")
+    kind = "direct" if batch.direct_id else "candidate"
+    decision_id = batch.direct_id or batch.candidate_id
+    profile, assets = approved(owner, kind, decision_id, lock=lock)
+    options = dict(ratio=batch.ratio, framing=batch.framing)
+    if (batch.fingerprint != digest(owner, kind, decision_id, assets, options)
+            or not isinstance(batch.files, list) or len(batch.files) != len(assets)):
+        raise Http404
+    for index, (file, asset) in enumerate(zip(batch.files, assets), 1):
+        if (not isinstance(file, dict) or file.get("key") != "media/" + uuid5(batch.pk, str(index)).hex
+                or file.get("original") != str(asset.pk) or file.get("original_sha256") != asset.sha256
+                or file.get("mime") not in ("image/png", "image/jpeg", "video/mp4")):
+            raise Http404
+    return batch, profile
+
+
+def verified_copy(file):
+    data = private_store().read(file["key"])
+    if len(data) != file.get("size") or sha256(data).hexdigest() != file.get("sha256"):
+        raise StorageError
+    return data
 
 
 @never_cache
 @require_GET
 def download_export(request, pk, index):
-    if settings.PRODUCTION:
-        raise Http404
-    batch = get_object_or_404(MediaExport, pk=pk, owner=request.user, status="ready")
-    kind = "direct" if batch.direct_id else "candidate"
-    decision_id = batch.direct_id or batch.candidate_id
-    _, assets = approved(request.user, kind, decision_id)
-    options = dict(ratio=batch.ratio, framing=batch.framing)
-    if (batch.fingerprint != digest(request.user, kind, decision_id, assets, options)
-            or len(batch.files) != len(assets) or not 1 <= index <= len(assets)):
+    batch, _ = approved_batch(request.user, pk)
+    if not 1 <= index <= len(batch.files):
         raise Http404
     file = batch.files[index - 1]
-    asset = assets[index - 1]
-    if (not isinstance(file, dict) or file.get("key") != "media/" + uuid5(batch.pk, str(index)).hex
-            or file.get("original") != str(asset.pk) or file.get("original_sha256") != asset.sha256
-            or file.get("mime") not in ("image/png", "image/jpeg", "video/mp4")):
-        raise Http404
     try:
-        data = private_store().read(file["key"])
-        if len(data) != file.get("size") or sha256(data).hexdigest() != file.get("sha256"):
-            raise StorageError
+        data = verified_copy(file)
     except StorageError:
         return HttpResponse("Export unavailable.", status=503)
     preview = request.GET.get("preview") == "1"

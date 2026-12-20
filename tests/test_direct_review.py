@@ -194,3 +194,44 @@ class DirectReviewTests(TestCase):
         self.assertFalse((store.root / key).exists())
         store.put(key, b"complete", "image/png")
         self.assertEqual(store.read(key), b"complete")
+
+    def test_local_draft_bound_to_approved_collection(self):
+        from media_assets.export_worker import run_next
+        from publishing.models import Draft
+        self.queue()
+        batch = run_next()
+        path = f"/drafts/new/{batch.pk}/"
+        page = self.client.get(path)
+        self.assertEqual(page.status_code, 200)
+        data = dict(ticket=page.context["ticket"], kind="carousel", caption="<script>hi</script>",
+                    disclosure="no", proposed_at="2040-07-01T11:30", profile=3, account="other")
+        self.assertEqual(self.client.post(path, data | dict(ticket="tamper")).status_code, 409)
+        self.assertEqual(self.client.post(path, data | dict(kind="photo")).status_code, 200)
+        self.assertFalse(Draft.objects.exists())
+        for _ in range(2):
+            self.assertRedirects(self.client.post(path, data), "/drafts/")
+        draft = Draft.objects.get()
+        self.assertEqual(draft.profile, self.root.profile)
+        self.assertEqual(draft.batch, batch)
+        self.assertEqual(draft.proposed_at.hour, 15)
+        self.assertContains(self.client.get("/drafts/"), "&lt;script&gt;")
+        self.assertEqual(Client().get(path).status_code, 302)
+        with self.settings(PRODUCTION=True):
+            self.assertEqual(self.client.get(path).status_code, 404)
+            self.assertEqual(self.client.get("/drafts/").status_code, 404)
+        self.submit(self.ticket(), "pending")
+        self.assertEqual(self.client.post(path, data).status_code, 404)
+        self.assertContains(self.client.get("/drafts/"), "Media unavailable")
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertEqual(SourceUse.objects.count(), 1)
+
+    def test_corrupted_copy_blocks_local_draft(self):
+        from media_assets.export_worker import run_next
+        from publishing.models import Draft
+        self.queue()
+        batch = run_next()
+        path = f"/drafts/new/{batch.pk}/"
+        ticket = self.client.get(path).context["ticket"]
+        private_store().remove(batch.files[-1]["key"])
+        self.assertEqual(self.client.post(path, dict(ticket=ticket, kind="carousel", disclosure="yes")).status_code, 503)
+        self.assertFalse(Draft.objects.exists())
