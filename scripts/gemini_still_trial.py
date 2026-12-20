@@ -30,7 +30,7 @@ def run(key):
 
 def run_video(key=None):
     if key is None:
-        from .kie_development import development_key
+        from media_assets.kie_development import development_key
         key = development_key()
     # Include the previous still in the cumulative provider allowance.
     return _run(key, VIDEO_JOB, video_trial_request, HOLD + Decimal("0.000300"))

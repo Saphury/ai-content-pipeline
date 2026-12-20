@@ -79,3 +79,5 @@ D3e live MP4 passed core checks with a false pause. D3f offline composition star
 D3f structured completion and editor reuse with simulated streams. Next validate the JSON contract using synthetic media with separate approval. Keep dispatch disabled in the web workspace.
 
 D3f live JSON replay passed after handling fenced responses. Audio completeness is partial. Next test the full analysis request lifecycle offline, with an explicit owner action and cache reuse before any dispatch.
+
+D3g explicit analysis implemented in development. Live interface submission requires separate authorization. Keep broader media limits, real-world timing and audio checks, and consolidated integration validation open.

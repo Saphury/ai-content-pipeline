@@ -109,3 +109,8 @@ def environment(request):
 # Server-side USD limits. Live submissions remain unavailable.
 DAILY_SPEND_USD = os.environ.get("DAILY_SPEND_USD", "0")
 MONTHLY_SPEND_USD = os.environ.get("MONTHLY_SPEND_USD", "0")
+
+# Opt-in development analysis only. The provider limits include prior trial bills.
+KIE_ANALYSIS_ENABLED = not PRODUCTION and os.environ.get("KIE_ANALYSIS_ENABLED") == "1"
+KIE_DAILY_USD = os.environ.get("KIE_DAILY_USD", "0")
+KIE_MONTHLY_USD = os.environ.get("KIE_MONTHLY_USD", "0")

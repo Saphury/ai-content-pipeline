@@ -131,3 +131,11 @@ Two one-time development trials used the existing synthetic still and six-second
 Still shape descriptions, clip motion, cut time and spoken words matched. The structured clip reply wrongly reported silence after speech and missed the beep despite reporting no uncertainty. Treat sound and timing as estimates. This trial exercised live transport and local replay separately. Web dispatch stays disabled. No real media submitted.
 
 All 182 offline tests passed on development PostgreSQL including fenced input through the video editor and malformed block rejection.
+
+## D3g explicit development analysis
+
+Suggest prompt and Review draft never dispatch. A separate owner-only paid button requires opt-in development settings and a 15-minute signed ticket bound to owner, fingerprint and configuration. Check for a completed result before accessing private storage or credentials and again under a row lock. Reserve USD 0.01 under the shared ledger lock before releasing the transaction for one HTTP POST. Never follow redirects or retry. Show settled cost or unresolved hold and suppress repeat submission. Only completion stores analysis. Keep the owner's prompt and source usage unchanged.
+
+Development limits are deliberately conservative. Use a JPEG preview up to 768 pixels on the long edge or an original MP4 including audio up to six seconds and 1 MiB. No master references or draft text leave the workspace. These limits are local trial choices. The provider may bill above the hold. KIE_ANALYSIS_ENABLED defaults off. KIE_DAILY_USD and KIE_MONTHLY_USD default to zero and include prior Kie trials. App-wide limits also apply. Enable only in an isolated development process within an approved trial. The private key loader now lives in media_assets/kie_development.py. Production remains disabled.
+
+Development PostgreSQL passed 186 offline tests. Additional Chromium checks on an isolated test server passed both image and video selection, narrow and wide layout, mocked Gemini submission, insertion, editing and review. No live request made during these tests. Live interface evidence pending.

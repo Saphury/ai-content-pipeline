@@ -1,0 +1,18 @@
+{% if analysis_saved %}
+  <p>Saved scene analysis available. Suggest prompt reuses it for free.</p>
+{% elif analysis_blocked %}
+  <p role="status">Analysis already requested. Repeat submissions are blocked. Manual prompting remains available.</p>
+{% elif analysis_unsupported %}
+  <p>Development analysis supports images and MP4 files up to six seconds and 1 MiB.</p>
+{% elif analysis_ticket %}
+  <input type="hidden" name="ticket" value="{{ analysis_ticket }}">
+  <p>Send only {% if source.original.duration_ms %}the original MP4 including audio{% else %}a resized image{% endif %} to Gemini through Kie.ai. We reserve $0.01. The actual charge can vary. Timing and sound descriptions may be incomplete.</p>
+  <button type="submit" class="signout" name="action" value="analyze" formnovalidate formaction="#helper">Analyze with Gemini · Paid</button>
+{% endif %}
+{% if analysis_bill %}
+  {% if analysis_bill.actual != None %}
+    <p>Recorded analysis cost · USD {{ analysis_bill.actual|floatformat:6 }}</p>
+  {% else %}
+    <p>Billing unresolved · USD {{ analysis_bill.reserved|floatformat:2 }} reserved. Check Kie.ai before reconciling.</p>
+  {% endif %}
+{% endif %}

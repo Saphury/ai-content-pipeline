@@ -263,7 +263,7 @@ class OneStillTrial(TransactionTestCase):
 
 class DevelopmentKey(SimpleTestCase):
     def test_reuse_and_isolation(self):
-        from scripts import kie_development as dev
+        from media_assets import kie_development as dev
         with TemporaryDirectory() as root:
             path = Path(root) / "kie"
             path.write_text("offline-fixture-only")
@@ -302,3 +302,90 @@ class CachedPrompt(SimpleTestCase):
         self.assertIn("supplied clip", edit)
         self.assertNotIn(facts["scene"], edit)
         self.assertEqual(facts, original)
+
+
+class ExplicitAnalysis(TransactionTestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=root, KIE_ANALYSIS_ENABLED=True,
+                                        KIE_DAILY_USD=".02", KIE_MONTHLY_USD=".03",
+                                        DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2"))
+        self.client.force_login(User.objects.create_user("owner", is_owner=True))
+        Profile.objects.get_or_create(pk=1, defaults={"name": "Example"})
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual", image=image()))
+        self.path = f"/create/image/?model=1&source={Source.objects.get().pk}"
+        self.data = dict(action="analyze", candidates=1, resolution="1K", aspect_ratio="9:16",
+                         output_format="PNG", source_role="guide", prompt="Existing text",
+                         instructions="Evening sun")
+        self.key = self.enterContext(patch("media_assets.analysis_request.development_key", return_value="fixture"))
+        self.network = self.enterContext(patch("media_assets.analysis_request.build_opener"))
+        self.send = self.network.return_value.open
+        self.data["ticket"] = self.client.get(self.path).context["analysis_ticket"]
+
+    def test_explicit_only(self):
+        for action in ("assist", "review"):
+            self.client.post(self.path, dict(self.data, action=action))
+        self.client.post(self.path, dict(self.data, ticket="wrong"))
+        with self.settings(KIE_ANALYSIS_ENABLED=False):
+            self.assertNotContains(self.client.get(self.path), "Analyze with Gemini")
+            self.assertEqual(self.client.post(self.path, self.data).status_code, 400)
+        self.key.assert_not_called()
+        with self.settings(KIE_DAILY_USD=0):
+            self.assertEqual(self.client.post(self.path, self.data).status_code, 400)
+        self.send.assert_not_called()
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_web_to_cache(self):
+        import json
+        facts = dict(scene="A meadow.", motion="", audio="", uncertainty="Check color.")
+        event = {"candidates": [{"content": {"parts": [{"text": json.dumps(facts)}]}, "finishReason": "STOP"}]}
+        self.send.return_value = BytesIO(("data: " + json.dumps(event) +
+            '\ndata: {"usageMetadata":{"totalTokenCount":100},"credits_consumed":0.07}\ndata: [DONE]').encode())
+        page = self.client.post(self.path, self.data)
+        self.assertContains(page, "New analysis")
+        self.assertContains(page, "USD 0.000350")
+        self.assertIn("A meadow.", page.context["proposal"])
+        self.assertEqual(page.context["form"]["prompt"].value(), "Existing text")
+        self.assertNotIn(b"Evening sun", self.send.call_args.args[0].data)
+        self.assertNotIn(b"Existing text", self.send.call_args.args[0].data)
+        again = self.client.post(self.path, dict(self.data, instructions="Moonlight"))
+        self.assertContains(again, "Reused analysis")
+        self.assertIn("Moonlight", again.context["proposal"])
+        self.assertNotContains(again, "Analyze with Gemini")
+        self.send.assert_called_once()
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal(".00035"))
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_interrupted(self):
+        self.send.side_effect = TimeoutError("secret")
+        for _ in range(2):
+            page = self.client.post(self.path, self.data)
+            self.assertContains(page, "Analysis already requested", status_code=400)
+            self.assertNotContains(page, "secret", status_code=400)
+        self.send.assert_called_once()
+        self.assertEqual(SpendEntry.objects.get().result, "unknown")
+
+    def test_video_web_request(self):
+        import json
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import sample_clip
+        clip = sample_clip()
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=SimpleUploadedFile("clip.mp4", clip, "video/mp4")))
+        source = Source.objects.get(original__duration_ms=4000)
+        path = f"/create/video/?model=1&source={source.pk}"
+        data = dict(action="analyze", candidates=1, source_role="guide", resolution="720P",
+                    aspect_ratio="9:16", duration=5, audio="On", ticket=self.data["ticket"])
+        self.assertEqual(self.client.post(path, data).status_code, 400)
+        self.send.assert_not_called()
+        data["ticket"] = self.client.get(path).context["analysis_ticket"]
+        facts = dict(scene="Shapes.", motion="Move left.", audio="Beep.", uncertainty="")
+        event = {"candidates": [{"content": {"parts": [{"text": json.dumps(facts)}]}, "finishReason": "STOP"}]}
+        self.send.return_value = BytesIO(("data: " + json.dumps(event) +
+            '\ndata: {"usageMetadata":{"totalTokenCount":100},"credits_consumed":0.11}\ndata: [DONE]').encode())
+        page = self.client.post(path, data)
+        self.assertContains(page, "USD 0.000550")
+        self.assertIn("Beep.", page.context["proposal"])
+        self.assertEqual(json.loads(self.send.call_args.args[0].data)["contents"][0]["parts"][1]
+                         ["inline_data"]["mime_type"], "video/mp4")
+        self.send.assert_called_once()

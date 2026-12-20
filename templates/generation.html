@@ -5,7 +5,7 @@
 <section class="reference-heading">
   <div class="label">D3 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
-  <p>Local preview only. Nothing is generated, sent to Kie.ai or charged.</p>
+  <p>Draft review is free. No image or video will be generated.</p>
 </section>
 <nav class="story-tabs" aria-label="Creation workspace">
   <a href="/create/image/" {% if not video %}aria-current="page"{% endif %}>Image</a>
@@ -60,12 +60,13 @@
 <section class="services editor">
   <h2>Prompt for this source</h2>
   {{ form.instructions.as_field_group }}
-  <p>Uses saved scene analysis when available, otherwise local framing and colors. No Gemini calls.</p>
+  <p>Uses saved scene analysis when available, otherwise local framing and colors. Suggest prompt is free.</p>
   <button type="submit" class="signout" name="action" value="assist" formnovalidate formaction="#helper">Suggest prompt</button>
   <div id="helper" aria-live="polite">
+    {% include "analysis_action.html" %}
     {% if facts %}
     {% if facts.scene %}
-    <details><summary>Reused analysis · Review scene details</summary>
+    <details><summary>{% if reused %}Reused analysis{% else %}New analysis{% endif %} · Review scene details</summary>
       <p>{{ facts.scene }}</p>
       {% if facts.motion %}<p>{{ facts.motion }}</p>{% endif %}
       {% if facts.audio %}<p>{{ facts.audio }}</p>{% endif %}
