@@ -141,3 +141,9 @@ class LiveHighlights(TransactionTestCase):
         self.assertFalse(body["includeHighlights"])
         self.assertFalse(body["allowCostlyFallback"])
         self.assertEqual(SpendEntry.objects.get().actual, Decimal("0.01705"))
+        with patch("media_assets.highlights.timezone.now", return_value=timezone.now() + timedelta(minutes=6)), \
+                patch("media_assets.highlights.download") as download:
+            stale = self.client.post(url, dict(params, action="import", selected=["42"], profile=1, route="review"))
+            self.assertContains(stale, "No available current stories")
+            download.assert_not_called()
+            self.send.assert_called_once()

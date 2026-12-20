@@ -15,6 +15,7 @@ from django.utils import timezone
 from .account_search import normalize, plan, results, submit
 from .direct import LinkForm, assets, download, staged
 from .images import InvalidImage
+from .highlights import preview_key
 from .live_links import retrieve_link
 from .models import Source, SpendEntry
 from .sources import SourceForm, import_files
@@ -71,6 +72,8 @@ def present(request, rows, platform):
         try:
             row["files"] = assets(row["url"], row["raw"], "")
             row["slide_count"] = len(row["files"])
+            if platform == "instagram" and len(row["files"]) == 1 and row["files"][0][1]:
+                row["clip"] = preview_key(request, row["files"][0][0], video=True)
         except (ValueError, KeyError, TypeError, AttributeError, InvalidImage):
             row["blocked"] = "No complete media set within the 20-file limit. Use manual import."
 

@@ -12,7 +12,7 @@
   <section class="services editor">
     <h2>Preferred reference categories</h2>
     {% if poses.fields.poses.choices %}
-    <p>Use the latest version of each selected view.</p>
+    <p>Choose which master images to suggest for future generation. Each checked category uses its latest version. Leave all unchecked for no preference.</p>
     <form method="post">{% csrf_token %}<fieldset {% if not profile.active %}disabled{% endif %}>{{ poses.as_div }}</fieldset>
       {% if profile.active %}<button class="submit" name="action" value="poses">Save references</button>{% endif %}
     </form>

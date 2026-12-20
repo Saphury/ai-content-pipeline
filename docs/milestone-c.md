@@ -309,3 +309,13 @@ Owner confirmed C5f direct Highlight and C5g reference profile tests with NBA. A
 Review one public account. Confirm only after reviewing the maximum. The existing actor requests active stories only, disables costly fallback and caps results at 100. At the reviewed free-tier rates one start plus one answered lookup and 100 items costs USD 0.31105. Empty searches can still cost money. Provider limits or inaccessible accounts can leave results incomplete. Reuse each search for 15 minutes and keep pending runs until reconciled. Recheck expiry on import. Select up to 20 items within the shared size cap. Imports stay unused.
 
 Passed in development with 153 offline PostgreSQL tests and Chromium checks of tab switching, NBA estimate and layout at 390 and 1280 pixels. Live current stories untested. For acceptance review nba, confirm once within the free allowance, check progress and verify available previews and selection. Verify expiry independently when possible. No production release.
+
+### C5i Instagram discovery previews
+
+Owner confirmed C5h Current stories at b588ec8. A simulated six-minute advance verifies an expired selection cannot trigger a download or another actor request.
+
+In Content Discovery a single Instagram video with a validated CDN link now uses the existing private player. Playback requests the media on demand. The checkbox stays separate. Expired or unsupported links retain Open original. TikTok retains the original link to avoid a chargeable media lookup. No permanent import or use event on playback.
+
+Development review pending. Open a saved Instagram video search and play a preview. Verify the selection stays unchanged and the original link still works. Live links can expire.
+
+154 offline PostgreSQL tests passed, including synthetic MP4 range playback and expired preview rejection. No live playback claim.

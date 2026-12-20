@@ -50,4 +50,6 @@ C5f [Highlight video trial](milestone-c.md#c5f-highlight-video-trial) passed. Ke
 
 [C5f live workspace](milestone-c.md#c5f-live-highlights-workspace) in development review. Validate direct Highlight URL input, keep precise Story scope and manual fallback, and assess Current Stories separately. Retain live R2 before production.
 
-Owner confirmed C5f direct collection links and C5g reference profiles at a0b18ed. [C5h Current stories](milestone-c.md#c5h-current-stories) approved for development. Live account results and expiry checks pending. Individual Story links retain manual fallback. Live R2 and recovery remain pending before deployment.
+Owner confirmed C5f direct collection links and C5g reference profiles at a0b18ed. [C5h Current stories](milestone-c.md#c5h-current-stories) accepted by owner in development. Automated expiry coverage added. Live expiry remains unverified. Individual Story links retain manual fallback. Live R2 and recovery remain pending before deployment.
+
+[C5i Instagram discovery previews](milestone-c.md#c5i-instagram-discovery-previews) in development review. Check playback against saved results before starting any new paid search.

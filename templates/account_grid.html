@@ -1,7 +1,7 @@
 <section class="services samples" id="samples">
 <h2>Account results</h2>
 {% if posts %}
-<p>Open the original to watch or browse. Only selected posts are imported. Up to 20 files and 25 MiB per batch.</p>
+<p>Play available previews or open the original. Only selected posts are imported. Up to 20 files and 25 MiB per batch.</p>
 <form method="post" action="#estimate" autocomplete="off">
 {% csrf_token %}{% include "account_fields.html" %}
 <input type="hidden" name="ticket" value="{{ ticket }}">
@@ -9,8 +9,11 @@
 <div class="sample-grid">
 {% for post in posts %}
 <article>
+{% if post.clip %}
+<video class="account-cover" controls playsinline preload="none" aria-label="Preview {{ post.kind }} {{ forloop.counter }}" {% if post.cover %}poster="{% url 'direct_cover' post.cover %}"{% endif %} src="{% url 'highlight_video' post.clip %}"></video>
+{% endif %}
 <label>
-{% if post.cover %}<img class="account-cover" loading="lazy" alt="{{ post.kind }} preview" src="{% url 'direct_cover' post.cover %}">{% endif %}
+{% if post.cover and not post.clip %}<img class="account-cover" loading="lazy" alt="{{ post.kind }} preview" src="{% url 'direct_cover' post.cover %}">{% endif %}
 <strong><input type="checkbox" name="selected" value="{{ post.id }}" {% if post.saved or post.blocked %}disabled{% elif post.id in selected %}checked{% endif %}> {{ post.kind }}{% if post.slide_count > 1 %} · {{ post.slide_count }} slides{% endif %}</strong>
 <span>{{ post.recent|date:"M j, Y · H:i T" }}</span>
 <span>{{ post.views|default_if_none:"—" }} views · {{ post.likes|default_if_none:"—" }} likes · {{ post.comments|default_if_none:"—" }} comments</span>

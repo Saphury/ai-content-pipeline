@@ -131,3 +131,29 @@ class SearchImport(Search, TestCase):
             self.assertEqual([r["id"] for r in matches], ["2", "1"])
             response = self.post(window="custom", start=day, end=day)
             self.assertTrue(response.context["confirm"])
+
+    @patch("media_assets.highlights.download")
+    def test_instagram_preview_is_private_and_on_demand(self, download):
+        job, _, _ = plan("instagram", "demo", self.today - timedelta(days=6), self.today, 50)
+        reserve_search(job, "instagram", 50)
+        video = dict(type="Video", videoUrl="https://a.cdninstagram.com/clip",
+                     timestamp=timezone.now().isoformat(), ownerUsername="demo", shortCode="clip")
+        cache.set(f"account:{job}", ([video], Decimal("0.01")))
+        page = self.post(platform="instagram")
+        self.assertContains(page, 'preload="none"')
+        self.assertNotContains(page, "cdninstagram.com")
+        download.assert_not_called()
+        key = page.context["posts"][0]["clip"]
+        url = f"/sources/stories/video/{key}/"
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import sample_clip
+        clip = sample_clip()
+        download.return_value = [SimpleUploadedFile("preview.mp4", clip, "video/mp4")]
+        playback = self.client.get(url, HTTP_RANGE="bytes=0-15")
+        self.assertEqual(playback.status_code, 206)
+        self.assertEqual(playback.content, clip[:16])
+        download.assert_called_once_with([(video["videoUrl"], True)])
+        cache.clear()
+        self.assertEqual(self.client.get(url).status_code, 404)
+        download.assert_called_once()
+        self.assertFalse(Source.objects.exists())
