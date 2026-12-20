@@ -137,3 +137,15 @@ class SpendEntry(models.Model):
                 models.Q(actual__isnull=False, actual__gte=0, reconciled_at__isnull=False)
             ), name="consistent_bill"),
         ]
+
+
+class SourceAnalysis(models.Model):
+    """Completed observations only. Original identifies the owner and unique active fingerprint."""
+    original = models.ForeignKey(FileRecord, on_delete=models.CASCADE)
+    configuration = models.CharField(max_length=120)
+    observations = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["original", "configuration"],
+                                               name="one_analysis_per_original_config")]

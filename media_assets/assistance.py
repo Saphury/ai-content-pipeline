@@ -4,10 +4,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from django.core.cache import cache
+from django.db import transaction
 from PIL import Image, ImageOps
 
-from .uploads import fetch_image
+from .models import SourceAnalysis
+from .uploads import fetch_image, ready_images
 
 
 def first_frame(data):
@@ -23,11 +24,24 @@ def first_frame(data):
         return Image.frombytes("RGB", (96, 96), result.stdout)
 
 
+LOCAL_CONFIG = "local:palette96-first:v1"
+
+
+@transaction.atomic
 def observations(owner, record):
-    key = f"analysis:local:palette96-first:v1:{owner.pk}:{record.sha256}"
-    cached = cache.get(key)
-    if cached:
-        return cached, True
+    # Serialize short local work only. Never hold this lock across a paid request.
+    current = ready_images(owner, source=True).select_for_update(of=("self",)).get(
+        pk=record.pk, sha256=record.sha256, source__route="generate")
+    entries = SourceAnalysis.objects.filter(original=current, configuration=LOCAL_CONFIG)
+    saved = entries.first()
+    if saved:
+        return saved.observations, True
+    facts = inspect_source(owner, current)
+    SourceAnalysis.objects.create(original=current, configuration=LOCAL_CONFIG, observations=facts)
+    return facts, False
+
+
+def inspect_source(owner, record):
     _, data = fetch_image(owner, record.pk, source=True)
     if record.duration_ms:
         frame = first_frame(data)
@@ -44,8 +58,7 @@ def observations(owner, record):
     palette = ", ".join("#%02X%02X%02X" % rgb for _, rgb in sorted(colors, reverse=True))
     orientation = "portrait" if h > w else "landscape" if w > h else "square"
     facts = dict(description=f"{description} · {w} × {h} · {orientation}", palette=palette)
-    cache.set(key, facts, 3600)
-    return facts, False
+    return facts
 
 
 def suggest(facts, settings, views, video, clip):

@@ -53,3 +53,13 @@ Suggest prompt reads verified private media locally. Pillow samples an image or 
 This trial cannot identify scenes, actions or audio. It does not exercise Gemini or guarantee that paid calls are deduplicated. Next validate Kie.ai Gemini input and price documentation and design durable analysis reuse with concurrent request protection before any paid trial.
 
 164 PostgreSQL tests passed. Chromium verified both workspaces at 390, 870 and 1280 pixels, label alignment, suggestion adoption, editing and review. Owner spot check can use one existing source in either workspace.
+
+## D3b · Durable local analysis and offline Gemini checks
+
+Owner confirmed D3a. Automate routine UI checks and reserve owner review for creative quality, workflow decisions and spending.
+
+Migration 0013 replaces the one-hour local cache with completed technical observations in PostgreSQL. The ready original uniquely identifies the owner and fingerprint. Recheck owner, source route, ready state and fingerprint before reuse. A configuration revision separates analysis versions. Concurrent local requests lock the original and share one result. Failure rolls back. Model, prompt, instructions and candidate settings stay out of this cache.
+
+Kie.ai marks [3.5 Flash](https://docs.kie.ai/market/gemini/gemini-3-5-flash.md) deprecated. [3.6 Flash](https://docs.kie.ai/market/gemini/gemini-3-6-flash.md) and [3.8 Flash](https://docs.kie.ai/market/gemini/gemini-3-8-flash.md) document inline JPEG input, streaming content, token counts and credits. The [3.8 listing](https://kie.ai/gemini-3-8-flash) advertises USD 0.225 input and USD 1.125 output per million tokens. Verify multimedia billing separately. No model selected. The offline contract module has no network transport. Test fixtures check JPEG assembly, text extraction, completion, incomplete streams and usage. No real media was sent.
+
+166 offline tests passed including failure rollback, concurrent reuse and invalidation. Chromium verified image and video suggestion, editing and review. No paid duplicate prevention claim. Before any live trial require approval, isolated development credentials, committed spend reservation, durable in-flight identity and reconciliation without automatic retries. Never hold a database lock across a remote call. First validate synthetic stills, then separately verify video, audio and duration support.

@@ -63,3 +63,5 @@ Milestone C formally accepted. [D1 local composition](milestone-d.md) approved f
 [D2 configuration and estimates](milestone-d.md#d2-acceptance) ready for development review. Next proposed step is a local source-analysis and editable prompting workflow with cache reuse tests before any paid integration.
 
 D2 estimates confirmed. [D3a offline review](milestone-d.md#d3a-offline-prompt-assistance) underway. Next evaluate Gemini through Kie.ai without spending. Keep owner review short and defer cosmetic refinements.
+
+D3a confirmed. [D3b offline checks](milestone-d.md) passed. Next implement and test metered analysis safeguards offline before requesting a live trial.
