@@ -263,3 +263,9 @@ Owner confirmed the recent TikTok grid and original links. Retain Open original 
 Development only at /sources/stories/. Open Stories & Highlights from Source media. Enter a username or profile URL, browse both fictional collections, play the sample clip, select one or multiple items, choose an active model and route, then import. Verify separate private sources, unchanged usage and duplicate rejection. Every handle shows identical fixtures and saving creates no association with a real account. No network retrieval or spending. Owner review pending.
 
 The [official actor schema](https://api.apify.com/v2/acts/apify~instagram-scraper/builds/default) has a stories enum value with a blank label. Its documented inputs do not establish collection enumeration, exact Highlight retrieval or exact Story retrieval. No live support claimed. Keep manual file import available. Never silently widen a Story link to the full account. Current Stories remains deferred. Before adding any dedicated actor, validate per-collection scope, media identity, costs and permissions with owner approval.
+
+### C5f official Instagram live validation
+
+Owner confirmed offline review. Development trials on @nba with apify/instagram-scraper cost USD 0.0027 each. Profile details indicated a public Story but returned no Highlight collection list. The stories request succeeded at the provider level yet returned an April 25 feed video with a /p/ permalink. Failed Story identity validation. No imported media. These checks do not establish that all profiles behave identically. Never accept feed rows as Stories or substitute an account-wide lookup for an individual link.
+
+Manual import now sits separately from the header copy. Isolated Chromium checks passed at 320, 390 and 1280 pixels with dark green text on white and a visible focus outline. All 145 automated tests passed. Dedicated Highlight list and collection retrieval remain unverified.
