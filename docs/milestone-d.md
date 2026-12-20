@@ -167,3 +167,7 @@ Passed. The requested vertical red origami boat and teal water appeared. Origina
 ## D4d video preflight
 
 The same trial module now supports a distinct fixed Wan task with video=True. The offline test verifies separate billing identity, a two-second 480P audio-enabled request, MP4 validation and readback using a four-second fixture. All four trial tests passed. Actual duration, audio presence and provider delivery host must be checked separately on live output. No live video generation during preflight.
+
+## D4d live video trial — passed in development
+
+One authorized text-only Wan 3.0 generation, no retries. The 16-credit balance decrease matched the $0.08 ledger charge. Verified 1,153,271 bytes by private local readback (mode 0600). FFprobe measured 480 × 854 H.264, 60 frames at 30 fps (2.000 s), AAC 44.1 kHz (2.020 s). FFmpeg measured non-silent audio (-26.7 dB mean). Four sampled frames showed the red paper boat drifting right. Audio fidelity was not evaluated. All 193 PostgreSQL tests passed. Reference inputs, live R2 and production remain untested here.

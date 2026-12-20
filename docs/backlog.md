@@ -85,3 +85,5 @@ D3g explicit analysis implemented in development. Live interface submission requ
 D3g live analysis and D4a offline queue passed. D4b request planning uses synthetic slots. Next validate task submission, status, private output retrieval and billing before expanding to actual model references.
 
 D4c text-only image generation passed. D4d next validates a short Wan 3.0 text-only output. Live reference delivery remains separate.
+
+D4d passed. Keep reference delivery and production storage validation open. No paid retries.
