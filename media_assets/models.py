@@ -152,7 +152,8 @@ class SourceAnalysis(models.Model):
 
 
 class GenerationJob(models.Model):
-    """Immutable reviewed inputs. Only offline checks may consume dry runs."""
+    """Immutable reviewed inputs. Dry runs cannot enter the paid worker."""
+    reason = models.CharField(max_length=160, blank=True)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     source = models.ForeignKey(Source, on_delete=models.PROTECT)
     profile = models.ForeignKey("profiles.Profile", on_delete=models.PROTECT)
@@ -162,6 +163,12 @@ class GenerationJob(models.Model):
     status = models.CharField(max_length=16, default="queued")
     created_at = models.DateTimeField(auto_now_add=True)
     finished_at = models.DateTimeField(null=True)
+
+
+    @property
+    def elapsed_seconds(self):
+        if self.finished_at:
+            return round((self.finished_at - self.created_at).total_seconds())
 
 
 class GenerationOutput(models.Model):

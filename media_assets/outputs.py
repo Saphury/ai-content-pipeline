@@ -12,8 +12,8 @@ from .views import video_response
 
 
 def visible_outputs(owner):
-    rows = GenerationOutput.objects.select_related("spend").filter(
-        owner=owner, spend__result="succeeded", content_type__in=["video/mp4", "image/png"])
+    rows = GenerationOutput.objects.select_related("spend", "generation").filter(
+        owner=owner, spend__result="succeeded", content_type__in=["video/mp4", "image/png", "image/jpeg"])
     if settings.PRODUCTION:
         return rows.none()
     return rows
@@ -31,7 +31,7 @@ def preview(request, pk):
         return HttpResponse(status=503)
     if row.content_type == "video/mp4":
         return video_response(request, data)
-    return HttpResponse(data, content_type="image/png", headers={
+    return HttpResponse(data, content_type=row.content_type, headers={
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Cross-Origin-Resource-Policy": "same-origin",
     })

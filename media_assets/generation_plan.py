@@ -19,6 +19,10 @@ def media_slot(record, video):
 def dry_requests(job):
     if not job.dry_run:
         raise ValueError("Only offline checks are supported.")
+    return candidate_plan(job)
+
+
+def candidate_plan(job):
     data = job.snapshot
     inputs = data["inputs"]
     video = data["engine"] == "Wan 3.0"

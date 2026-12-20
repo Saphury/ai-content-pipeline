@@ -269,3 +269,27 @@ if (useSuggestion) {
     if (event.target !== promptField) document.querySelector("#helper").hidden = true;
   });
 }
+
+// Read local progress only. Keep edits and playing previews in place.
+async function refreshGeneration() {
+  const panel = document.querySelector("#generation-results");
+  if (!panel?.querySelector("[data-pending]")) return;
+  try {
+    if (document.hidden) return;
+    const response = await fetch(location.pathname + location.search, {cache: "no-store"});
+    if (!response.ok || response.redirected) return;
+    const page = new DOMParser().parseFromString(await response.text(), "text/html");
+    const next = page.querySelector("#generation-results");
+    if (!next?.querySelector("#progress")) return;
+    for (const item of next.querySelectorAll("[data-output]")) {
+      const current = panel.querySelector('[data-output="' + item.dataset.output + '"]');
+      if (current) item.replaceWith(current);
+    }
+    panel.replaceChildren(...next.childNodes);
+  } catch {
+    // Keep the manual refresh link available during connection failures.
+  } finally {
+    if (panel.querySelector("[data-pending]")) setTimeout(refreshGeneration, 10000);
+  }
+}
+if (document.querySelector("#generation-results [data-pending]")) setTimeout(refreshGeneration, 10000);

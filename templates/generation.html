@@ -5,18 +5,32 @@
 <section class="reference-heading">
   <div class="label">D4 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
-  <p>Draft review is free. No image or video will be generated.</p>
+  <p>Draft review is free. Generation and live analysis use credits.</p>
 </section>
 <nav class="story-tabs" aria-label="Creation workspace">
   <a href="/create/image/" {% if not video %}aria-current="page"{% endif %}>Image</a>
   <a href="/create/video/" {% if video %}aria-current="page"{% endif %}>Video</a>
 </nav>
+<div id="generation-results">
+{% if live_jobs %}
+<section class="services editor" id="progress">
+  <h2>Generation progress</h2>
+  {% if live_job %}<p role="status">{% if created %}Generation queued{% else %}Already submitted{% endif %}</p>{% endif %}
+  {% for job in live_jobs %}
+  <p {% if not job.finished_at %}data-pending{% endif %}>{{ job.snapshot.model_code }} · Source #{{ job.source_id }} · {{ job.status|capfirst }} · {{ job.saved }}/{{ job.snapshot.inputs.candidates }} saved
+  · Estimated USD {{ job.snapshot.estimate_usd|floatformat:2 }}
+  {% if job.finished_at %} · {{ job.elapsed_seconds }} s{% endif %}
+  {{ job.reason }}</p>
+  {% endfor %}
+  <a href="?{% if model %}model={{ model.pk }}&amp;source={{ source.pk }}{% endif %}#progress">Refresh progress</a>
+</section>
+{% endif %}
 {% if outputs %}
 <section class="services editor">
   <h2>Recent outputs</h2>
   {% for output in outputs %}
-  <details>
-    <summary>{% if not output.generation_id %}Development trial · {% endif %}{{ output.spend.created_at }} · {{ output.width }} × {{ output.height }}{% if output.spend.actual != None %} · USD {{ output.spend.actual|floatformat:2 }}{% endif %}</summary>
+  <details data-output="{{ output.pk }}">
+    <summary>{% if not output.generation_id %}Development trial{% else %}{{ output.generation.snapshot.model_code }} · Source #{{ output.generation.source_id }}{% endif %} · {{ output.spend.created_at }} · {{ output.width }} × {{ output.height }}{% if output.spend.actual != None %} · USD {{ output.spend.actual|floatformat:2 }}{% endif %}</summary>
     {% url 'output_preview' output.pk as media_url %}
     {% if video %}
       <video controls playsinline preload="none" width="240" src="{{ media_url }}"></video>
@@ -28,6 +42,7 @@
   {% endfor %}
 </section>
 {% endif %}
+</div>
 {% if not model %}
 <form class="services editor compose" method="get">
   <h2>Choose your inputs</h2>
@@ -119,6 +134,11 @@
   <h3>Final prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>
   {% if review.instructions %}<h3>Creative instructions</h3><p>{{ review.instructions|linebreaksbr }}</p>{% endif %}
   <input type="hidden" name="review_ticket" value="{{ review_ticket }}">
+  {% if live_ticket %}
+  <p>Generate sends the final prompt and listed reference media to Kie.ai. Temporary uploads may remain for 24 hours.</p>
+  <input type="hidden" name="live_ticket" value="{{ live_ticket }}">
+  <button class="submit" name="action" value="generate" formaction="#progress">Generate · estimated USD {{ estimate.usd|floatformat:2 }}</button>
+  {% endif %}
   <button class="submit" name="action" value="queue">Queue offline check</button>
 </section>
 {% endif %}

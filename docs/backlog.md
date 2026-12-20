@@ -93,3 +93,5 @@ D4e private trial previews passed. Next validate reference transfer using synthe
 D4f passed for one synthetic image reference. Next validate Wan reference input with a separately approved synthetic trial. Keep private R2 validation pending.
 
 D4g single-image Wan reference passed. Next connect reviewed candidate plans to the provider lifecycle in development with simulated transport first. Verify reconciliation and duplicate prevention before live workspace submission.
+
+D4h workspace dispatch passed for single synthetic image and video jobs. Carry forward directional motion review, large-output handling, live multiple masters and video inputs, R2 and worker restart/reconciliation validation before production.

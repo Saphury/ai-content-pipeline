@@ -1,5 +1,5 @@
 """Development composition with optional explicit analysis."""
-from . import analysis_request, job_queue
+from . import analysis_request, job_queue, dispatch
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.signing import BadSignature
 import subprocess
@@ -87,7 +87,14 @@ def workspace(request, video=False):
                     status = 400
             else:
                 snapshot = job_queue.snapshot_for(model, source, refs, form, ctx["engine"])
-                if request.POST.get("action") == "queue":
+                if request.POST.get("action") == "generate":
+                    try:
+                        ctx["live_job"], ctx["created"] = dispatch.reserve(
+                            source, model, snapshot, request.POST.get("live_ticket", ""))
+                    except (BadSignature, ValueError):
+                        form.add_error(None, "Generation blocked. Review the draft and spending limits.")
+                        status = 400
+                elif request.POST.get("action") == "queue":
                     try:
                         ctx["queued"], ctx["created"] = job_queue.enqueue(
                             source, model, snapshot, request.POST.get("review_ticket", ""))
@@ -95,6 +102,8 @@ def workspace(request, video=False):
                         form.add_error(None, "Draft changed or expired. Review it again.")
                         status = 400
                 else:
+                    if dispatch.enabled():
+                        ctx["live_ticket"] = dispatch.signer().sign(dispatch.identity(snapshot))
                     ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=chosen,
                                review_ticket=job_queue.ticket(snapshot))
         elif reviewing:
@@ -105,8 +114,11 @@ def workspace(request, video=False):
     ctx["recent_jobs"] = GenerationJob.objects.filter(
         source__original__owner=request.user, dry_run=True, snapshot__engine=ctx["engine"]
     ).order_by("-created_at")[:5]
+    ctx["live_jobs"] = GenerationJob.objects.filter(
+        source__original__owner=request.user, dry_run=False, snapshot__engine=ctx["engine"]
+    ).annotate(saved=Count("generationoutput")).order_by("-created_at")[:10]
     from .outputs import visible_outputs
     ctx["outputs"] = visible_outputs(request.user).filter(
-        content_type="video/mp4" if video else "image/png"
+        content_type__in=["video/mp4"] if video else ["image/png", "image/jpeg"]
     ).order_by("-spend__created_at")[:5]
     return render(request, "generation.html", ctx, status=status)

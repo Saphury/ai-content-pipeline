@@ -118,3 +118,13 @@ Run `uv run --locked --env-file .env python manage.py migrate` locally. For deve
 uv run --locked --env-file .env python manage.py shell -c 'from accounts.models import User; from scripts.image_trial import register_trial; owner = User.objects.get(is_owner=True); register_trial(owner); register_trial(owner, video=True)'
 ```
 This reads local files only. Missing or invalid originals require investigation. Never repeat a paid submission to restore a missing file. Run `uv run --locked --env-file .env python manage.py test tests.test_image_trial` for offline checks.
+
+### Development generation worker
+
+Apply migration 0016 with `uv run --locked --env-file .env python manage.py migrate`. Use only the loopback development database and private local files. Generation defaults off. Configure the separate development key, KIE_GENERATION_ENABLED=1 and approved USD limits (DAILY_SPEND_USD, MONTHLY_SPEND_USD, KIE_DAILY_USD, KIE_MONTHLY_USD) in the development environment. Keep production disabled. Run the server and a separate process with the same settings.
+
+```sh
+uv run --locked --env-file .env python manage.py generation_worker
+```
+
+Use --once for one pass and --job UUID to narrow it to one reviewed batch. Starting the worker will submit queued paid jobs. Stop the worker before restoring data and reconcile unresolved tasks with Kie before restarting. Run offline tests with `uv run --locked --env-file .env python manage.py test`. See [Milestone D](docs/milestone-d.md) for failure and recovery behavior.

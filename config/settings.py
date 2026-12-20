@@ -114,3 +114,5 @@ MONTHLY_SPEND_USD = os.environ.get("MONTHLY_SPEND_USD", "0")
 KIE_ANALYSIS_ENABLED = not PRODUCTION and os.environ.get("KIE_ANALYSIS_ENABLED") == "1"
 KIE_DAILY_USD = os.environ.get("KIE_DAILY_USD", "0")
 KIE_MONTHLY_USD = os.environ.get("KIE_MONTHLY_USD", "0")
+
+KIE_GENERATION_ENABLED = not PRODUCTION and os.environ.get("KIE_GENERATION_ENABLED") == "1"

@@ -320,3 +320,77 @@ class Workspace(TestCase):
             self.assertEqual(check_next().status, "blocked")
         self.assertFalse(SpendEntry.objects.exists())
         self.assertFalse(SourceUse.objects.exists())
+
+    def paid_review(self, count=1):
+        self.enterContext(self.settings(KIE_GENERATION_ENABLED=True, DAILY_SPEND_USD="1",
+            MONTHLY_SPEND_USD="2", KIE_DAILY_USD="1", KIE_MONTHLY_USD="1"))
+        params = dict(candidates=count, resolution="1K", aspect_ratio="9:16",
+                      output_format="PNG", source_role="reference", prompt="Reviewed")
+        page = self.client.post(self.path, params)
+        params.update(action="generate", live_ticket=page.context["live_ticket"])
+        return params
+
+    def test_paid_review_and_delivery(self):
+        from unittest.mock import patch
+        from media_assets.dispatch import advance
+        from media_assets.models import GenerationJob, GenerationOutput
+        params = self.paid_review(2)
+        self.assertEqual(self.client.post(self.path, dict(params, prompt="Changed")).status_code, 400)
+        with self.settings(KIE_DAILY_USD=".10"):
+            self.assertEqual(self.client.post(self.path, params).status_code, 400)
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertContains(self.client.post(self.path, params), "Generation queued")
+        self.assertContains(self.client.post(self.path, params), "Already submitted")
+        job = GenerationJob.objects.get()
+        def result(task):
+            return dict(taskId=task, model="nano-banana-pro", state="success", creditsConsumed=18,
+                        resultJson='{"resultUrls":["https://tempfile.aiquickdraw.com/test"]}')
+        with patch("media_assets.dispatch.api", side_effect=[
+                {"downloadUrl": "https://tempfile.redpandaai.co/test"}, {"taskId":"one"}, {"taskId":"two"},
+                result("one"), result("two"), result("one")]) as api, patch(
+                "media_assets.dispatch.download", side_effect=[TimeoutError, picture(), picture()]):
+            self.assertEqual(advance(job), "running")
+            self.assertFalse(SourceUse.objects.exists())
+            self.assertEqual(advance(job), "retry_read")
+            self.assertEqual(advance(job), "complete")
+            self.assertEqual(advance(job), "complete")
+            self.assertEqual(api.call_count, 6)
+        self.assertEqual(GenerationOutput.objects.count(), 2)
+        self.assertEqual(SourceUse.objects.count(), 1)
+        self.assertEqual(SpendEntry.objects.filter(actual="0.09").count(), 2)
+
+    def test_uncertain_never_reposts(self):
+        from unittest.mock import patch
+        from media_assets.dispatch import advance
+        from media_assets.models import GenerationJob
+        self.client.post(self.path, self.paid_review())
+        job = GenerationJob.objects.get()
+        with patch("media_assets.dispatch.api", side_effect=[
+                {"downloadUrl":"https://tempfile.redpandaai.co/test"}, TimeoutError]) as api:
+            self.assertEqual(advance(job), "uncertain")
+            self.assertEqual(advance(job), "uncertain")
+            self.assertEqual(api.call_count, 2)
+        self.assertIsNone(SpendEntry.objects.get().actual)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_failed_delivery_and_provider_failure(self):
+        from unittest.mock import patch
+        from media_assets.dispatch import advance
+        from media_assets.models import GenerationJob
+        self.client.post(self.path, self.paid_review())
+        job = GenerationJob.objects.get()
+        with patch("media_assets.dispatch.api", side_effect=[
+                {"downloadUrl":"https://tempfile.redpandaai.co/test"}, {"taskId":"test"},
+                dict(taskId="test", model="nano-banana-pro", state="fail", creditsConsumed=0)]):
+            self.assertEqual(advance(job), "running")
+            self.assertEqual(advance(job), "failed")
+            self.assertEqual(advance(job), "failed")
+        self.assertTrue(job.reason)
+        self.assertEqual(SpendEntry.objects.get().actual, 0)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_live_disabled_after_review(self):
+        params = self.paid_review()
+        with self.settings(KIE_GENERATION_ENABLED=False):
+            self.assertEqual(self.client.post(self.path, params).status_code, 400)
+        self.assertFalse(SpendEntry.objects.exists())
