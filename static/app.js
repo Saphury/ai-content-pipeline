@@ -315,3 +315,33 @@ document.querySelectorAll("[data-move]").forEach(button => {
     slide.querySelector("[data-move]:enabled").focus();
   });
 });
+
+// Refresh only unfinished batches so previews and unsaved framing changes stay in place.
+async function refreshExports() {
+  const queued = document.querySelectorAll("#exports [data-queued]");
+  if (!queued.length) return;
+  try {
+    if (document.hidden) return;
+    const response = await fetch(location.pathname + location.search, {cache: "no-store"});
+    if (response.redirected || response.status === 404) {
+      return false;
+    }
+    if (!response.ok) return;
+    const template = document.createElement("template");
+    template.innerHTML = await response.text();
+    for (const row of queued) {
+      const update = template.content.getElementById(row.id);
+      if (update && !update.hasAttribute("data-queued")) row.replaceWith(update);
+    }
+  } catch {
+    // Refresh remains available if the network drops.
+  }
+}
+if (document.querySelector("#exports [data-queued]")) {
+  async function pollExports() {
+    if (await refreshExports() !== false && document.querySelector("#exports [data-queued]")) {
+      setTimeout(pollExports, 5000);
+    }
+  }
+  setTimeout(pollExports, 5000);
+}

@@ -1,5 +1,6 @@
 """Isolated end-to-end direct import, review, private processing and export checks."""
 import os
+import select
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -22,12 +23,25 @@ class ProcessingAcceptance(LiveServerTestCase):
     host = "127.0.0.1"
 
     def browser(self, stage):
-        subprocess.run(
-            [os.environ["PLAYWRIGHT_PYTHON"], str(Path(__file__).with_name("processing_browser.py")),
-             self.live_server_url, stage],
-            input=self.client.cookies[settings.SESSION_COOKIE_NAME].value.encode(),
-            check=True, timeout=90,
-        )
+        command = [os.environ["PLAYWRIGHT_PYTHON"], str(Path(__file__).with_name("processing_browser.py")),
+                   self.live_server_url, stage]
+        cookie = self.client.cookies[settings.SESSION_COOKIE_NAME].value.encode()
+        if stage != "queue":
+            subprocess.run(command, input=cookie, check=True, timeout=90)
+            return
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+            try:
+                child.stdin.write(cookie)
+                child.stdin.close()
+                self.assertTrue(select.select([child.stdout], [], [], 45)[0])
+                self.assertEqual(child.stdout.readline().strip(), b"queued")
+                self.assertEqual(MediaExport.objects.get().status, "queued")
+                for _ in range(2):
+                    call_command("export_worker", once=True)
+                self.assertEqual(child.wait(timeout=45), 0)
+            finally:
+                if child.poll() is None:
+                    child.kill()
 
     def test_complete_collection(self):
         self.assertFalse(settings.PRODUCTION)
@@ -41,9 +55,6 @@ class ProcessingAcceptance(LiveServerTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(SourceUse.objects.exists())
         self.browser("queue")
-        self.assertEqual(MediaExport.objects.get().status, "queued")
-        for _ in range(2):
-            call_command("export_worker", once=True)
         batch = MediaExport.objects.get()
         self.assertEqual(batch.status, "ready", batch.reason)
         self.assertEqual([row["mime"] for row in batch.files], ["video/mp4", "image/png"])

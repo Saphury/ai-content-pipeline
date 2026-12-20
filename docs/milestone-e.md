@@ -63,3 +63,9 @@ The original policy blocks opaque XMP and IPTC. A narrow JPEG exception now hand
 **SynthID assessment** — Unsupported and unverified. There is no validated signal removal or verification path in this stack. No change to original media or provenance policy. Ordinary metadata inspection cannot establish the presence or absence of a signal watermark. Platform disclosures remain independent.
 
 Passed 235 checks including the two Chromium workflows, simultaneous workers and a byte-for-byte JPEG comparison after recognized descriptive segments were removed. Django system checks and migration drift checks passed.
+
+## E11 — Export progress
+
+Queued batches refresh every five seconds while the export page is visible. Only finished rows replace their queued placeholders. Changing the framing in the meantime does not alter a queued job or reveal the submit button for an unreviewed setting. The refresh link remains available without JavaScript.
+
+Isolated Chromium passed the transition from queued to ready while a separate worker processed the mixed collection. The unsaved aspect selection remained intact. Both previews played or decoded and private downloads matched the export order.

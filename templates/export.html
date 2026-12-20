@@ -36,7 +36,7 @@
 <section class="services editor review-job" id="exports">
   <div class="row"><h2>Exports</h2><a href="?ratio={{ options.ratio }}&amp;framing={{ options.framing }}#exports">Refresh</a></div>
   {% for batch in batches %}
-  <article>
+  <article id="batch-{{ batch.pk }}" aria-live="polite" {% if batch.status == "queued" %}data-queued{% endif %}>
     <h3>{{ batch.ratio|capfirst }}{% if batch.ratio != "original" %} · {{ batch.framing|capfirst }}{% endif %} · {{ batch.status|capfirst }}</h3>
     <p>{{ batch.created_at|date:"M j, Y · g:i A T" }} {{ batch.reason }}</p>
     {% if batch.retry %}

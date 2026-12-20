@@ -29,6 +29,11 @@ def exercise(page, base, stage):
                 assert abs(bounds["width"] / bounds["height"] - .8) < .01
         page.locator("#export-submit button").click()
         page.get_by_text("4:5 · Crop · Queued", exact=True).wait_for()
+        page.select_option("#id_ratio", "1:1")
+        print("queued", flush=True)
+        page.get_by_text("4:5 · Crop · Ready", exact=True).wait_for(timeout=30000)
+        assert page.input_value("#id_ratio") == "1:1"
+        assert not page.locator("#export-submit").is_visible()
     else:
         links = page.locator("#exports a[download], #exports a[href^='/exports/']")
         assert links.count() == 2
