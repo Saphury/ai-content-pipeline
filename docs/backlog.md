@@ -71,3 +71,5 @@ D3a confirmed. [D3b offline checks](milestone-d.md) passed. Next implement and t
 D3d synthetic preflight prepared. Live still analysis and billing verification await owner approval. No model commitment.
 
 D3d live synthetic still passed. Next prepare a synthetic video and audio comprehension test offline. Separate approval required before another paid request.
+
+D3e synthetic video fixture and duplicate protection verified offline. One live trial approved. Evaluate motion, timing, speech and tone separately before choosing a model.

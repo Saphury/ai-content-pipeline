@@ -89,3 +89,11 @@ All 175 development tests passed offline. Live trial pending temporary developme
 ### D3d live result
 
 Passed in development. One approved synthetic JPEG request through Kie.ai Gemini 3.8 Flash correctly described the white background, left red circle and smaller blue square on the right. The completed stream reported 0.06 credits, matching the account balance decrease. The local job settled at USD 0.000300 using USD 0.005 per credit. Verified temporary local credential removal. No retry or production change. This single result establishes still input and billing for the fixture only. Video duration, audio comprehension, realistic scene quality and final model choice remain open.
+
+## D3e video and audio trial
+
+Owner approved one six-second synthetic MP4 analysis on existing credits. Use run_video in scripts/gemini_still_trial.py only on the same local ledger as D3d. The separate fixed job reserves USD 0.01 and allows the prior USD 0.000300 in cumulative Kie spend. No redirects, automatic retries, uploaded sources or production credentials. Confirm the balance change independently. A timeout retains the hold and blocks another submission.
+
+Run tests.test_analysis.OneStillTrial with development FFmpeg including flite, libx264 and AAC. Decode the actual inline fixture to verify motion endpoints, the cut at three seconds, speech energy, silence and the 880 Hz tone. Assess the reply independently for a red circle moving right on white, followed by a yellow square moving down on black. Expect “Seven green apples” near the beginning and a beep around 4.2 seconds. The instruction does not disclose these answers. One short clip cannot establish maximum supported duration or accuracy on real footage.
+
+Development PostgreSQL validation passed all 176 offline tests. Live response and actual billing remain pending.

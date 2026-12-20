@@ -211,3 +211,51 @@ class OneStillTrial(TransactionTestCase):
                 run("fixture")
             self.assertEqual([c.args[0].get_method() for c in send.call_args_list], ["GET", "POST", "GET"])
             self.assertEqual(SpendEntry.objects.get().actual, Decimal(".0005"))
+
+    def test_video_trial(self):
+        from base64 import b64decode
+        import subprocess
+        from scripts.gemini_still_trial import run_video, VIDEO_JOB, JOB
+        from media_assets.spending import SpendBlocked
+        from django.utils import timezone
+        SpendEntry.objects.create(job=JOB, reconciled_at=timezone.now(), provider="Kie.ai", actual=".0003", reserved=".01",
+                                  estimate=".01", result="succeeded")
+        with self.settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2"), patch(
+                "scripts.gemini_still_trial.build_opener") as factory:
+            send = factory.return_value.open
+            send.side_effect = [BytesIO(b'{"code":200,"data":10}'), TimeoutError()]
+            with self.assertRaises(TimeoutError):
+                run_video("fixture")
+            with self.assertRaises(SpendBlocked):
+                run_video("fixture")
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(SpendEntry.objects.get(pk=VIDEO_JOB).result, "unknown")
+            import json
+            prompt, part = json.loads(send.call_args.args[0].data)["contents"][0]["parts"]
+            self.assertNotIn("apples", prompt["text"])
+            self.assertEqual(part["inline_data"]["mime_type"], "video/mp4")
+            data = b64decode(part["inline_data"]["data"], validate=True)
+            with TemporaryDirectory() as folder:
+                path = Path(folder) / "clip.mp4"
+                path.write_bytes(data)
+
+                def decode(*options):
+                    return subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path),
+                                                    *options, "pipe:1"], timeout=10)
+
+                pixels = decode("-f", "rawvideo", "-pix_fmt", "rgb24")
+                size = 320 * 240 * 3
+                self.assertEqual(len(pixels), size * 72)
+                for i, x, y in [(0, 40, 120), (35, 285, 120), (36, 160, 49), (71, 160, 189)]:
+                    offset = i * size + (y * 320 + x) * 3
+                    r, g, b = pixels[offset:offset + 3]
+                    self.assertGreater(r, 230)
+                    self.assertEqual(g > 230, i >= 36)
+                    self.assertLess(b, 20)
+                audio = decode("-f", "s16le", "-ar", "16000", "-ac", "1")
+                samples = memoryview(audio).cast("h")
+                self.assertGreater(max(samples[8000:40000]), 200)
+                self.assertLess(max(samples[48000:64000]), 50)
+                tone = samples[68800:75200]
+                crossings = sum(a <= 0 < b for a, b in zip(tone, tone[1:]))
+                self.assertAlmostEqual(crossings / .4, 880, delta=10)

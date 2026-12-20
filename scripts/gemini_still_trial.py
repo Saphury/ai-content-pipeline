@@ -8,7 +8,7 @@ from django.conf import settings
 from django.db import transaction
 
 from media_assets.gemini import read_stream
-from media_assets.gemini_trial import trial_request
+from media_assets.gemini_trial import trial_request, video_trial_request
 from media_assets.models import SpendEntry
 from media_assets.spending import check_budget, reconcile, SpendBlocked
 
@@ -21,9 +21,21 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+VIDEO_JOB = UUID("6b84fe12-0606-4365-86d8-40b198fc2a32")
+
+
 def run(key):
+    return _run(key, JOB, trial_request, HOLD)
+
+
+def run_video(key):
+    # Include the previous still in the cumulative provider allowance.
+    return _run(key, VIDEO_JOB, video_trial_request, HOLD + Decimal("0.000300"))
+
+
+def _run(key, job, build, allowance):
     if (settings.PRODUCTION or settings.DATABASES["default"]["HOST"] != "127.0.0.1"
-            or not transaction.get_autocommit() or not key or SpendEntry.objects.filter(pk=JOB).exists()):
+            or not transaction.get_autocommit() or not key or SpendEntry.objects.filter(pk=job).exists()):
         raise SpendBlocked("Trial disabled or already recorded.")
     opener = build_opener(NoRedirect)
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
@@ -39,11 +51,11 @@ def run(key):
     before = balance()
     if before < 2:
         raise SpendBlocked("Insufficient existing credits for reservation.")
-    url, body = trial_request()
+    url, body = build()
     request = Request(url, data=json.dumps(body).encode(), headers=headers)
     with transaction.atomic(durable=True):
-        check_budget(JOB, HOLD, provider="Kie.ai", limits=(HOLD, HOLD))
-        SpendEntry.objects.create(job=JOB, provider="Kie.ai", endpoint="streamGenerateContent",
+        check_budget(job, HOLD, provider="Kie.ai", limits=(allowance, allowance))
+        SpendEntry.objects.create(job=job, provider="Kie.ai", endpoint="streamGenerateContent",
                                   model_name="gemini-3-8-flash", estimate=HOLD, reserved=HOLD)
     try:
         with opener.open(request, timeout=60) as response:
@@ -52,9 +64,9 @@ def run(key):
             raise ValueError
         text, credits = read_stream(raw.decode().splitlines())
         cost = (credits * Decimal("0.005")).quantize(Decimal("0.000001"), rounding=ROUND_CEILING)
-        reconcile(JOB, "succeeded", cost)
+        reconcile(job, "succeeded", cost)
     except Exception:
-        reconcile(JOB, "unknown")
+        reconcile(job, "unknown")
         raise
     try:
         delta = before - balance()
