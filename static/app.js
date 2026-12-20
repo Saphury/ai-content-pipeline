@@ -248,3 +248,11 @@ document.querySelectorAll(".discovery-player").forEach(player => {
     }
   });
 });
+
+// An edited composition needs a fresh review before its summary is current.
+const composition = document.querySelector("form.compose[method=post]");
+if (composition) {
+  composition.addEventListener("input", () => {
+    composition.querySelector("#review").hidden = true;
+  });
+}

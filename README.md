@@ -100,3 +100,7 @@ For [C5e carousel and date review](docs/milestone-c.md#c5e-carousel-and-date-rev
 [C5f direct links](docs/milestone-c.md#c5f-direct-collection-links) use /sources/url/. For [C5g Reference profiles](docs/milestone-c.md#c5g-reference-profiles), run `uv run --locked --env-file .env python manage.py migrate profiles 0007` in development. Run `uv run --locked --env-file .env python manage.py test tests.test_live_highlights tests.test_saved_accounts` offline.
 
 [C5h Current stories](docs/milestone-c.md#c5h-current-stories) uses the same development settings at /sources/stories/?tab=current. Review is free of new actor runs. Confirming a new search consumes Apify credits.
+
+## D1 development workspaces
+
+With the existing development server running, open /create/image/ or /create/video/. No new configuration. Run `uv run --locked --env-file .env python manage.py test tests.test_generation` for focused checks. See [D1 acceptance](docs/milestone-d.md#acceptance).

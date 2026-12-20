@@ -337,3 +337,7 @@ Disposable PostgreSQL restart and restore passed with local private media, order
 Carry forward sample-based ranking and provider coverage limits. Instagram history must end today. Individual Story links use manual fallback. TikTok video previews use the original link. Live R2 validation and production recovery checks remain before deployment. Rotate credentials and establish independent retention before valuable content.
 
 Pending owner acceptance of C. Proposed D1 begins with separate image and video workspaces, model and master image selection, source preview and editable manual input. No generation submission or new paid service in that first step.
+
+## Owner decision
+
+The owner formally accepted Milestone C at the 6d0290f review and authorized [D1](milestone-d.md). Carry the review limitations forward. Consolidate live storage and integration checks before deployment.

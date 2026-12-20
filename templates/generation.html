@@ -1,0 +1,67 @@
+{% extends "index.html" %}
+{% block title %}Create {% if video %}video{% else %}image{% endif %} · AI Content Pipeline{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a></nav>
+<section class="reference-heading">
+  <div class="label">D1 · {{ engine }}</div>
+  <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
+  <p>Local preview only. Nothing is generated, sent to Kie.ai or charged.</p>
+</section>
+<nav class="story-tabs" aria-label="Creation workspace">
+  <a href="/create/image/" {% if not video %}aria-current="page"{% endif %}>Image</a>
+  <a href="/create/video/" {% if video %}aria-current="page"{% endif %}>Video</a>
+</nav>
+{% if not model %}
+<form class="services editor compose" method="get">
+  <h2>Choose your inputs</h2>
+  <p>Import {% if video %}an image or video{% else %}an image{% endif %} with Generation as the next step. You can reuse it across models.</p>
+  {{ inputs.as_div }}
+  <button class="submit">Load workspace</button>
+</form>
+{% else %}
+<form class="compose" method="post" action="#review" autocomplete="off">{% csrf_token %}
+<div class="preferences">
+<section class="services editor">
+  <h2>Source #{{ source.pk }}</h2>
+  <p>{{ source.original.filename }} · {% if used %}Previously used{% else %}Unused{% endif %}</p>
+  {% if source.cover_id or source.children %}<p>Carousel slide {{ source.position }}</p>{% endif %}
+  {% if source.original.duration_ms %}
+  <video class="compose-source" controls playsinline preload="metadata" src="{% url 'source_preview' source.original_id %}"></video>
+  {% else %}
+  <img class="compose-source" src="{% url 'source_preview' source.original_id %}" alt="Selected source">
+  {% endif %}
+  <a href="?">Change model or source and clear draft</a>
+</section>
+<section class="services editor">
+  <h2>{{ model.code }} · {{ model.name }}</h2>
+  <p>Master references · Uncheck any images you want to leave out of this draft.</p>
+  {% if form.references.errors %}<p role="alert">References changed or unavailable. Review the latest set below.</p>{% endif %}
+  <div class="masters">
+    {% for key,label,ref in refs %}
+    <label><img src="{% url 'reference_preview' model.pk ref.original_id.hex %}" alt="{{ label }}">
+      <input type="checkbox" name="references" value="{{ key }}" {% if key in selected %}checked{% endif %}> {{ label }} · v{{ ref.version }}
+    </label>
+    {% empty %}<p>No master images yet.</p>{% endfor %}
+  </div>
+  <a href="{% url 'references' model.pk %}">Manage master references</a>
+</section>
+</div>
+<section class="services editor">
+  <h2>Prompt for this source</h2>
+  {{ form.prompt.as_field_group }}{{ form.instructions.as_field_group }}
+  <p>Drafts are temporary. Review again after editing.</p>
+  <button class="submit">Review draft</button>
+</section>
+<div id="review" aria-live="polite">
+{% if review %}
+<section class="services editor">
+  <h2>Draft preview · {{ engine }}</h2>
+  <p>{{ model.name }} · Source #{{ source.pk }} · References {% for label in chosen %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
+  <h3>Manual prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>
+  {% if review.instructions %}<h3>Creative instructions</h3><p>{{ review.instructions|linebreaksbr }}</p>{% endif %}
+</section>
+{% endif %}
+</div>
+</form>
+{% endif %}
+{% endblock %}

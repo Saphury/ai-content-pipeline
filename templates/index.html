@@ -11,12 +11,13 @@
 {% block content %}
     <section class="hero">
       <div>
-        <div class="label"><span>C5</span> Source import</div>
+        {% if not production %}<div class="label"><span>D1</span> Content generation</div>{% else %}<div class="label"><span>C5</span> Source import</div>{% endif %}
         <h1>Owner dashboard</h1>
         <p>{% if ready %}The application and database are ready.{% else %}The application is running. Check the database connection.{% endif %}</p>
       </div>
       {% include "layers.svg" %}
     </section>
+    {% if not production %}<section class="services row top profile-entry"><h2>Create</h2><a href="/create/image/">Image →</a><a href="/create/video/">Video →</a></section>{% endif %}
     <section class="services row top profile-entry"><h2>Source media</h2><a href="/sources/">Import media →</a></section>
     <section class="services row top profile-entry"><h2>Model profiles</h2><a href="{% url 'profiles' %}">Manage models →</a></section>
     <section class="services" aria-labelledby="services">
