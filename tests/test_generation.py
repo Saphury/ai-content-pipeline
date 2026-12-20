@@ -249,3 +249,59 @@ class Workspace(TestCase):
         self.assertContains(self.client.get("/create/image/"), "Checked")
         self.assertFalse(SpendEntry.objects.exists())
         self.assertFalse(SourceUse.objects.exists())
+
+    def test_offline_provider_inputs(self):
+        from media_assets.models import GenerationJob
+        from media_assets.generation_plan import dry_requests
+        from media_assets.job_queue import check_next
+        self.client.post("/models/1/references/", dict(
+            pose="face", previous=0, image=image(picture(size=(300, 300)))))
+        ref = ReferenceVersion.objects.get()
+        for mode in ("image", "video"):
+            path = self.path.replace("/image/", f"/{mode}/")
+            params = dict(candidates=4, aspect_ratio="9:16", source_role="guide", references=[ref.pk],
+                          prompt="Final text", instructions="Private notes")
+            if mode == "image":
+                params.update(resolution="4K", output_format="JPG")
+            else:
+                params.update(resolution="720P", duration=5, audio="Off")
+            review = self.client.post(path, params)
+            params.update(action="queue", review_ticket=review.context["review_ticket"])
+            self.client.post(path, params)
+            job = check_next()
+            self.assertEqual(job.status, "checked")
+            plan = dry_requests(job)
+            self.assertEqual(len(set(key for key, _ in plan)), 4)
+            self.assertEqual(plan, dry_requests(GenerationJob.objects.get(pk=job.pk)))
+            body = plan[0][1]["input"]
+            self.assertNotIn("Private notes", str(body))
+            self.assertNotIn("source", str(body))
+            self.assertEqual(body["prompt"], "Final text")
+            if mode == "image":
+                self.assertEqual(body["output_format"], "jpg")
+                self.assertEqual(len(body["image_input"]), 1)
+            else:
+                self.assertFalse(body["audio"])
+                self.assertEqual(len(body["reference_image_urls"]), 1)
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_clip_reference_plan(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from media_assets.videos import sample_clip
+        from media_assets.job_queue import check_next
+        from media_assets.generation_plan import dry_requests
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=SimpleUploadedFile("clip.mp4", sample_clip(), "video/mp4")))
+        clip = Source.objects.get(original__duration_ms=4000)
+        path = f"/create/video/?model=1&source={clip.pk}"
+        params = dict(candidates=1, aspect_ratio="9:16", source_role="reference",
+                      prompt="Move slowly", resolution="720P", duration=5, audio="On")
+        page = self.client.post(path, params)
+        self.client.post(path, dict(params, action="queue", review_ticket=page.context["review_ticket"]))
+        job = check_next()
+        self.assertEqual(job.status, "checked")
+        body = dry_requests(job)[0][1]["input"]
+        self.assertTrue(body["audio"])
+        self.assertEqual(body["reference_video_urls"], ["https://offline.invalid/source.mp4"])
+        self.assertNotIn("reference_image_urls", body)
+        self.assertFalse(SourceUse.objects.exists())

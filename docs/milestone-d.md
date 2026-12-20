@@ -149,3 +149,11 @@ Two synthetic requests through the authenticated Django workspace with CSRF chec
 Migration 0014 adds reviewed generation jobs. Review remains free and temporary. Queue offline check saves source and reference fingerprints, selected versions, profile, output settings, prompt, instructions and estimate. An expiring signed review prevents edits on submission. Identical snapshots resolve to one job. Development workers claim one offline job per invocation with PostgreSQL skip-locked semantics. Checked means input validation only. No provider dispatch, new media, billing or source use.
 
 Passed 187 tests on PostgreSQL. Applied 0014 locally. Two synthetic drafts survived process exits, each was checked once in a separate process and repeat submissions returned the checked jobs. No production deployment.
+
+## D4b offline provider request plans
+
+Rechecked the [Nano Banana Pro](https://docs.kie.ai/market/google/pro-image-to-image.md) and [Wan 3.0](https://docs.kie.ai/market/wan/3-0-video.md) createTask schemas. The worker now builds one request per candidate with a deterministic candidate ID, reviewed prompt, output settings and ordered master slots. Only reference mode adds source bytes to the planned inputs. All file addresses use the reserved .invalid domain. No signed URLs or private instructions are included. The worker checks current prices against the reviewed total and verifies reference metadata limits. This does not validate provider acceptance, PNG transparency, output delivery or actual billing.
+
+Next validate a single text-only 1K image through createTask and [recordInfo](https://docs.kie.ai/market/common/get-task-detail.md) after approval. Keep video generation and uploading references separately gated.
+
+All 189 offline PostgreSQL tests passed including both provider mappings, stable candidate IDs, master-only input, and video reference duration pricing.

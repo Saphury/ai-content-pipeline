@@ -8,6 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import GenerationJob
+from .generation_plan import dry_requests, media_slot
 from profiles.models import ReferenceVersion
 
 
@@ -53,10 +54,18 @@ def check_next():
              and data["profile"] == job.profile_id and data["source"] == source.pk
              and source.route == "generate" and source.original.state == "ready"
              and source.original.sha256 == data["sha256"])
-    for ref in data["references"]:
-        valid = valid and ReferenceVersion.objects.filter(
+    for ref in (data["references"] if valid else []):
+        version = ReferenceVersion.objects.select_related("original").filter(
             pk=ref["id"], profile=job.profile, version=ref["version"], original__state="ready",
-            original__owner_id=source.original.owner_id, original__sha256=ref["sha256"]).exists()
+            original__owner_id=source.original.owner_id, original__sha256=ref["sha256"]).first()
+        if not version or not media_slot(version.original, data["engine"] == "Wan 3.0"):
+            valid = False
+            break
+    if valid:
+        try:
+            dry_requests(job)
+        except (KeyError, TypeError, ValueError):
+            valid = False
     job.status = "checked" if valid else "blocked"
     job.finished_at = timezone.now()
     job.save(update_fields=["status", "finished_at"])
