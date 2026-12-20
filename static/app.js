@@ -297,3 +297,21 @@ if (document.querySelector("#generation-results [data-pending]")) setTimeout(ref
 document.querySelector("#frame-options")?.addEventListener("change", () => {
   document.querySelector("#export-submit").hidden = true;
 });
+
+document.querySelectorAll("[data-move]").forEach(button => {
+  button.addEventListener("click", () => {
+    const slide = button.closest("article");
+    const grid = slide.parentElement;
+    const previous = button.dataset.move === "earlier";
+    const other = previous ? slide.previousElementSibling : slide.nextElementSibling;
+    if (!other) return;
+    if (previous) grid.insertBefore(slide, other);
+    else grid.insertBefore(other, slide);
+    Array.from(grid.children).forEach((item, index) => {
+      item.querySelector("[data-position]").textContent = index + 1;
+      item.querySelector('[data-move="earlier"]').disabled = index === 0;
+      item.querySelector('[data-move="later"]').disabled = index === grid.children.length - 1;
+    });
+    slide.querySelector("[data-move]:enabled").focus();
+  });
+});

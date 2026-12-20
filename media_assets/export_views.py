@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_GET
 
-from .direct_review import manifest, roots
+from .direct_review import manifest, ordered, roots
 from .models import MediaExport
 from .review import candidates
 from .storage import private_store, StorageError
@@ -40,10 +40,10 @@ def approved(owner, kind, pk, *, lock=False):
         decision = root.decisions.first()
         items = [root, *root.slides.select_related("original").order_by("position")]
         try:
-            files = manifest(root, items, owner)
+            items = ordered(items, manifest(root, items, owner), decision.manifest)
         except ValueError:
             raise Http404
-        if decision.manifest != files or decision.profile_id != root.profile_id:
+        if decision.profile_id != root.profile_id:
             raise Http404
         assets = [item.original for item in items]
         profile = root.profile

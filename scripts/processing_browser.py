@@ -11,6 +11,8 @@ def exercise(page, base, stage):
         page.goto(base + "/review/")
         assert page.locator(".candidate-grid article").count() == 2
         page.locator("video").first.evaluate("async v=>{v.muted=true;await v.play()}")
+        page.get_by_role("button", name="Move later").first.click()
+        assert page.locator(".candidate-grid article").first.locator("video").count() == 1
         page.get_by_text("Approve carousel", exact=True).click()
     page.goto(base + "/library/")
     page.get_by_text("Preview and export →", exact=True).click()
@@ -30,7 +32,7 @@ def exercise(page, base, stage):
     else:
         links = page.locator("#exports a[download], #exports a[href^='/exports/']")
         assert links.count() == 2
-        for index, suffix in enumerate(("-01.png", "-02.mp4")):
+        for index, suffix in enumerate(("-01.mp4", "-02.png")):
             with page.expect_download() as event:
                 links.nth(index).click()
             assert event.value.suggested_filename.endswith(suffix)

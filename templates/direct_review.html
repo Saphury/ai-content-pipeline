@@ -10,14 +10,19 @@
       {% url 'source_preview' item.original_id as preview %}
       {% if item.original.duration_ms %}<video controls playsinline preload="metadata" src="{{ preview }}"></video>
       {% else %}<a href="{{ preview }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ preview }}" alt="Source {{ root.pk }} item {{ item.position }}"></a>{% endif %}
-      <p>{{ item.position }} / {{ root.items|length }} · {{ item.original.filename }}</p>
+      <input form="decision-{{ root.pk }}" type="hidden" name="order" value="{{ item.pk }}">
+      <p><span data-position>{{ forloop.counter }}</span> / {{ root.items|length }} · {{ item.original.filename }}</p>
+      {% if root.items|length > 1 and root.latest.decision != "approved" %}
+      <button type="button" class="signout" data-move="earlier" {% if forloop.first %}disabled{% endif %}>Move earlier</button>
+      <button type="button" class="signout" data-move="later" {% if forloop.last %}disabled{% endif %}>Move later</button>
+      {% endif %}
     </article>
   {% endfor %}
   </div>
   {% if root.latest.decision == "approved" %}
   <a class="master-link" href="{% url 'prepare_export' 'direct' root.latest.pk %}">Preview and export →</a>
   {% endif %}
-  <form method="post" class="review-actions">
+  <form id="decision-{{ root.pk }}" method="post" class="review-actions">
     {% csrf_token %}
     <input type="hidden" name="direct" value="{{ root.ticket }}">
     {% if root.profile.active %}<button class="signout" name="decision" value="approved" {% if root.latest.decision == "approved" %}disabled{% endif %}>Approve{% if root.items|length > 1 %} carousel{% endif %}</button>{% else %}Inactive model{% endif %}

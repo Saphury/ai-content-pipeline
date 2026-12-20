@@ -127,3 +127,14 @@ class DirectReviewTests(TestCase):
         self.queue()
         self.submit(self.ticket(), "pending")
         self.assertEqual(run_next().status, "canceled")
+
+    def test_exact_permutation_only(self):
+        ids = list(Source.objects.order_by("position").values_list("pk", flat=True))
+        ticket = self.ticket()
+        for order in (ids[:2], ids[:2]+ids[:1], ids+[999]):
+            response = self.client.post("/review/", dict(direct=ticket, decision="approved", order=order))
+            self.assertEqual(response.status_code, 400)
+        self.assertFalse(DirectReview.objects.exists())
+        self.client.post("/review/", dict(direct=ticket, decision="approved", order=ids[::-1]))
+        self.assertEqual([row[0] for row in DirectReview.objects.get().manifest], ids[::-1])
+        self.assertEqual(list(Source.objects.order_by("position").values_list("pk", flat=True)), ids)

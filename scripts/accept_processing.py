@@ -46,7 +46,7 @@ class ProcessingAcceptance(LiveServerTestCase):
             call_command("export_worker", once=True)
         batch = MediaExport.objects.get()
         self.assertEqual(batch.status, "ready", batch.reason)
-        self.assertEqual([row["mime"] for row in batch.files], ["image/png", "video/mp4"])
+        self.assertEqual([row["mime"] for row in batch.files], ["video/mp4", "image/png"])
         self.assertEqual(len({row["key"] for row in batch.files}), 2)
         self.browser("download")
         self.assertEqual(SourceUse.objects.count(), 1)

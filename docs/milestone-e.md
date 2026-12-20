@@ -29,3 +29,9 @@ Use FFprobe and FFmpeg with local-only inputs, bounded timeouts, a maximum of tw
 Recognized descriptive tags are stripped from copies. Preserve observed AIGC labels, copyright and disclosures. Unknown metadata can block export. The metadata assessment is format-specific and is not forensic anonymization. Visible marks are unchanged by metadata cleanup. No verified SynthID removal capability was established. File tags cannot prove removal of a signal watermark. Do not remove provenance or treat metadata handling as a platform disclosure. Disclosure remains separate in publishing.
 
 Development evidence: all four synthetic Wan outputs passed native remux, 1:1 crop and 16:9 fit with AAC stream verification and identical AIGC values. Synthetic FFmpeg tests passed private location removal, AIGC retention, fragmented silent VP9 conversion, fast-start layout and blocked malformed or unsupported metadata. Isolated Chromium passed mixed still and video review, mobile and desktop framing, two ordered private downloads and access revocation after reset. Physical iPhone playback and production storage are untested.
+
+## E5 — Carousel order
+
+Move slides earlier or later before approving a complete direct import. The review records the chosen order with each decision. Reset approval to change it. Every submitted order must include exactly the original members once each. The library, preview and exports use the decision order. Source positions and prior decisions remain intact. Changing order never adds a usage event or starts a generation job.
+
+Passed in development with 226 automated checks, including a reversed mixed carousel in Chromium and invalid order rejection in PostgreSQL.

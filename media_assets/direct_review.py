@@ -31,6 +31,14 @@ def manifest(root, items, owner):
     return result
 
 
+def ordered(items, files, stored):
+    by_id = {item.pk: item for item in items}
+    if (not isinstance(stored, list) or len(stored) != len(files)
+            or any(row not in stored for row in files)):
+        raise ValueError
+    return [by_id[row[0]] for row in stored]
+
+
 def identity(root, files, latest):
     return [root.pk, root.profile_id, files, latest.pk if latest else 0]
 
@@ -50,6 +58,8 @@ def direct_page(request, model, status):
         root.latest = root.decisions.first()
         try:
             files = manifest(root, root.items, request.user)
+            if root.latest:
+                root.items = ordered(root.items, files, root.latest.manifest)
         except ValueError:
             root.items = []
             continue
@@ -74,6 +84,20 @@ def decide_direct(request):
         raise Http404
     latest = root.decisions.first()
     current = identity(root, files, latest)
+    order = request.POST.getlist("order")
+    if order:
+        entries = {str(row[0]): row for row in files}
+        if len(order) != len(files) or set(order) != entries.keys():
+            return HttpResponse("Include each slide exactly once.", status=400)
+        files = [entries[key] for key in order]
+    elif latest:
+        try:
+            ordered(items, files, latest.manifest)
+        except ValueError:
+            raise Http404
+        files = latest.manifest
+    if latest and latest.decision == "approved" and files != latest.manifest:
+        return HttpResponse("Reset approval before changing order.", status=409)
     back = HttpResponseRedirect(request.get_full_path() + "#direct-" + str(root.pk))
     if latest and latest.decision == decision and latest.manifest == files and latest.profile_id == root.profile_id:
         return back
