@@ -184,3 +184,23 @@ class GenerationOutput(models.Model):
     duration_ms = models.PositiveIntegerField(null=True)
     byte_size = models.PositiveBigIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class CandidateReview(models.Model):
+    """Append-only owner decisions. Technical job status stays independent."""
+    class Decision(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    output = models.ForeignKey(GenerationOutput, related_name="reviews", on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    decision = models.CharField(max_length=12, choices=Decision)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(decision__in=["pending", "approved", "rejected"]),
+                                   name="valid_candidate_decision")
+        ]

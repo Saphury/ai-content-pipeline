@@ -325,3 +325,21 @@ body:has(.discovery-player.expanded) { overflow:hidden }
 .output-options > div { min-width:0 }
 #suggestion { white-space:pre-line; padding:14px; background:#eff4f2; border-radius:8px }
 #helper { overflow-wrap:anywhere; scroll-margin-top:20px }
+
+.review-filter, .review-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center }
+.review-filter { align-items:end }
+.review-filter label { flex:1 1 155px; min-width:0; margin:0 }
+.review-filter :is(input,select) { display:block; width:100%; margin-top:6px; padding:9px; border:1px solid #bfcfc8; border-radius:8px; background:white; font:inherit }
+.review-filter a { padding:10px }
+.review-job { margin-block:18px; overflow-wrap:anywhere; scroll-margin-top:16px }
+.review-job details { margin-block:12px; font-size:14px }
+.review-job summary { cursor:pointer; color:#145844 }
+.review-job details :is(img,video) { width:min(100%,260px); margin-top:12px }
+.candidate-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:18px; margin-block:16px }
+.candidate-grid article { min-width:0 }
+.candidate-grid :is(img,video) { width:100%; height:min(50vh,440px); object-fit:contain; background:#f1f5f3; border-radius:12px }
+.review-actions button { font-size:14px; min-height:40px }
+.review-actions [value=approved] { color:white; background:#145844 }
+.review-actions [value=rejected] { color:#913329 }
+.review-actions button:disabled { opacity:.55; cursor:default }
+.profile-nav { flex-wrap:wrap; gap:10px }

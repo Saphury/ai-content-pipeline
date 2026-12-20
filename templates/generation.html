@@ -1,7 +1,7 @@
 {% extends "index.html" %}
 {% block title %}Create {% if video %}video{% else %}image{% endif %} · AI Content Pipeline{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a></nav>
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a><a href="/create/history/">Generation history</a></nav>
 <section class="reference-heading">
   <div class="label">D4 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
@@ -21,6 +21,7 @@
   · Estimated USD {{ job.snapshot.estimate_usd|floatformat:2 }}
   {% if job.finished_at %} · {{ job.elapsed_seconds }} s{% endif %}
   {{ job.reason }}</p>
+  <a href="/create/history/?job={{ job.pk }}">Review job</a>
   {% endfor %}
   <a href="?{% if model %}model={{ model.pk }}&amp;source={{ source.pk }}{% endif %}#progress">Refresh progress</a>
 </section>

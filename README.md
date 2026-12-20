@@ -128,3 +128,7 @@ uv run --locked --env-file .env python manage.py generation_worker
 ```
 
 Use --once for one pass and --job UUID to narrow it to one reviewed batch. Starting the worker will submit queued paid jobs. Stop the worker before restoring data and reconcile unresolved tasks with Kie before restarting. Run offline tests with `uv run --locked --env-file .env python manage.py test`. See [Milestone D](docs/milestone-d.md) for failure and recovery behavior.
+
+### D4j generation history
+
+Apply migration 0017 with `uv run --locked --env-file .env python manage.py migrate`. Open Generation history from the development dashboard or either creation workspace. Review job opens one batch. Approve, Reject and Reset append decisions. A conflicting stale submission returns HTTP 409. Refresh the page to see the latest decision. No worker or provider credentials are required for review. Run `uv run --locked --env-file .env python manage.py test tests.test_candidate_review` for isolated decision tests.

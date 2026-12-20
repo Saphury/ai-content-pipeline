@@ -1,0 +1,86 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4, uuid5
+
+from django.test import Client, TestCase
+
+from accounts.models import User
+from media_assets.models import CandidateReview, GenerationJob, GenerationOutput, Source, SourceUse, SpendEntry
+from .test_media import image
+
+
+class CandidateHistory(TestCase):
+    url = "/create/history/"
+
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=root))
+        self.owner = User.objects.create_user("owner", is_owner=True)
+        self.client.force_login(self.owner)
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual", image=image()))
+        source = Source.objects.get()
+        self.job = GenerationJob.objects.create(source=source, profile_id=1, dry_run=False,
+            status="complete", fingerprint="a"*64, snapshot=dict(engine="Nano Banana Pro",
+            inputs=dict(candidates=2, prompt="<script>secret</script>", source_role="guide")))
+        self.rows = []
+        for i in range(2):
+            entry = SpendEntry.objects.create(job=uuid5(self.job.pk, str(i)), provider="Kie.ai",
+                estimate=".09", reserved=".09", result="succeeded", endpoint="createTask")
+            self.rows.append(GenerationOutput.objects.create(spend=entry, owner=self.owner,
+                generation=self.job, sha256="a"*64, content_type="image/png", width=768,
+                height=1376, byte_size=1000, prompt="example"))
+        self.data = dict(output=self.rows[0].pk, decision="approved", revision="0")
+
+    def test_independent_decisions_replay_and_stale_form(self):
+        for _ in range(2):
+            self.assertEqual(self.client.post(self.url, self.data).status_code, 302)
+        event = CandidateReview.objects.get()
+        self.assertEqual(event.actor, self.owner)
+        self.assertEqual(self.client.post(self.url, dict(self.data, decision="rejected")).status_code, 409)
+        self.client.post(self.url, dict(self.data, output=self.rows[1].pk, decision="rejected"))
+        for status, number in (("approved", 1), ("rejected", 2)):
+            page = self.client.get(self.url, dict(status=status, model=1, job=str(self.job.pk)))
+            self.assertContains(page, f"Candidate {number} · {status.title()}")
+            self.assertNotContains(page, f"Candidate {3-number} ·")
+        self.client.post(self.url, dict(self.data, decision="pending", revision=event.pk))
+        page = self.client.get(self.url, dict(status="pending"))
+        self.assertContains(page, "Candidate 1 · Pending")
+        self.assertContains(page, "Approved ·")
+        self.assertEqual(CandidateReview.objects.count(), 3)
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.status, "complete")
+        self.assertEqual(SpendEntry.objects.count(), 2)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_access_and_invalid_inputs(self):
+        self.assertEqual(Client().get(self.url).status_code, 302)
+        csrf = Client(enforce_csrf_checks=True)
+        csrf.force_login(self.owner)
+        self.assertEqual(csrf.post(self.url, self.data).status_code, 403)
+        self.assertEqual(self.client.post(self.url, dict(self.data, decision="publish")).status_code, 400)
+        self.assertEqual(self.client.post(self.url, dict(self.data, output=uuid4())).status_code, 404)
+        with self.settings(PRODUCTION=True):
+            self.assertEqual(self.client.get(self.url).status_code, 404)
+        other = User.objects.create_user("staff", is_staff=True)
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 403)
+        self.client.force_login(self.owner)
+        for changes in (dict(owner=other), dict(owner=self.owner, generation=None)):
+            GenerationOutput.objects.filter(pk=self.rows[0].pk).update(**changes)
+            self.assertEqual(self.client.post(self.url, self.data).status_code, 404)
+        self.assertFalse(CandidateReview.objects.exists())
+
+    def test_history_includes_failures_and_excludes_dry_runs(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, "&lt;script&gt;secret&lt;/script&gt;")
+        self.assertIn("no-store", page["Cache-Control"])
+        self.assertContains(self.client.get(self.url, dict(job="bogus")), "No matching jobs")
+        GenerationJob.objects.update(dry_run=True)
+        self.assertContains(self.client.get(self.url), "No matching jobs")
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 404)
+        GenerationJob.objects.update(dry_run=False, status="failed", reason="Provider failed")
+        SpendEntry.objects.update(result="failed")
+        page = self.client.get(self.url)
+        self.assertContains(page, "Provider failed")
+        self.assertNotContains(page, "Candidate 1")
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 404)

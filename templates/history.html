@@ -1,0 +1,65 @@
+{% extends "index.html" %}
+{% block title %}Generation history{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/create/image/">Create image</a><a href="/create/video/">Create video</a></nav>
+<section class="reference-heading">
+  <h1>Generation history</h1>
+  <p>Review each candidate independently. Decisions never publish, delete or generate media.</p>
+</section>
+<form class="services editor review-filter" method="get">
+  <label>Model<select name="model"><option value="">All models</option>
+    {% for p in profiles %}<option value="{{ p.pk }}" {% if model == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }} · {{ p.name }}</option>{% endfor %}
+  </select></label>
+  <label>Decision<select name="status"><option value="">All decisions</option>
+    {% for value,label in choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <label>Job ID<input name="job" value="{{ job_id }}" placeholder="All jobs" maxlength="36"></label>
+  <button class="signout">Filter</button><a href="/create/history/">Clear</a>
+</form>
+{% for job in page %}
+<section class="services editor review-job" id="job-{{ job.pk }}">
+  <div class="label">{{ job.created_at|date:"M j, Y · g:i A T" }} · {{ job.status|capfirst }}</div>
+  <h2>{{ job.snapshot.model_code }} · {{ job.profile.name }} · {{ job.snapshot.engine }}</h2>
+  <p>Source #{{ job.source_id }} · {{ job.snapshot.inputs.resolution }} · {{ job.snapshot.inputs.aspect_ratio }}
+    {% if job.actual != None %} · Job cost USD {{ job.actual|floatformat:2 }}{% else %} · Estimated USD {{ job.snapshot.estimate_usd|floatformat:2 }}{% endif %}</p>
+  {% if job.reason %}<p>{{ job.reason }}</p>{% endif %}
+  <details><summary>Prompt, settings and source</summary>
+    <p>{{ job.snapshot.inputs.prompt|linebreaksbr }}</p>
+    {% if job.snapshot.inputs.instructions %}<p>Creative instructions · {{ job.snapshot.inputs.instructions }}</p>{% endif %}
+    <p>{{ job.snapshot.provider }} · {{ job.snapshot.inputs.candidates }} requested · {% if job.snapshot.inputs.duration %}{{ job.snapshot.inputs.duration }} seconds · Audio {{ job.snapshot.inputs.audio }}{% else %}{{ job.snapshot.inputs.output_format }}{% endif %} · {% if job.snapshot.inputs.source_role == "reference" %}Source included{% else %}Guidance only{% endif %}</p>
+    <p>Master references · {% for ref in job.snapshot.references %}#{{ ref.id }} v{{ ref.version }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</p>
+    <a href="?job={{ job.pk }}">Job {{ job.pk }}</a>
+    {% url 'source_preview' job.source.original_id as original %}
+    {% if job.source.original.duration_ms %}<video controls playsinline preload="none" src="{{ original }}"></video>
+    {% else %}<img loading="lazy" src="{{ original }}" alt="Source #{{ job.source_id }}">{% endif %}
+  </details>
+  <div class="candidate-grid">
+  {% for output in job.outputs %}
+    <article>
+      {% url 'output_preview' output.pk as preview %}
+      {% if output.duration_ms %}<video controls playsinline preload="metadata" src="{{ preview }}"></video>
+      {% else %}<a href="{{ preview }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ preview }}" alt="Open candidate {{ output.number }} at full size"></a>{% endif %}
+      <p><strong>Candidate {{ output.number }} · {{ output.latest.get_decision_display|default:"Pending" }}</strong> · {{ output.width }} × {{ output.height }}</p>
+      <form method="post" class="review-actions">
+        {% csrf_token %}
+        <input type="hidden" name="output" value="{{ output.pk }}">
+        <input type="hidden" name="revision" value="{{ output.latest.pk|default:0 }}">
+        <button class="signout" name="decision" value="approved" {% if output.latest.decision == "approved" %}disabled{% endif %}>Approve</button>
+        <button class="signout" name="decision" value="rejected" {% if output.latest.decision == "rejected" %}disabled{% endif %}>Reject</button>
+        {% if output.latest and output.latest.decision != "pending" %}<button name="decision" value="pending">Reset</button>{% endif %}
+      </form>
+      {% if output.latest %}<details><summary>Decision history</summary>
+        {% for event in output.reviews.all %}<p>{{ event.get_decision_display }} · {{ event.recorded_at|date:"M j, Y · g:i:s A T" }}</p>{% endfor %}
+      </details>{% endif %}
+    </article>
+  {% empty %}<p>No saved candidates yet.</p>{% endfor %}
+  </div>
+  {% if job.profile.active %}<a href="/create/{% if job.snapshot.engine == 'Wan 3.0' %}video{% else %}image{% endif %}/?model={{ job.profile_id }}&amp;source={{ job.source_id }}">Return to generation with this source →</a>{% endif %}
+</section>
+{% empty %}<p>No matching jobs. <a href="/create/history/">Show all jobs</a></p>{% endfor %}
+{% if page.has_other_pages %}<nav class="profile-nav">
+{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">Newer</a>{% endif %}
+{{ page.number }} / {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}

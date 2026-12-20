@@ -214,3 +214,13 @@ Passed in local development. The application daily limit blocked the initial res
 ### Worker interruption checks
 
 206 tests passed after adding two simulated interruption states. After a claim without a task receipt, the batch becomes uncertain, holds both reservations and makes no new provider requests. Reconcile before resuming. After a settled bill and private file write without an output row, the worker reads the original task, verifies identical bytes, and completes exactly one output and usage record. This requires the original result to remain available. No paid recovery tests or production changes.
+
+## D4j — generation history and candidate decisions
+
+Owner-only development history at /create/history/ includes live workspace jobs, including failures, with eight jobs per page. Excludes standalone provider trials and offline checks. Filter by model, job UUID and current candidate decision. Decision filters narrow the displayed candidates while keeping their original positions and the whole job cost. Open prompt and settings for source preview, reference versions and the final prompt. Return to generation opens a fresh draft with the original source and active model.
+
+Approve or reject each candidate independently. No automatic rejection of siblings. Reset restores pending status. Decisions append owner and time to a protected history. The server locks the output and checks the revision, treats repeats as idempotent and refuses conflicting stale decisions. These decisions never enqueue paid work, mark a new use, delete files or authorize publishing. Retain direct imports, processing and export workflows for Milestone E.
+
+Development Chromium verified four existing jobs with five outputs at 1280 and 390 pixels, including private PNG decoding, MP4 playback and pending filtering. Existing candidates were left untouched. Isolated PostgreSQL tests cover independent decisions, stale and duplicate actions, reset, access control, CSRF, hidden trials, failures and prompt escaping.
+
+Full development regression passed with 209 tests. Migration check clean. No provider calls or production deployment.
