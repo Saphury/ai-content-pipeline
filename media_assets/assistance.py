@@ -65,14 +65,27 @@ def suggest(facts, settings, views, video, clip):
     ratio = settings["aspect_ratio"]
     framing = "natural framing" if ratio in ("adaptive", "auto") else f"a {ratio} frame"
     goal = f"a {settings['duration']}-second video" if video else "a still image"
-    lines = [f"Create {goal} with {framing}. Use {facts['palette']} as the starting palette."]
+    lines = [f"Create {goal} with {framing}."]
+    if facts.get("palette"):
+        lines[0] += f" Use {facts['palette']} as the starting palette."
+    reference = settings["source_role"] == "reference"
+    if not reference and facts.get("scene"):
+        lines.append(facts["scene"])
+    if video and clip and not reference and facts.get("motion"):
+        lines.append(facts["motion"])
     if views:
         lines.append(f"Keep the subject consistent with the master views ({', '.join(views)}).")
-    if settings["source_role"] == "reference":
+    if reference:
         lines.append(f"Use the supplied {'clip' if clip else 'image'} for composition and lighting.")
     if video:
-        lines.append("Keep motion continuous and framing stable." +
-                     (" Use natural ambient sound." if settings["audio"] == "On" else " Keep the clip silent."))
+        if not (clip and facts.get("motion")):
+            lines.append("Keep motion continuous and framing stable.")
+        if settings["audio"] != "On":
+            lines.append("Keep the clip silent.")
+        elif clip and facts.get("audio"):
+            lines.append(facts["audio"])
+        else:
+            lines.append("Use natural ambient sound.")
     if settings["instructions"]:
         lines.append(settings["instructions"])
     return "\n".join(lines)

@@ -64,7 +64,7 @@
   <button type="submit" class="signout" name="action" value="assist" formnovalidate formaction="#helper">Suggest prompt</button>
   <div id="helper" aria-live="polite">
     {% if facts %}
-    <p>{{ facts.description }} · {{ facts.palette }} · {% if reused %}Reused analysis{% else %}New analysis{% endif %}</p>
+    <p>{{ facts.description }}{% if facts.palette %} · {{ facts.palette }}{% endif %} · {% if reused %}Reused analysis{% else %}New analysis{% endif %}</p>
     <p id="suggestion">{{ proposal }}</p>
     <button type="button" class="signout" id="use-suggestion" hidden>Use suggestion{% if form.prompt.value %} instead of current prompt{% endif %}</button>
     {% endif %}

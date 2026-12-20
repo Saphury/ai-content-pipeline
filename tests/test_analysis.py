@@ -276,3 +276,29 @@ class DevelopmentKey(SimpleTestCase):
                 path.chmod(0o644)
                 with self.assertRaises(PermissionError):
                     dev.development_key()
+
+
+class CachedPrompt(SimpleTestCase):
+    def test_variations_keep_analysis_separate(self):
+        facts = dict(scene="Red circle on white.", motion="Move right, then cut to black.",
+                     audio="A short beep.")
+        original = facts.copy()
+        settings = dict(aspect_ratio="9:16", duration=6, source_role="guidance",
+                        instructions="Use blue instead.", audio="On")
+        video = assistance.suggest(facts, settings, ["front"], True, True)
+        for detail in (*facts.values(), "front", "Use blue instead."):
+            self.assertIn(detail, video)
+        settings.update(audio="Off", instructions="Use green instead.")
+        muted = assistance.suggest(facts, settings, [], True, True)
+        self.assertIn("silent", muted)
+        self.assertNotIn("beep", muted)
+        self.assertNotIn("blue", muted)
+        still = assistance.suggest(facts, settings, [], False, True)
+        self.assertIn(facts["scene"], still)
+        self.assertNotIn("Move right", still)
+        self.assertNotIn("beep", still)
+        settings.update(source_role="reference")
+        edit = assistance.suggest(facts, settings, [], True, True)
+        self.assertIn("supplied clip", edit)
+        self.assertNotIn(facts["scene"], edit)
+        self.assertEqual(facts, original)

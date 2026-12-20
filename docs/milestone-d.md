@@ -105,3 +105,13 @@ Owner requested reusing the development key across approved trials. This superse
 The local video trial reads the file on demand when invoked without an explicit key. Production, nonlocal database settings, symlinks and broad file permissions are rejected. Saving a credential never starts a job or grants a spending allowance. Each separately approved trial retains its own job identity and spend controls.
 
 Passed 177 offline tests in development, including repeated reads, production rejection and rejection of a broadly readable test file.
+
+### D3e live result
+
+One approved inline six-second MP4 through Kie.ai Gemini 3.8 Flash succeeded in development. The stream reported 0.06 credits and the balance fell by 0.06 credits. Local ledger settled at USD 0.000300. Both motion directions, objects, colors, backgrounds, three-second cut, exact spoken phrase and beep around four seconds were correct. Fine motion accuracy was partial. The model reported a brief center pause despite continuous movement. Treat timing as approximate and keep drafts editable. Maximum duration, realistic clips and other formats remain unverified.
+
+### D3f offline prompt composition
+
+The existing suggestion function accepts separate scene, motion and audio observations. Recreate from scene details, keep reference edits concise and omit audio from muted outputs. Apply destination views and creative changes at composition time without changing cached facts. Structured input is simulated. The live trial returned prose. The development UI still uses local observations. Next connect validated structured observations to the cache and editor with explicit spend approval before live dispatch.
+
+Passed 178 offline tests on development PostgreSQL, including scene reuse, silent video, still output and reference-edit handling.
