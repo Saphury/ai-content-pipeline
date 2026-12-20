@@ -43,8 +43,33 @@ VIDEO_JOB = UUID("4a27e73a-2ef3-42ef-95ff-300ee20c632e")
 VIDEO_MODEL = "wan/3-0-video"
 
 
-def submit(*, video=False):
-    job = VIDEO_JOB if video else JOB
+REFERENCE_JOB = UUID("ba7c99f4-e116-4f7a-949d-4dc88f74de50")
+EDIT = "Keep the same folded paper boat, framing, lighting and water. Change only the boat to bright yellow."
+
+
+def upload_boat():
+    import base64
+    from hashlib import sha256
+    data = private_store().read(KEY)
+    if sha256(data).hexdigest() != "4771c30b8a4834eb7bd1242986d45be89f2ce5371348b73cb79aa4f68a1ed6e0":
+        raise SpendBlocked("Unexpected reference.")
+    body = {"uploadPath": "images/base64", "base64Data":
+            "data:image/png;base64," + base64.b64encode(data).decode("ascii")}
+    request = Request("https://kieai.redpandaai.co/api/file-base64-upload",
+                      data=json.dumps(body).encode(), headers={
+                          "Authorization": "Bearer " + development_key(), "Content-Type": "application/json"})
+    with build_opener(NoRedirect).open(request, timeout=60) as response:
+        url = json.loads(response.read(65536))["data"]["downloadUrl"]
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc not in {"tempfile.redpandaai.co", "tempfile.aiquickdraw.com"}:
+        raise SpendBlocked("Unexpected upload host.")
+    return url
+
+
+def submit(*, video=False, reference=False):
+    if video and reference:
+        raise SpendBlocked("Image trial only.")
+    job = VIDEO_JOB if video else REFERENCE_JOB if reference else JOB
     model = VIDEO_MODEL if video else MODEL
     price = Decimal("0.08") if video else PRICE
     inputs = ({"prompt": PROMPT + " The boat drifts gently right. Locked camera. Soft water sounds.",
@@ -57,6 +82,8 @@ def submit(*, video=False):
     before = api("chat/credit")
     if before < price / Decimal("0.005"):
         raise SpendBlocked("Insufficient existing credits.")
+    if reference:
+        inputs.update(prompt=EDIT, image_input=[upload_boat()])
     with transaction.atomic(durable=True):
         check_budget(job, price, provider="Kie.ai",
                      limits=(settings.KIE_DAILY_USD, settings.KIE_MONTHLY_USD))
@@ -75,7 +102,7 @@ def submit(*, video=False):
     return before
 
 
-def retrieve(url, *, video=False):
+def retrieve(url, *, video=False, reference=False):
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.netloc not in {"tempfile.aiquickdraw.com"}:
         raise ValueError("Unrecognized delivery host.")
@@ -90,7 +117,7 @@ def retrieve(url, *, video=False):
         size = (w, h, ms)
     else:
         size = png_size(data)
-    key = "media/" + VIDEO_JOB.hex if video else KEY
+    key = "media/" + VIDEO_JOB.hex if video else "media/" + REFERENCE_JOB.hex if reference else KEY
     store = private_store()
     try:
         store.put(key, data, "video/mp4" if video else "image/png")
@@ -109,8 +136,8 @@ def png_size(data):
         return image.size
 
 
-def poll(*, video=False):
-    job = VIDEO_JOB if video else JOB
+def poll(*, video=False, reference=False):
+    job = VIDEO_JOB if video else REFERENCE_JOB if reference else JOB
     model = VIDEO_MODEL if video else MODEL
     if settings.PRODUCTION or not isinstance(private_store(), LocalStore):
         raise SpendBlocked("Development only.")
@@ -129,10 +156,10 @@ def poll(*, video=False):
     if state == "fail":
         return state, None
     url, = json.loads(result["resultJson"])["resultUrls"]
-    return state, retrieve(url, video=video)
+    return state, retrieve(url, video=video, reference=reference)
 
 
-def register_trial(owner, *, video=False):
+def register_trial(owner, *, video=False, reference=False):
     """Index already verified local trial bytes without contacting Kie."""
     from hashlib import sha256
     from django.core.files.uploadedfile import SimpleUploadedFile
@@ -142,11 +169,11 @@ def register_trial(owner, *, video=False):
     store = private_store()
     if settings.PRODUCTION or not isinstance(store, LocalStore) or not owner.is_owner:
         raise SpendBlocked("Development owner required.")
-    entry = SpendEntry.objects.get(pk=VIDEO_JOB if video else JOB, provider="Kie.ai",
+    entry = SpendEntry.objects.get(pk=VIDEO_JOB if video else REFERENCE_JOB if reference else JOB, provider="Kie.ai",
                                    model_name=VIDEO_MODEL if video else MODEL,
                                    endpoint="createTask", result="succeeded")
     data = store.read("media/" + entry.pk.hex)
-    prompt = PROMPT
+    prompt = EDIT if reference else PROMPT
     ms = None
     if video:
         _, _, _, w, h, ms = inspect_video(SimpleUploadedFile("trial.mp4", data, "video/mp4"))

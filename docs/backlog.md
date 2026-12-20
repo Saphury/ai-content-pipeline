@@ -89,3 +89,5 @@ D4c text-only image generation passed. D4d next validates a short Wan 3.0 text-o
 D4d passed. Keep reference delivery and production storage validation open. No paid retries.
 
 D4e private trial previews passed. Next validate reference transfer using synthetic media only with explicit approval.
+
+D4f passed for one synthetic image reference. Next validate Wan reference input with a separately approved synthetic trial. Keep private R2 validation pending.

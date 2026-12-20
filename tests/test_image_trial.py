@@ -95,3 +95,16 @@ class Trial(TransactionTestCase):
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertFalse(SourceUse.objects.exists())
         self.assertEqual(self.api.call_count, 4)
+
+    def test_reference_only_once(self):
+        url = "https://tempfile.redpandaai.co/synthetic.png"
+        self.api.side_effect = [20, {"taskId": "edited"}]
+        with patch.object(trial, "upload_boat", return_value=url) as upload:
+            trial.submit(reference=True)
+            with self.assertRaises(SpendBlocked):
+                trial.submit(reference=True)
+            upload.assert_called_once()
+        inputs = self.api.call_args.args[1]["input"]
+        self.assertEqual(inputs["image_input"], [url])
+        self.assertEqual(inputs["prompt"], trial.EDIT)
+        self.assertTrue(SpendEntry.objects.filter(pk=trial.REFERENCE_JOB).exists())

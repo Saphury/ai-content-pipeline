@@ -177,3 +177,9 @@ One authorized text-only Wan 3.0 generation, no retries. The 16-credit balance d
 Migration 0015 associates a verified original with its owner, spend record, prompt, dimensions, size and digest. The two synthetic trials have no source or generation job. Recent outputs in each creation workspace show the matching format. Production access disabled. Preview verifies the stored bytes and supports MP4 byte ranges. No source usage or provider calls during indexing or playback.
 
 Passed 194 PostgreSQL tests. Chromium decoded the existing PNG at desktop width and started the MP4 at mobile width, with no horizontal overflow. Anonymous, non-owner, mismatched ownership and checksum failures tested. Reference upload, live R2 and submission from the workspace remain pending.
+
+## D4f reference image trial — passed in development
+
+One approved Nano Banana Pro 1K PNG edit using only the digest-checked synthetic D4c boat. [Kie base64 upload](https://docs.kie.ai/file-upload-api/upload-file-base-64.md) documents 24-hour retention. The temporary link was used in image_input and never stored in the app. The 18-credit balance change matched $0.09. No retries. The 768 × 1376 original stayed intact. The separate 1,930,687-byte output turned the boat yellow with visually consistent framing, folds, water and lighting. Verified private readback and owner preview using the local development host. All 195 PostgreSQL tests passed.
+
+Use poll(reference=True) only for a recorded task. Index a recovered file with register_trial(owner, reference=True). Never submit again to recover. This fixed trial does not validate multiple masters, real identities, Wan reference input or production storage.
