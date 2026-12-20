@@ -1,0 +1,51 @@
+{% extends "index.html" %}
+{% block title %}Preview and export{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/library/">← Approved library</a><a href="/review/">Media review</a></nav>
+<section class="reference-heading">
+  <h1>Preview and export</h1>
+  <p>{{ profile.code }} · {{ profile.name }} · {{ assets|length }} item{{ assets|length|pluralize }} in order</p>
+</section>
+<section class="services editor">
+  <form method="get" class="review-filter" id="frame-options">
+    {% for field in form %}<label>{{ field.label }}{{ field }}</label>{% endfor %}
+    <button class="signout">Update preview</button>
+  </form>
+  <p>Original keeps the native framing. Fit adds black padding. Center crop trims the outer edges.</p>
+  <div class="candidate-grid">
+    {% for asset in assets %}
+    <article>
+      {% if kind == "direct" %}{% url 'source_preview' asset.pk as url %}{% else %}{% url 'output_preview' asset.pk as url %}{% endif %}
+      <div class="frame-preview" data-ratio="{{ ratio }}" data-mode="{{ options.framing }}">
+        {% if asset.duration_ms %}<video controls playsinline preload="metadata" src="{{ url }}"></video>
+        {% else %}<img src="{{ url }}" alt="Preview {{ forloop.counter }}">{% endif %}
+      </div>
+      <p>{{ forloop.counter }} / {{ assets|length }} · {{ asset.width }} × {{ asset.height }} original</p>
+    </article>
+    {% endfor %}
+  </div>
+  <form method="post" id="export-submit">
+    {% csrf_token %}
+    <input type="hidden" name="ratio" value="{{ options.ratio }}">
+    <input type="hidden" name="framing" value="{{ options.framing }}">
+    <input type="hidden" name="ticket" value="{{ ticket }}">
+    <button class="submit">Export private copies · {{ options.ratio }}{% if options.ratio != "original" %} · {{ options.framing }}{% endif %}</button>
+  </form>
+  <p>Original files stay private and unchanged. Processing checks descriptive metadata separately from embedded watermarks and platform disclosures.</p>
+</section>
+<section class="services editor review-job" id="exports">
+  <div class="row"><h2>Exports</h2><a href="?ratio={{ options.ratio }}&amp;framing={{ options.framing }}#exports">Refresh</a></div>
+  {% for batch in batches %}
+  <article>
+    <h3>{{ batch.ratio|capfirst }}{% if batch.ratio != "original" %} · {{ batch.framing|capfirst }}{% endif %} · {{ batch.status|capfirst }}</h3>
+    <p>{{ batch.created_at|date:"M j, Y · g:i A T" }} {{ batch.reason }}</p>
+    {% if batch.status == "ready" %}
+      {% for file in batch.files %}
+        <a href="{% url 'download_export' batch.pk forloop.counter %}">Download {{ forloop.counter }} · {{ file.width }} × {{ file.height }} · {{ file.size|filesizeformat }}</a>
+        <p>{{ file.report }}</p>
+      {% endfor %}
+    {% endif %}
+  </article>
+  {% empty %}<p>No exported copies yet.</p>{% endfor %}
+</section>
+{% endblock %}

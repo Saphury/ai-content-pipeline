@@ -84,3 +84,18 @@ class CandidateHistory(TestCase):
         self.assertContains(page, "Provider failed")
         self.assertNotContains(page, "Candidate 1")
         self.assertEqual(self.client.post(self.url, self.data).status_code, 404)
+
+    def test_generated_export_is_bound_to_decision(self):
+        from media_assets.models import MediaExport
+        self.client.post(self.url, self.data)
+        decision = CandidateReview.objects.get()
+        url = f"/library/candidate/{decision.pk}/"
+        self.assertContains(self.client.get("/library/"), url)
+        page = self.client.get(url)
+        self.assertEqual(page.status_code, 200)
+        params = dict(ticket=page.context["ticket"], ratio="original", framing="fit")
+        self.assertEqual(self.client.post(url, params).status_code, 302)
+        self.assertEqual(MediaExport.objects.get().candidate, decision)
+        self.client.post(self.url, dict(self.data, revision=decision.pk, decision="rejected"))
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(Client().get(url).status_code, 302)

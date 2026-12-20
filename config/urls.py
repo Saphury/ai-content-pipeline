@@ -1,3 +1,4 @@
+from media_assets.export_views import prepare_export, download_export
 from media_assets.review import history
 from media_assets.outputs import preview as output_preview
 from media_assets.generation import workspace as generation_workspace
@@ -21,6 +22,9 @@ original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
     path("create/output/<uuid:pk>/", output_preview, name="output_preview"),
+    path("library/", history, {"unified": True, "library": True}, name="library"),
+    path("library/<slug:kind>/<int:pk>/", prepare_export, name="prepare_export"),
+    path("exports/<uuid:pk>/<int:index>/", download_export, name="download_export"),
     path("review/", history, {"unified": True}, name="media_review"),
     path("create/history/", history, name="generation_history"),
     path("create/image/", generation_workspace, name="create_image"),

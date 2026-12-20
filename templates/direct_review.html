@@ -14,6 +14,9 @@
     </article>
   {% endfor %}
   </div>
+  {% if root.latest.decision == "approved" %}
+  <a class="master-link" href="{% url 'prepare_export' 'direct' root.latest.pk %}">Preview and export →</a>
+  {% endif %}
   <form method="post" class="review-actions">
     {% csrf_token %}
     <input type="hidden" name="direct" value="{{ root.ticket }}">

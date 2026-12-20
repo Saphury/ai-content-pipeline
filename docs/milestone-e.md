@@ -9,3 +9,9 @@ Open /review/ to see generated batches and directly routed imports. Filter by or
 Migrations 0018 and 0019 add the decision history and expected collection size. Backfill uses the original cover and existing linked slides. It cannot infer a slide already absent before migration. New imports record intended sizes when created. Direct decisions bind the ordered manifest, destination and prior revision for one hour. Incomplete, changed, inactive or unavailable inputs cannot be approved. The server verifies every original before committing usage and approval together. Assemblies with missing files need recovery from the private store.
 
 Passed 213 automated Django tests in development with fresh PostgreSQL. Production and R2 validation remain pending.
+
+## E2 — Approved library and export preparation
+
+The approved library derives directly from current decisions. A separate private export request binds the owner, decision revision, ordered media identities, checksums and selected framing. Review changes invalidate previous links. The signed preview expires after an hour. Identical requests resolve to one batch. Browser framing uses contain with black padding or centered cover, with original as the default, plus 9:16, 4:5, 1:1 and 16:9. Preview is approximate for odd dimensions.
+
+Migration 0020 adds the queue. Nine focused review and queue tests passed including mixed approval status, edited tickets, invalidated approvals and repeated submission. Derivative production and playback are separate validation steps.

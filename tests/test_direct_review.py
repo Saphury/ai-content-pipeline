@@ -69,3 +69,23 @@ class DirectReviewTests(TestCase):
             self.assertEqual(self.submit(token).status_code, 404)
         self.client.force_login(User.objects.create_user("other", is_staff=True))
         self.assertEqual(self.submit(token).status_code, 403)
+
+    def test_library_and_export_require_current_whole_approval(self):
+        from media_assets.models import MediaExport
+        self.assertNotContains(self.client.get("/library/"), "Preview and export")
+        self.submit(self.ticket())
+        approval = DirectReview.objects.get()
+        url = f"/library/direct/{approval.pk}/"
+        self.assertContains(self.client.get("/library/"), url)
+        page = self.client.get(url, {"ratio": "9:16", "framing": "crop"})
+        self.assertContains(page, 'data-ratio="9/16"', count=3)
+        params = dict(ratio="9:16", framing="crop", ticket=page.context["ticket"])
+        self.assertEqual(self.client.post(url, dict(params, framing="fit")).status_code, 409)
+        self.assertFalse(MediaExport.objects.exists())
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, params).status_code, 302)
+        self.assertEqual(MediaExport.objects.get().status, "queued")
+        self.submit(self.ticket(), "pending")
+        self.assertEqual(self.client.post(url, params).status_code, 404)
+        self.assertNotContains(self.client.get("/library/"), url)
+        self.assertEqual(SourceUse.objects.count(), 1)

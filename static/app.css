@@ -343,3 +343,12 @@ body:has(.discovery-player.expanded) { overflow:hidden }
 .review-actions [value=rejected] { color:#913329 }
 .review-actions button:disabled { opacity:.55; cursor:default }
 .profile-nav { flex-wrap:wrap; gap:10px }
+
+.frame-preview { margin:14px auto 0; background:#000; max-width:100%; overflow:hidden; border-radius:10px }
+.frame-preview[data-ratio="9/16"] { aspect-ratio:9/16; width:min(100%,270px) }
+.frame-preview[data-ratio="4/5"] { aspect-ratio:4/5; width:min(100%,384px) }
+.frame-preview[data-ratio="1/1"] { aspect-ratio:1; width:min(100%,480px) }
+.frame-preview[data-ratio="16/9"] { aspect-ratio:16/9 }
+.frame-preview :is(img,video) { display:block; height:100%; width:100%; background:black; border-radius:0 }
+.frame-preview[data-ratio="original"] :is(img,video) { height:auto; max-height:480px }
+.frame-preview[data-mode="crop"] :is(img,video) { object-fit:cover }

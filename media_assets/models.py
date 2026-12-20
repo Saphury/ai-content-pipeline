@@ -222,3 +222,28 @@ class DirectReview(models.Model):
             models.CheckConstraint(condition=models.Q(decision__in=["approved", "pending", "rejected"]),
                                    name="valid_direct_decision")
         ]
+
+
+class MediaExport(models.Model):
+    """A batch of derivatives bound to one immutable owner approval."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    direct = models.ForeignKey(DirectReview, null=True, on_delete=models.PROTECT)
+    candidate = models.ForeignKey(CandidateReview, null=True, on_delete=models.PROTECT)
+    ratio = models.CharField(max_length=10)
+    framing = models.CharField(max_length=8)
+    fingerprint = models.CharField(max_length=64, unique=True)
+    status = models.CharField(max_length=16, default="queued")
+    reason = models.CharField(max_length=180, blank=True)
+    files = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(condition=(
+                models.Q(direct__isnull=False, candidate__isnull=True) |
+                models.Q(direct__isnull=True, candidate__isnull=False)
+            ), name="export_one_approval")
+        ]

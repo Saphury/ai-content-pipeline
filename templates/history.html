@@ -1,9 +1,10 @@
 {% extends "index.html" %}
-{% block title %}{% if unified %}Media review{% else %}Generation history{% endif %}{% endblock %}
+{% block title %}{% if library %}Approved library{% elif unified %}Media review{% else %}Generation history{% endif %}{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/create/image/">Create image</a><a href="/create/video/">Create video</a></nav>
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/create/image/">Create image</a><a href="/create/video/">Create video</a>
+{% if library %}<a href="/review/">Media review</a>{% else %}<a href="/library/">Approved library</a>{% endif %}</nav>
 <section class="reference-heading">
-  <h1>{% if unified %}Media review{% else %}Generation history{% endif %}</h1>
+  <h1>{% if library %}Approved library{% elif unified %}Media review{% else %}Generation history{% endif %}</h1>
   <p>Review individual candidates or a complete ordered collection. Decisions never publish, delete or generate media.</p>
 </section>
 <form class="services editor review-filter" method="get">
@@ -14,11 +15,11 @@
   <label>Model<select name="model"><option value="">All models</option>
     {% for p in profiles %}<option value="{{ p.pk }}" {% if model == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }} · {{ p.name }}</option>{% endfor %}
   </select></label>
-  <label>Decision<select name="status"><option value="">All decisions</option>
+  {% if not library %}<label>Decision<select name="status"><option value="">All decisions</option>
     {% for value,label in choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select></label>
-  <label>Job ID<input name="job" value="{{ job_id }}" placeholder="All jobs" maxlength="36"></label>
-  <button class="signout">Filter</button><a href="{% if unified %}/review/{% else %}/create/history/{% endif %}">Clear</a>
+  {% endif %}<label>Job ID<input name="job" value="{{ job_id }}" placeholder="All jobs" maxlength="36"></label>
+  <button class="signout">Filter</button><a href="{% if library %}/library/{% elif unified %}/review/{% else %}/create/history/{% endif %}">Clear</a>
 </form>
 {% if direct %}{% include "direct_review.html" %}{% endif %}
 {% for job in page %}
@@ -45,6 +46,9 @@
       {% if output.duration_ms %}<video controls playsinline preload="metadata" src="{{ preview }}"></video>
       {% else %}<a href="{{ preview }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ preview }}" alt="Open candidate {{ output.number }} at full size"></a>{% endif %}
       <p><strong>Candidate {{ output.number }} · {{ output.latest.get_decision_display|default:"Pending" }}</strong> · {{ output.width }} × {{ output.height }}</p>
+      {% if output.latest.decision == "approved" %}
+      <a class="master-link" href="{% url 'prepare_export' 'candidate' output.latest.pk %}">Preview and export →</a>
+      {% endif %}
       <form method="post" class="review-actions">
         {% csrf_token %}
         <input type="hidden" name="output" value="{{ output.pk }}">
@@ -61,7 +65,7 @@
   </div>
   {% if job.profile.active %}<a href="/create/{% if job.snapshot.engine == 'Wan 3.0' %}video{% else %}image{% endif %}/?model={{ job.profile_id }}&amp;source={{ job.source_id }}">Return to generation with this source →</a>{% endif %}
 </section>
-{% empty %}{% if not direct %}<p>No matching jobs. <a href="{% if unified %}/review/{% else %}/create/history/{% endif %}">Show all jobs</a></p>{% endif %}{% endfor %}
+{% empty %}{% if not direct %}<p>No matching jobs. <a href="{% if library %}/library/{% elif unified %}/review/{% else %}/create/history/{% endif %}">Show all jobs</a></p>{% endif %}{% endfor %}
 {% if page.has_other_pages %}<nav class="profile-nav">
 {% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">Newer</a>{% endif %}
 {{ page.number }} / {{ page.paginator.num_pages }}

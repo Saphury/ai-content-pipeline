@@ -293,3 +293,7 @@ async function refreshGeneration() {
   }
 }
 if (document.querySelector("#generation-results [data-pending]")) setTimeout(refreshGeneration, 10000);
+
+document.querySelector("#frame-options")?.addEventListener("change", () => {
+  document.querySelector("#export-submit").hidden = true;
+});

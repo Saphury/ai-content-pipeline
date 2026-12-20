@@ -42,7 +42,7 @@ def decide(request):
 
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
-def history(request, unified=False):
+def history(request, unified=False, library=False):
     if settings.PRODUCTION or not request.user.is_owner:
         raise Http404
     if request.method == "POST":
@@ -58,7 +58,7 @@ def history(request, unified=False):
         jobs = jobs.none()
     model = request.GET.get("model", "")
     job_id = request.GET.get("job", "").strip()
-    status = request.GET.get("status", "")
+    status = "approved" if library else request.GET.get("status", "")
     if model:
         if model.isascii() and model.isdigit() and len(model) <= 18:
             jobs = jobs.filter(profile_id=int(model))
@@ -96,5 +96,5 @@ def history(request, unified=False):
     direct_query = request.GET.copy()
     direct_query.pop("direct_page", None)
     return render(request, "history.html", dict(page=page, query=query.urlencode(), profiles=profiles,
-        unified=unified, direct=direct, kind=kind, direct_query=direct_query.urlencode(),
+        unified=unified, library=library, direct=direct, kind=kind, direct_query=direct_query.urlencode(),
         model=model, job_id=job_id, status=status, choices=CandidateReview.Decision.choices))
