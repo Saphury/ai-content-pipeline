@@ -1,0 +1,2 @@
+<input type="hidden" name="mode" value="live">
+{% for field in form %}{% if field.name != "hide_used" or field.value %}<input type="hidden" name="{{ field.name }}" value="{{ field.value|default_if_none:'' }}">{% endif %}{% endfor %}

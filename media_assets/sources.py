@@ -42,7 +42,7 @@ class SourceForm(forms.ModelForm):
         return value
 
 
-def import_files(owner, files, form, *, group_sizes=None):
+def import_files(owner, files, form, *, group_sizes=None, group_urls=None):
     carousel = form.cleaned_data["mode"] == "carousel"
     if not 1 <= len(files) <= 10 or (carousel and len(files) < 2):
         raise InvalidImage("Choose 1–10 files, or at least two for a carousel.")
@@ -52,6 +52,11 @@ def import_files(owner, files, form, *, group_sizes=None):
         group_sizes = [len(files)] if carousel else [1] * len(files)
     if sum(group_sizes) != len(files) or min(group_sizes) < 1:
         raise InvalidImage("Incomplete source group.")
+    if group_urls is None:
+        group_urls = [form.cleaned_data["url"]] * len(group_sizes)
+    if len(group_urls) != len(group_sizes):
+        raise InvalidImage("Missing source links.")
+    links = iter(url for url, size in zip(group_urls, group_sizes) for _ in range(size))
     positions = iter(i for size in group_sizes for i in range(1, size + 1))
     validated = []
     for upload in files:
@@ -80,7 +85,8 @@ def import_files(owner, files, form, *, group_sizes=None):
         if position == 1:
             cover = None
         item = Source.objects.create(original=record, cover=cover, position=position,
-                                     **{field: form.cleaned_data[field] for field in SourceForm.Meta.fields})
+                                     url=next(links), profile=form.cleaned_data["profile"],
+                                     route=form.cleaned_data["route"], platform=form.cleaned_data["platform"])
         if position == 1:
             cover = item
 

@@ -1,0 +1,40 @@
+<section class="services samples" id="samples">
+<h2>Account results</h2>
+{% if posts %}
+<p>Open the original to watch or browse. Only selected posts are imported. Up to 10 files and 25 MiB per batch.</p>
+<form method="post" action="#estimate" autocomplete="off">
+{% csrf_token %}{% include "account_fields.html" %}
+<input type="hidden" name="ticket" value="{{ ticket }}">
+<div class="sample-toolbar"><output aria-live="polite">{{ selected|length }} selected</output><button type="reset" class="signout">Clear selection</button></div>
+<div class="sample-grid">
+{% for post in posts %}
+<article>
+<label>
+{% if post.cover %}<img class="account-cover" loading="lazy" alt="{{ post.kind }} preview" src="{% url 'direct_cover' post.cover %}">{% endif %}
+<strong><input type="checkbox" name="selected" value="{{ post.id }}" {% if post.saved or post.blocked %}disabled{% elif post.id in selected %}checked{% endif %}> {{ post.kind }}</strong>
+<span>{{ post.recent|date:"M j, Y · H:i T" }}</span>
+<span>{{ post.views|default_if_none:"—" }} views · {{ post.likes|default_if_none:"—" }} likes · {{ post.comments|default_if_none:"—" }} comments</span>
+<span>{% if post.used %}Previously used{% else %}Unused{% endif %}{% if post.saved %} · Already saved{% endif %}</span>
+{% if post.blocked %}<span>{{ post.blocked }}</span>{% endif %}
+</label>
+<a href="{{ post.url }}" target="_blank" rel="noopener noreferrer">Open original ↗</a>
+</article>
+{% endfor %}
+</div>
+<div class="editor">
+{{ destination.profile.as_field_group }}{{ destination.route.as_field_group }}
+{% if tiktok %}<p>Each new selected TikTok video requires a separate retrieval confirmation before import. Existing runs are reused.</p>{% endif %}
+{% if clip.quote %}
+<p>Retrieve <a href="{{ clip_url }}" target="_blank" rel="noopener noreferrer">this selected clip</a> for an estimated USD {{ clip.price }}? Apify reserves USD 0.50 until billing settles.</p>
+<input type="hidden" name="quote" value="{{ clip.quote }}"><input type="hidden" name="clip_url" value="{{ clip_url }}">
+<button class="submit" name="action" value="retrieve">Retrieve selected clip and continue</button>
+{% elif clip.pending %}<p>Waiting for the selected video. Check again in a few seconds.</p>
+<button class="submit" name="action" value="select">Check clip and continue</button>
+{% else %}
+{% if clip.problem %}<p role="alert">{{ clip.problem }}</p>{% endif %}
+<button class="submit" name="action" value="select">Import selected posts</button>
+{% endif %}
+</div>
+</form>
+{% else %}<p>No matching posts in this sample. Check the content type and usage filter.</p>{% endif %}
+</section>

@@ -1,0 +1,115 @@
+from datetime import timedelta
+from decimal import Decimal
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from django.core.cache import cache
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
+
+from accounts.models import User
+from media_assets.account_search import plan
+from media_assets.models import Source, SpendEntry
+from media_assets.sample_results import sample_files
+from media_assets.spending import SpendBlocked, reserve_search
+
+
+class Search:
+    path = "/sources/discovery/"
+    data = dict(platform="tiktok", account="@demo", mode="live", kind="all",
+                window="7", limit=50, display=10, sort="views")
+
+    def setUp(self):
+        cache.clear()
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.token = Path(temp.name) / "dummy"
+        self.token.write_text("dummy")
+        self.enterContext(patch.dict(os.environ, C5_TOKEN_FILE=str(self.token)))
+        self.client.force_login(User.objects.create_user("owner", is_owner=True))
+        self.today = timezone.localdate()
+
+    def post(self, **kwargs):
+        return self.client.post(self.path, {**self.data, **kwargs})
+
+
+@override_settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2")
+class SearchBilling(Search, TransactionTestCase):
+    @patch("media_assets.account_search.api")
+    @patch("media_assets.apify_probe.api")
+    def test_quote_submit_pending_settle_replay(self, send, read):
+        quote = self.post().context
+        self.assertEqual(quote["price"], Decimal("0.251"))
+        params = dict(action="search", confirm=quote["confirm"])
+        self.assertContains(self.post(account="other", **params), "expired or changed")
+        send.assert_not_called()
+        self.assertFalse(SpendEntry.objects.exists())
+        send.return_value = {"data": {"id": "job1"}}
+        counts = {"result": 1}
+        run = dict(id="job1", status="SUCCEEDED", chargedEventCounts=counts,
+                   accountedChargedEventCounts=counts, usageTotalUsd="0.0047", defaultDatasetId="abc")
+        read.return_value = {"data": run}
+        self.assertTrue(self.post(**params).context["waiting"])
+        self.assertIsNone(SpendEntry.objects.get().actual)
+        counts["filter-applied"] = 1
+        run["usageTotalUsd"] = "0.006"
+        row = dict(authorMeta={"name": "demo"}, id="123", createTimeISO=timezone.now().isoformat(),
+                   playCount=3, videoMeta={"coverUrl": "https://example.com/private"})
+        read.side_effect = [{"data": run}, [row]]
+        response = self.post(**params)
+        self.assertNotContains(response, "example.com/private")
+        self.assertEqual(response.context["eligible"], 1)
+        self.assertEqual(self.post(kind="photos", sort="recent", display=25).context["eligible"], 0)
+        self.assertEqual(read.call_count, 3)
+        send.assert_called_once()
+        self.assertIn("maxItems=50", send.call_args.args[1])
+        self.assertFalse(send.call_args.args[2]["shouldDownloadVideos"])
+        self.assertEqual(SpendEntry.objects.get().actual, Decimal("0.006"))
+
+    @patch("media_assets.apify_probe.api")
+    def test_over_budget_and_historical(self, send):
+        quote = self.post(limit=1000).context
+        self.assertContains(self.post(limit=1000, action="search", confirm=quote["confirm"]), "Insufficient")
+        send.assert_not_called()
+        yesterday = self.today - timedelta(days=1)
+        with self.assertRaises(SpendBlocked):
+            plan("instagram", "demo", yesterday, yesterday, 50)
+        self.assertIn("newestPostDate", plan("tiktok", "demo", yesterday, yesterday, 50)[1])
+
+
+@override_settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2")
+class SearchImport(Search, TestCase):
+    @patch("media_assets.discovery_live.download")
+    def test_signed_selection_and_order(self, download):
+        job, _, _ = plan("instagram", "demo", self.today - timedelta(days=6), self.today, 50)
+        reserve_search(job, "instagram", 50)
+        photo = dict(type="Image", displayUrl="https://a.cdninstagram.com/img",
+                     timestamp=timezone.now().isoformat(), ownerUsername="demo", shortCode="one")
+        rows = [photo, dict(photo, shortCode="two", type="Sidecar", childPosts=[photo]*2),
+                dict(photo, shortCode="three", type="Sidecar", childPosts=[photo]*12),
+                dict(photo, ownerUsername="other", shortCode="wrong"), photo]
+        cache.set(f"account:{job}", (rows, Decimal("0.01")))
+        response = self.post(platform="instagram")
+        self.assertEqual(response.context["eligible"], 3)
+        self.assertContains(response, "12 slides")
+        args = dict(action="select", platform="instagram", profile=1, route="review",
+                    ticket=response.context["ticket"])
+        self.post(**args, selected=["three"])
+        self.post(**args, selected=["one", "one"])
+        download.assert_not_called()
+        download.return_value = list(sample_files([dict(id="x", frames=[1, 2, 3], kind="Photo", title="demo")]))
+        with self.settings(PRIVATE_MEDIA_ROOT=self.token.parent):
+            self.assertEqual(self.post(**args, selected=["one", "two"]).status_code, 302)
+        self.assertEqual(list(Source.objects.order_by("pk").values_list("position", flat=True)), [1, 1, 2])
+        self.assertEqual(Source.objects.filter(url__endswith="/two/").count(), 2)
+        self.assertFalse(Source.objects.filter(uses__isnull=False).exists())
+
+    @patch("media_assets.account_search.api")
+    def test_history_and_access_guards(self, read):
+        yesterday = self.today - timedelta(days=1)
+        self.assertContains(self.post(window="custom", start=yesterday, end=yesterday), "must end today")
+        self.client.logout()
+        self.assertEqual(self.post().status_code, 302)
+        read.assert_not_called()

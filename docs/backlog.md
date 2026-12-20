@@ -37,3 +37,5 @@ D and E must implement [success-only source usage](requirements/AI_Content_Pipel
 4. Validate Highlight collections first, then individual Story and Highlight links and proportionate Current Stories support. Never silently expand a single-item request.
 5. Add per-model Reference Profiles as an independent local list under Model Management. Test CRUD, copy/open, isolation, persistence and zero provider traffic.
 6. Recheck private playback, duplicate and automatic usage safeguards, recovery and live R2 before production. Retain manual release control.
+
+C5e account review checkpoint. [Bounded trials](milestone-c.md#c5e-live-account-review) passed for recent metadata, billing and representative thumbnails. Before claiming full discovery coverage verify historical and type-specific retrieval, pinned ordering, metric accuracy, selected live imports, preview playback and expired-link handling. Keep earlier end dates offline until verified. Owner review pending.

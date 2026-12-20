@@ -16,7 +16,7 @@ from .sourcing import RATES
 from .spending import SpendBlocked
 
 
-def retrieve_link(request, url, context):
+def retrieve_link(request, url, context, *, allow_submit=True):
     match = re.fullmatch(r"https://www\.instagram\.com/(p|reel)/([a-zA-Z0-9_-]+)/", url)
     tik = re.fullmatch(r"https://www\.tiktok\.com/@[a-z0-9_.]{1,24}/(video|photo)/([0-9]+)", url)
     match = tik or match
@@ -40,7 +40,7 @@ def retrieve_link(request, url, context):
         _, start, rate = RATES[feed]
         price = format(Decimal(start + rate + (13 if video else 0)) / 10000, ".4f")
         identity = [request.user.pk, url, price]
-        if action != "retrieve":
+        if not allow_submit or action != "retrieve":
             context.update(quote=signing.dumps(identity, salt="retrieve"), price=price, url=url, tiktok=bool(tik))
             return
         if signing.loads(request.POST.get("quote", ""), salt="retrieve", max_age=900) != identity:

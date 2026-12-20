@@ -4,7 +4,7 @@ A private standalone web application for original, disclosed AI creator content.
 
 **[C5e · Individual URL Import](docs/milestone-c.md#c5e-individual-url-import-from-saved-results)** supports opt-in Instagram and TikTok links and saved results in development at `/sources/url/`.
 
-**[C5e · Offline Content Discovery](docs/milestone-c.md#c5e-revised-discovery-review)** is available at `/sources/discovery/`. Use synthetic examples only.
+**[C5e · Content Discovery](docs/milestone-c.md#c5e-live-account-review)** offers offline samples and opt-in development account searches at `/sources/discovery/`. Run `uv run --locked --env-file .env python manage.py test` offline. Keep the live token outside Git.
 
 **[C5a–c · Offline Apify planning, selection and sample import](docs/milestone-c.md#c5a-offline-planning)** is available at `/sources/plan/`. No credentials or live runs.
 **[C4 · Read-only usage history](docs/milestone-c.md#c4-revised)** follows [v1.5](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.5.md). Apply media_assets migration 0009.

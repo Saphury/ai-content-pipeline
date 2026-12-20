@@ -1,4 +1,4 @@
-"""Opt-in development probe. Only a direct post URL and one result per Actor."""
+"""Development Apify requests with explicit submission and read-only polling."""
 import json
 import re
 from decimal import Decimal
@@ -77,9 +77,9 @@ def start(token, feed, url, *, retest=False, download=False):
     _submit(token, job, feed, body, download)
 
 
-def _submit(token, job, feed, body, download):
-    entry = reserve_search(job, feed, 1, download=download)
-    path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems=1&maxTotalChargeUsd={entry.reserved}&timeout=90'
+def _submit(token, job, feed, body, download, *, limit=1, dated=False):
+    entry = reserve_search(job, feed, limit, download=download, dated=dated)
+    path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems={limit}&maxTotalChargeUsd={entry.reserved}&timeout=90'
     try:
         run = api(token, path, body)["data"]["id"]
         if not re.fullmatch("[a-zA-Z0-9]{1,64}", run):

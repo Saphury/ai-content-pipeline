@@ -109,6 +109,16 @@ def download(files):
     return uploads
 
 
+def staged(url):
+    snapshot = os.environ.get("C5_RESULT_FILE")
+    catalog = json.loads(Path(snapshot).read_text()) if snapshot else {}
+    item = catalog.get(url)
+    if not item and url.startswith("https://www.instagram.com/"):
+        alternate = url.replace("/reel/", "/p/") if "/reel/" in url else url.replace("/p/", "/reel/")
+        item = catalog.get(alternate)
+    return item
+
+
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def direct(request):
@@ -119,12 +129,7 @@ def direct(request):
     if form.is_valid():
         url = form.cleaned_data["url"]
         try:
-            snapshot = os.environ.get("C5_RESULT_FILE")
-            catalog = json.loads(Path(snapshot).read_text()) if snapshot else {}
-            item = catalog.get(url)
-            if not item and url.startswith("https://www.instagram.com/"):
-                alternate = url.replace("/reel/", "/p/") if "/reel/" in url else url.replace("/p/", "/reel/")
-                item = catalog.get(alternate)
+            item = staged(url)
             if not item:
                 item = retrieve_link(request, url, context)
                 if not item:

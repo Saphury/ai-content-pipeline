@@ -282,3 +282,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #249680; outline-
 .sample-grid input { width:16px; height:16px; accent-color:#145844; vertical-align:middle }
 .sample-art { background:#eff4f2; height:128px; overflow:hidden; border-radius:7px }
 .sample-art svg { flex:1; min-width:0; max-height:100% }
+
+.account-cover { width:100%; height:220px; object-fit:contain; background:#eff4f2; border-radius:7px }
+.sample-grid article { min-width:0; font-size:14px }
+.sample-grid article > a { display:inline-block; margin:8px 0 16px }

@@ -1,4 +1,4 @@
-"""Offline account discovery. Only the synthetic retrieval step is cached."""
+"""Account discovery with separate development and offline sample paths."""
 from datetime import timedelta
 from decimal import Decimal
 from hashlib import sha256
@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .discovery_live import account
 from .sample_results import preview
 from .sourcing import RATES, import_samples
 
@@ -87,6 +88,9 @@ def discovery(request):
             start, end = d["start"], d["end"]
         else:
             start = None if d["window"] == "all" else end - timedelta(days=int(d["window"]) - 1)
+        if request.POST.get("mode") == "live":
+            result = account(request, context, d, start, end, rank)
+            return result or render(request, "discovery.html", context)
         scope = (request.user.pk, platform, d["account"], kind, start, end, cap, timezone.localdate())
         key = "discovery:sample:" + sha256(repr(scope).encode()).hexdigest()
         rows = cache.get_or_set(key, lambda: examples(platform, kind, start, end, cap), 900)

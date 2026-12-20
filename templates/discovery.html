@@ -3,9 +3,9 @@
 {% block content %}
 <nav class="profile-nav"><a href="/sources/">← Source media</a><a href="/sources/plan/">URL and cost planner</a></nav>
 <section class="reference-heading">
-  <div class="label"><span>C5</span> Offline preview</div>
+  <div class="label"><span>C5</span> Account search</div>
   <h1>Content Discovery</h1>
-  <p>Try an account search with fictional results and usage indicators. No credits are spent.</p>
+  <p>Review a live search before spending credits, or explore with fictional samples.</p>
 </section>
 <div class="preferences">
 <section class="services editor">
@@ -13,19 +13,34 @@
   <form method="post" action="#estimate" id="discovery">{% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}<div {% if field.name == 'start' or field.name == 'end' %}data-range{% endif %}>{{ field.as_field_group }}</div>{% endfor %}
-    <button class="submit">Preview results</button>
+    {% if not production %}<button class="submit" name="mode" value="live">Review live search</button>{% endif %}
+    <button class="signout" name="mode" value="sample">Offline samples</button>
   </form>
 </section>
 <section class="services editor" id="estimate">
-  <h2>Retrieved sample{% if discovery %} · {{ retrieved }}{% endif %}</h2>
-  <p>We take the newest matching items up to your maximum, then rank that sample. Even all available history is capped.</p>
-  {% if discovery %}
-  <p>Estimated base cost at {{ cap }} results · USD ${{ estimate|floatformat:4 }} using {{ actor }}. Excludes filters, downloads and other extras.</p>
-  {% if tiktok %}<p>TikTok lists both date filters. Historical coverage and charges still need testing.</p>
-  {% else %}<p>Instagram lists a start filter only. Older ranges may require scanning newer posts and may be incomplete or cost more.</p>{% endif %}
-  {% endif %}
-  <p>Change ranking, display count or usage filter and preview again to reuse the sample for 15 minutes.</p>
+  {% if problem %}<p role="alert" class="used">{{ problem }}</p>{% endif %}
+  {% if live %}
+    <h2>Live search · @{{ account }}</h2>
+    {% if ready %}
+      <p>{{ returned }} returned · {{ eligible }} matching · {{ posts|length }} displayed</p>
+      <p>Recorded cost USD {{ cost|floatformat:4 }}. Change ranking, display count or filters and press Review live search to reuse this account sample.</p>
+    {% elif confirm or waiting %}
+      <p>Up to {{ form.limit.value }} feed items. Estimated USD {{ price|floatformat:4 }} at the limit, excluding selected video imports.</p>
+      {% if tiktok %}<p>Minimum budget reservation USD 0.50. Date filtering can add charges.</p>{% endif %}
+      <form method="post" action="#estimate">{% csrf_token %}{% include "account_fields.html" %}
+      {% if confirm %}
+      <input type="hidden" name="confirm" value="{{ confirm }}">
+      <button class="submit" name="action" value="search">Retrieve account results</button>
+      {% else %}<p>Waiting for results or billing. If this persists, check Apify run history before doing another search.</p><button class="submit">Check progress</button>{% endif %}
+      </form>
+    {% endif %}
+  {% elif discovery %}
+    <h2>Offline samples · {{ retrieved }}</h2>
+    <p>Base estimate USD {{ estimate|floatformat:4 }} before extras. No provider request.</p>
+  {% else %}<h2>Before searching</h2>{% endif %}
+  <p>The maximum applies to the account feed. Content type and ranking apply within that sample. A filtered search may return fewer matches than requested. Pinned posts and provider limits can reduce coverage. Rankings cover only the retrieved sample.</p>
+  <p>Live searches must end today. Use offline samples for earlier end dates. Publication dates use Eastern Time.</p>
 </section>
 </div>
-{% if discovery %}{% include "sample_results.html" %}{% endif %}
+{% if ready %}{% include "account_grid.html" %}{% elif discovery %}{% include "sample_results.html" %}{% endif %}
 {% endblock %}
