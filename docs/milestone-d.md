@@ -24,4 +24,8 @@ Consolidate live R2, recovery and provider integration validation before deploym
 
 ## Development evidence
 
-159 offline PostgreSQL tests passed. Chromium verified image at 1280 pixels and video at 390 pixels, private playback metadata, review, edit invalidation and reset. Automatic and manual master selection tested with disposable fixtures. No new migrations. Owner acceptance pending.
+159 offline PostgreSQL tests passed. Chromium verified image at 1280 pixels and video at 390 pixels, private playback metadata, review, edit invalidation and reset. Automatic and manual master selection tested with disposable fixtures. No new migrations. Owner reported successful draft review and testing with carousel media. Master reference selection remains covered by automated fixtures.
+
+Local development logins now last up to seven days with browser-close cookies. Existing sessions keep their original expiry. Production remains at eight hours maximum and 30 minutes idle. Chromium verified separate source and master sample controls without saving test uploads. All 159 tests passed after the change.
+
+Next proposed increment is D2 configuration and candidate count review, with provider capabilities checked before exposing settings. No generation submission or publishing in D1.

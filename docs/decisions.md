@@ -35,7 +35,7 @@ These development settings are provisional. Revisit each with the owner at the r
 
 ## Deferred session decision
 
-Development retains 30 minutes. A5 uses an eight-hour absolute limit with 30 minutes idle for production. Verify both in the deployment review.
+During D1 the owner requested longer testing sessions. Local development now allows seven days from sign-in with browser-close cookies. A5 uses an eight-hour absolute limit with 30 minutes idle for production. Verify both in the deployment review.
 
 ## Before hosting
 

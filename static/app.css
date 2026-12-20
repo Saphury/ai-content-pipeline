@@ -320,3 +320,4 @@ body:has(.discovery-player.expanded) { overflow:hidden }
 .masters img { width:100%; height:130px; object-fit:contain; display:block; margin-bottom:8px }
 .compose .editor { min-width:0; overflow-wrap:anywhere }
 .compose select { max-width:100% }
+.compose a.sample-help { display:inline; font-size:inherit }

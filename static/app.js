@@ -54,7 +54,7 @@ if (sample && window.DataTransfer) {
 
 // Synthetic reference fixtures exist only on development pages.
 if (window.DataTransfer) {
-  document.querySelectorAll(".ref-sample").forEach((button, index) => {
+  document.querySelectorAll(".ref-sample[data-caption]").forEach((button, index) => {
     button.hidden = false;
     button.addEventListener("click", () => {
       const form = button.form;

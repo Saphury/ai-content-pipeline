@@ -15,6 +15,7 @@
 <form class="services editor compose" method="get">
   <h2>Choose your inputs</h2>
   <p>Import {% if video %}an image or video{% else %}an image{% endif %} with Generation as the next step. You can reuse it across models.</p>
+  <p>Need a test image? In <a class="sample-help" href="/sources/">Source media</a>, choose Use sample image, select a model and Generation, then Import privately. Look for green-hills.png here. Master references are separate.</p>
   {{ inputs.as_div }}
   <button class="submit">Load workspace</button>
 </form>
@@ -56,6 +57,7 @@
 {% if review %}
 <section class="services editor">
   <h2>Draft preview · {{ engine }}</h2>
+  <p>Review is the final step in this version. You can edit the draft above. Generation and publishing are not connected yet.</p>
   <p>{{ model.name }} · Source #{{ source.pk }} · References {% for label in chosen %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
   <h3>Manual prompt</h3><p>{{ review.prompt|linebreaksbr }}</p>
   {% if review.instructions %}<h3>Creative instructions</h3><p>{{ review.instructions|linebreaksbr }}</p>{% endif %}
