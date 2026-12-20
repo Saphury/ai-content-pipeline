@@ -1,0 +1,86 @@
+from decimal import Decimal
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from django.core.cache import cache
+from django.test import TransactionTestCase, override_settings
+
+from accounts.models import User
+from media_assets.highlights import parse
+from media_assets.models import Source, SpendEntry
+from media_assets.sample_results import sample_files
+
+
+@override_settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2")
+class LiveHighlights(TransactionTestCase):
+    def setUp(self):
+        cache.clear()
+        self.client.force_login(User.objects.create_user("owner", is_owner=True))
+        root = Path(self.enterContext(TemporaryDirectory()))
+        token = root / "dummy"
+        token.write_text("dummy")
+        self.enterContext(patch.dict(os.environ, C5_TOKEN_FILE=str(token)))
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=root))
+        self.send = self.enterContext(patch("media_assets.apify_probe.api"))
+        self.read = self.enterContext(patch("media_assets.highlights.api"))
+        self.group = dict(recordType="highlight", ownerUsername="demo", highlightId="321",
+                          highlightTitle="Summer", coverThumbnailUrl="https://a.cdninstagram.com/test")
+        self.item = dict(recordType="story", ownerUsername="demo", highlightId="321", mediaId="42",
+                         storyUrl="https://www.instagram.com/stories/demo/42/", mediaType="image",
+                         imageUrl="https://a.cdninstagram.com/test", position=1)
+
+    def post(self, **params):
+        return self.client.post("/sources/stories/", {"mode": "live", "account": "demo", **params})
+
+    def setup_run(self, rid, event, price, rows):
+        counts = {"apify-actor-start": 1, event: 1}
+        run = dict(id=rid, status="SUCCEEDED", defaultDatasetId="abc", usageTotalUsd=price,
+                   chargedEventCounts=counts, accountedChargedEventCounts=counts)
+        self.send.return_value = {"data": {"id": rid}}
+        self.read.side_effect = [{"data": run}, rows]
+
+    def test_guards(self):
+        quote = self.post().context["quote"]
+        self.assertContains(self.post(action="retrieve", quote=quote, account="other"), "Could not verify")
+        with self.settings(DAILY_SPEND_USD="0.01"):
+            self.assertContains(self.post(action="retrieve", quote=quote), "Insufficient")
+        self.send.assert_not_called()
+        self.read.assert_not_called()
+        self.assertFalse(SpendEntry.objects.exists())
+
+    def test_validation(self):
+        for changes in (dict(ownerUsername="other"), dict(highlightId="4"), dict(recordType="post"),
+                        dict(imageUrl="https://cdninstagram.com.bad.invalid/a"), dict(mediaId="7")):
+            with self.assertRaises(ValueError):
+                parse([{**self.item, **changes}], "demo", "321")
+
+    def test_list_then_open(self):
+        quote = self.post().context["quote"]
+        self.setup_run("list1", "highlight-found", "0.00005", [self.group])
+        self.assertContains(self.post(action="retrieve", quote=quote), "Waiting for results")
+        self.assertIsNone(SpendEntry.objects.get().actual)
+        self.assertFalse(self.send.call_args.args[2]["includeStories"])
+        self.setup_run("list1", "highlight-found", "0.00205", [self.group])
+        self.assertContains(self.post(action="retrieve", quote=quote), "Summer")
+        self.send.assert_called_once()
+        self.assertContains(self.post(collection="999"), "Could not verify")
+        quote = self.post(collection="321").context["quote"]
+        self.setup_run("items1", "story-item", "0.00305", [self.item])
+        page = self.post(collection="321", action="retrieve", quote=quote)
+        self.assertContains(page, "Photo 1")
+        self.assertNotContains(page, "cdninstagram.com")
+        self.assertEqual(self.send.call_args.args[2]["highlightIds"], ["321"])
+        self.assertNotIn("usernames", self.send.call_args.args[2])
+        self.assertEqual(SpendEntry.objects.get(provider_run="items1").actual, Decimal("0.00305"))
+        with patch("media_assets.highlights.download") as fetch:
+            args = dict(action="import", profile=1, route="review", collection="321")
+            self.assertContains(self.post(**args, selected=["42", "42"]), "different items")
+            fetch.assert_not_called()
+            from profiles.models import Profile
+            profile, _ = Profile.objects.get_or_create(pk=1, defaults=dict(name="Test", active=True))
+            fetch.return_value = list(sample_files([dict(id="x", title="Test", frames=[1], kind="Photo")]))
+            self.assertEqual(self.post(**args, selected=["42"]).status_code, 302)
+            self.assertEqual(Source.objects.get().url, self.item["storyUrl"])
+        self.assertEqual(self.send.call_count, 2)

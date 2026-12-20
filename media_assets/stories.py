@@ -1,4 +1,4 @@
-"""Owner-only offline review of the Instagram Highlights workflow."""
+"""Development Highlights workspace and offline samples."""
 from functools import lru_cache
 import re
 
@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe, require_http_methods
 
+from .highlights import live
 from .sample_results import sample_files
 from .sourcing import import_samples
 
@@ -47,6 +48,9 @@ def stories(request):
     form = HighlightSearch(request.POST if request.method == "POST" else None)
     ctx = {"form": form}
     if form.is_valid():
+        if request.POST.get("mode") == "live":
+            ctx["account"] = form.cleaned_data["account"]
+            return live(request, ctx) or render(request, "stories.html", ctx)
         key = request.POST.get("collection")
         ctx.update(account=form.cleaned_data["account"], groups=COLLECTIONS)
         if key:

@@ -47,3 +47,5 @@ Owner accepted the recent TikTok grid and original links. [Carousel and historic
 [C5f dedicated trial](milestone-c.md#c5f-dedicated-highlight-validation) passed list, covers, targeted collection and private photo import checks. Wire these into the development workspace with explicit cost confirmation, settled-event checks and saved result reuse. Validate a video collection separately.
 
 C5f [Highlight video trial](milestone-c.md#c5f-highlight-video-trial) passed. Keep video support in the shared workflow. No separate video workspace required.
+
+[C5f live workspace](milestone-c.md#c5f-live-highlights-workspace) in development review. Validate direct Highlight URL input, keep precise Story scope and manual fallback, and assess Current Stories separately. Retain live R2 before production.

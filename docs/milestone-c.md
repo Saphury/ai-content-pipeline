@@ -279,3 +279,13 @@ Replayed the three originals through the private importer in disposable PostgreS
 ### C5f Highlight video trial
 
 Reused the @nba list. XMAS returned two photos (USD 0.00605). ACCESS yielded five videos (USD 0.01505). Combined dedicated actor cost including the earlier list and photo trial was USD 0.03620. Verified the account and selected Highlight ID. Each 720 × 1280 clip (6.011 to 60.115 seconds) passed private import in disposable PostgreSQL, byte comparison, signed-out denial, partial response and full FFmpeg decoding. Usage stayed unchanged. A Chromium test played and sought through the first private preview response in memory. The trial exercised the importer separately from the offline UI. Current Stories and live workspace integration remain pending.
+
+### C5f live Highlights workspace
+
+Development only. Open /sources/stories/, enter a username or profile URL and choose Review Highlights. A new list retrieves up to 25 collections. Opening an uncached collection requests only its ID and up to 100 items. Separate 15-minute signed confirmations show the start fee plus maximum event cost (USD 0.05005 list, USD 0.30005 items). The shared ledger reserves before submission. Check progress reads the existing run. Delayed billing retains the reservation until item counts match. Existing smaller validation scopes are reused and show their original limits. The server caches results for 15 minutes and reads the same dataset after eviction. Expired datasets or media may require manual import. No automatic paid refresh.
+
+Check collection ownership, Highlight ID and each media ID against the Story permalink. Covers, thumbnails and video requests use owner-scoped temporary keys. Playback fetches and validates a complete bounded clip on demand before serving byte ranges. Select up to 20 individual items and 25 MiB per private import. Each retains its Story link and remains unused.
+
+Passed 148 tests. Replayed four previously billed NBA datasets without submission. Three covers and representative thumbnails loaded. Disposable private imports saved two photos and one video, all unused. Anonymous video requests redirected. Chromium played a clip and updated selection count, with no horizontal overflow at 390 or 1280 pixels. New submission and billing-delay paths tested with doubles. No production release. Owner review pending.
+
+Acceptance check: enter nba, choose Review Highlights, open ACCESS and play any video. Check one box and clear it. No purchase is necessary. Stop if a new estimate appears. Current Stories and direct Story or Highlight URL input remain separate work.

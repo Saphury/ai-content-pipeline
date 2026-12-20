@@ -11,6 +11,14 @@ from .models import SpendEntry
 from .sourcing import RATES
 
 
+HIGHLIGHT_ACTOR = "khadinakbar/instagram-highlights-scraper"
+
+
+def highlight_price(feed, limit):
+    rate = {"highlight-list": "0.002", "highlight-items": "0.003"}[feed]
+    return Decimal("0.00005") + Decimal(rate) * limit
+
+
 class SpendBlocked(ValueError):
     pass
 
@@ -35,16 +43,22 @@ def lock_budget():
 @transaction.atomic
 def reserve_search(job, feed, limit, *, download=False, dated=False):
     """Call once per stable job ID. A repeated ID never authorizes submission."""
-    if feed not in RATES or type(limit) is not int or limit not in (1, 10, 25, 50, 100, 200, 500, 1000):
-        raise SpendBlocked("Unsupported search.")
-    endpoint, start, rate = RATES[feed]
-    if dated and feed == "tiktok":
-        rate += 13
-    if download:
-        if limit != 1 or feed not in ("reels", "tiktok"):
-            raise SpendBlocked("Only single video downloads are supported.")
-        rate += 200 if feed == "reels" else 13
-    estimate = Decimal(start + rate * limit) / 10000
+    if feed in ("highlight-list", "highlight-items"):
+        if download or dated or limit != (25 if feed == "highlight-list" else 100):
+            raise SpendBlocked("Unsupported Highlight request.")
+        endpoint = HIGHLIGHT_ACTOR
+        estimate = highlight_price(feed, limit)
+    else:
+        if feed not in RATES or type(limit) is not int or limit not in (1, 10, 25, 50, 100, 200, 500, 1000):
+            raise SpendBlocked("Unsupported search.")
+        endpoint, start, rate = RATES[feed]
+        if dated and feed == "tiktok":
+            rate += 13
+        if download:
+            if limit != 1 or feed not in ("reels", "tiktok"):
+                raise SpendBlocked("Only single video downloads are supported.")
+            rate += 200 if feed == "reels" else 13
+        estimate = Decimal(start + rate * limit) / 10000
     hold = max(estimate, Decimal({"tiktok": "0.50", "reels": "0.0073"}.get(feed, "0")))
     lock_budget()
     if SpendEntry.objects.filter(pk=job).exists():

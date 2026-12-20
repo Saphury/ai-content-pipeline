@@ -3,17 +3,19 @@
 {% block content %}
 <nav class="profile-nav"><a href="/sources/">← Source media</a><a href="/sources/discovery/">Content Discovery</a></nav>
 <section class="reference-heading">
-  <div class="label">Instagram · Offline preview</div>
+  <div class="label">Instagram · Development</div>
   <h1>Stories &amp; Highlights</h1>
-  <p>Explore sample collections without an Instagram lookup or charges.</p>
+  <p>Browse saved Highlights or review the cost of a new search.</p>
   <a class="story-import" href="/sources/">Manual import</a>
 </section>
 <section class="services editor">
   <h2>Highlights</h2>
   <form method="post">{% csrf_token %}
     {{ form.account.as_field_group }}
-    <button class="submit">Browse sample collections</button>
+    <button class="submit" name="mode" value="live">Review Highlights</button>
+    <button class="signout" name="mode" value="sample">Offline samples</button>
   </form>
+  {% if live %}{% include "live_highlights.html" %}{% endif %}
   {% if groups %}
   <h3>Sample collections for @{{ account }}</h3>
   <form class="sample-grid" method="post" action="#samples">{% csrf_token %}

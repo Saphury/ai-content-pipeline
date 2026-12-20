@@ -1,0 +1,55 @@
+{% if problem %}<p role="alert" class="used">{{ problem }}</p>{% endif %}
+{% if listed %}
+<h3>@{{ account }} · {{ collections|length }} collections</h3>
+<p>Saved search · up to {{ list_limit }} collections · USD {{ list_cost|floatformat:5 }} recorded. Select a collection to see saved items or review its cost.</p>
+<form method="post" class="sample-grid" action="#collection">{% csrf_token %}
+  <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
+  {% for entry in collections %}
+  <button class="story-card" name="collection" value="{{ entry.key }}" {% if entry == active %}aria-current="true"{% endif %}>
+    {% if entry.cover %}<img src="{% url 'direct_cover' entry.cover %}" loading="lazy" alt="">{% endif %}
+    {{ entry.title }}
+  </button>
+  {% empty %}<p>No Highlights returned.</p>{% endfor %}
+</form>
+{% endif %}
+<div id="collection">
+{% if active %}<h3>{{ active.title }}</h3>{% endif %}
+{% if quote or waiting %}
+<form method="post" action="#collection">{% csrf_token %}
+  <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
+  <input type="hidden" name="collection" value="{{ active.key }}">
+  {% if quote %}
+    <p>Retrieve up to {{ limit }} {% if active %}items from this Highlight only{% else %}collection names and covers for @{{ account }}{% endif %}. Estimated maximum USD {{ price|floatformat:5 }}.</p>
+    <input type="hidden" name="quote" value="{{ quote }}">
+    <button class="submit" name="action" value="retrieve">Confirm retrieval</button>
+  {% else %}
+    <p>Waiting for results or final charges. Checking again reuses this run.</p>
+    <button class="submit">Check progress</button>
+  {% endif %}
+</form>
+{% endif %}
+{% if opened %}
+<p>{{ returned }} items returned · limit {{ limit }} · USD {{ cost|floatformat:5 }} recorded. Select up to 20 files totaling 25 MiB. Each saves separately and stays unused.</p>
+{% if media %}
+<div id="samples">
+<form method="post" action="#collection">{% csrf_token %}
+  <input type="hidden" name="mode" value="live"><input type="hidden" name="account" value="{{ account }}">
+  <input type="hidden" name="collection" value="{{ active.key }}">
+  <div class="sample-toolbar"><output aria-live="polite">{{ selected|length }} selected</output><button type="reset" class="signout">Clear selection</button></div>
+  <div class="sample-grid">
+    {% for item in media %}
+    <article class="story-card">
+      {% if item.clip %}
+      <video controls playsinline preload="none" aria-label="Video {{ item.position }}" {% if item.cover %}poster="{% url 'direct_cover' item.cover %}"{% endif %} src="{% url 'highlight_video' item.clip %}"></video>
+      {% elif item.cover %}<img loading="lazy" src="{% url 'direct_cover' item.cover %}" alt="Photo {{ item.position }}">{% endif %}
+      <label><span><input type="checkbox" name="selected" value="{{ item.key }}" {% if item.key in selected %}checked{% endif %}> {% if item.clip %}Video{% else %}Photo{% endif %} {{ item.position }}</span></label>
+    </article>
+    {% endfor %}
+  </div>
+  {{ destination.profile.as_field_group }}{{ destination.route.as_field_group }}
+  <button class="submit" name="action" value="import">Import selected privately</button>
+</form>
+</div>
+{% endif %}
+{% endif %}
+</div>

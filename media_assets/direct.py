@@ -86,11 +86,16 @@ def assets(url, row, store):
     for part in parts:
         video = {"Image": False, "Video": True}[part["type"]]
         link = part["videoUrl" if video else "displayUrl"]
-        parsed = urlsplit(link)
-        if parsed.scheme != "https" or not re.fullmatch(r"[a-zA-Z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)", parsed.netloc):
-            raise ValueError
+        instagram_media(link)
         files.append((link, video))
     return files
+
+
+def instagram_media(link):
+    parsed = urlsplit(link)
+    if parsed.scheme != "https" or not re.fullmatch(r"[a-zA-Z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)", parsed.netloc):
+        raise ValueError
+    return link
 
 
 def download(files):
