@@ -43,3 +43,5 @@ C5e account review checkpoint. [Bounded trials](milestone-c.md#c5e-live-account-
 Owner accepted the recent TikTok grid and original links. [Carousel and historical checks](milestone-c.md#c5e-carousel-and-date-review) cover the Instagram 12-slide selected import, 20-file capacity and a bounded historical TikTok sample. Retain Instagram historical limitations and verify deeper coverage before promising completeness. Review Highlights provider capabilities next.
 
 [Instagram provider decision](decisions.md#instagram-discovery-provider) supersedes the historical alternative investigation. [C5f offline review](milestone-c.md#c5f-highlights-offline-review) is separate from live Highlights validation. Keep live discovery, individual Story and Highlight retrieval pending provider support. Reference Profiles remains the next independent local increment.
+
+[C5f dedicated trial](milestone-c.md#c5f-dedicated-highlight-validation) passed list, covers, targeted collection and private photo import checks. Wire these into the development workspace with explicit cost confirmation, settled-event checks and saved result reuse. Validate a video collection separately.
