@@ -10,6 +10,7 @@ from django.utils import timezone
 from .export_views import approved, digest
 from .image_export import ExportBlocked, process_image, INVALID
 from .models import MediaExport
+from .video_export import process_video
 from .storage import KeyOccupied, LocalStore, StorageError, private_store
 
 
@@ -27,7 +28,7 @@ def process_batch(batch, store):
         if sha256(data).hexdigest() != asset.sha256:
             raise StorageError
         if asset.content_type == "video/mp4":
-            raise ExportBlocked("Video processing is unavailable.")
+            result, info = process_video(data, batch.ratio, batch.framing)
         else:
             result, info = process_image(data, batch.ratio, batch.framing)
         key = "media/" + uuid5(batch.pk, str(index)).hex

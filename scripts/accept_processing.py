@@ -1,0 +1,54 @@
+"""Isolated end-to-end direct import, review, private processing and export checks."""
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import LiveServerTestCase, override_settings
+
+from accounts.models import User
+from media_assets.models import MediaExport, SourceUse, SpendEntry
+from media_assets.videos import sample_clip
+from profiles.models import Profile
+from tests.test_media import image, picture
+
+
+@override_settings(STATIC_URL="/unused-static/", MEDIA_URL="/unused-media/",
+                   KIE_GENERATION_ENABLED=False, KIE_ANALYSIS_ENABLED=False)
+class ProcessingAcceptance(LiveServerTestCase):
+    host = "127.0.0.1"
+
+    def browser(self, stage):
+        subprocess.run(
+            [os.environ["PLAYWRIGHT_PYTHON"], str(Path(__file__).with_name("processing_browser.py")),
+             self.live_server_url, stage],
+            input=self.client.cookies[settings.SESSION_COOKIE_NAME].value.encode(),
+            check=True, timeout=90,
+        )
+
+    def test_complete_collection(self):
+        self.assertFalse(settings.PRODUCTION)
+        root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=root))
+        Profile.objects.get_or_create(pk=1, defaults={"name": "Synthetic processing"})
+        self.client.force_login(User.objects.create_user("owner", is_owner=True))
+        response = self.client.post("/sources/", dict(profile=1, platform="manual", route="review",
+            mode="carousel", image=[image(picture(size=(480, 640))),
+            SimpleUploadedFile("test.mp4", sample_clip(), "video/mp4")]))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(SourceUse.objects.exists())
+        self.browser("queue")
+        self.assertEqual(MediaExport.objects.get().status, "queued")
+        for _ in range(2):
+            call_command("export_worker", once=True)
+        batch = MediaExport.objects.get()
+        self.assertEqual(batch.status, "ready", batch.reason)
+        self.assertEqual([row["mime"] for row in batch.files], ["image/png", "video/mp4"])
+        self.assertEqual(len({row["key"] for row in batch.files}), 2)
+        self.browser("download")
+        self.assertEqual(SourceUse.objects.count(), 1)
+        self.assertFalse(SpendEntry.objects.exists())
+        self.assertEqual(self.client.get(f"/exports/{batch.pk}/1/").status_code, 404)

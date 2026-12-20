@@ -147,3 +147,14 @@ The browser test uses disposable PostgreSQL test data, temporary private storage
 ### E1 media review
 
 In development run `uv run --locked --env-file .env python manage.py migrate` and open /review/. See [Milestone E](docs/milestone-e.md). Test with `uv run --locked --env-file .env python manage.py test tests.test_direct_review tests.test_candidate_review`.
+
+### E2–E4 approved library and private processing
+
+Use a development database and local media only. Apply migrations through 0020. Run `uv run --locked --env-file .env python manage.py export_worker` alongside the development web process, or add `--once` to consume a single queued export. No provider key, extra service or upload is required. Approved items appear in /library/. Choose Preview and export, review the framing, submit and download the finished copies. Decisions and originals remain separate. See [processing checks](docs/milestone-e.md).
+
+Run all regular tests and the two isolated browser scenarios using Chromium and the existing Playwright interpreter.
+
+```sh
+PLAYWRIGHT_PYTHON="$(command -v python3)" CHROMIUM_PATH=/usr/bin/chromium \
+  uv run --locked --env-file .env python manage.py test . scripts.accept_generation scripts.accept_processing
+```
