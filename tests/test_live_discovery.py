@@ -206,3 +206,31 @@ class SelectedTikTokClip(Search, TransactionTestCase):
         self.assertEqual((source.url, source.profile_id, source.route), (url, 1, "review"))
         self.assertFalse(source.uses.exists())
         self.assertEqual(SpendEntry.objects.get(provider_run="single").actual, Decimal("0.006"))
+
+
+class SampleComparison(TestCase):
+    def test_sample_thresholds_and_format_boundaries(self):
+        from media_assets.discovery_live import compare_sample
+        from media_assets.discovery import rank
+        rows = [dict(kind="Video", views=10, used=True) for _ in range(29)]
+        self.assertFalse(compare_sample(rows, "views"))
+        leader = dict(kind="Video", views=90, used=False)
+        photo = dict(kind="Photo", views=5000, used=True)
+        rows += [leader, photo]
+        self.assertFalse(compare_sample(rows, "recent"))
+        self.assertTrue(compare_sample(rows, "views"))
+        self.assertNotIn("comparison", photo)
+        self.assertEqual(rank(rows, "views", 10, True), [leader])
+        self.assertEqual(leader["comparison"]["multiple"], 9)
+        self.assertEqual(leader["comparison"]["count"], 30)
+
+    def test_missing_values_and_zero_median(self):
+        from media_assets.discovery_live import compare_sample
+        rows = [dict(kind="Photo", likes=0) for _ in range(32)]
+        self.assertFalse(compare_sample(rows, "likes"))
+        for row in rows:
+            row["likes"] = 11
+        rows.extend(dict(kind="Photo", likes=None) for _ in range(9))
+        self.assertFalse(compare_sample(rows, "likes"))
+        self.assertTrue(compare_sample(rows[:-1], "likes"))
+        self.assertNotIn("comparison", rows[-2])

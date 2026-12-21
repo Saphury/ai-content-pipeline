@@ -1,5 +1,7 @@
 """Account discovery UI. Only signed confirmations can start a run."""
 from datetime import UTC
+from statistics import median
+from collections import defaultdict
 import subprocess
 from uuid import uuid4
 
@@ -52,6 +54,29 @@ def result_rows(data, d, start, end):
     for code, row in found.items():
         row.update(used=code in used, saved=code in saved)
     return sorted(found.values(), key=lambda row: row["instant"], reverse=True)[:d["limit"]]
+
+
+def compare_sample(rows, metric):
+    """Use the pre-display sample from one account. Never mix formats."""
+    if metric not in {"views", "likes", "comments"}:
+        return False
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["kind"]].append(row)
+    available = False
+    for group in groups.values():
+        values = [row[metric] for row in group if row[metric] is not None]
+        if len(values) < 30 or len(values) * 5 < len(group) * 4:
+            continue
+        baseline = median(values)
+        if baseline <= 0:
+            continue
+        for row in group:
+            if row[metric] is not None:
+                row["comparison"] = dict(metric=metric, count=len(values), baseline=baseline,
+                                         multiple=row[metric] / baseline)
+                available = True
+    return available
 
 
 def present(request, rows, platform):
@@ -128,6 +153,7 @@ def account(request, ctx, d, start, end, rank):
             return
         data, cost = outcome
         eligible = result_rows(data, d, start, end)
+        ctx["comparison"] = compare_sample(eligible, d["sort"])
         rows = rank(eligible, d["sort"], d["display"], d["hide_used"])
         present(request, rows, platform)
         ctx.update(posts=rows, returned=len(data), eligible=len(eligible), cost=cost, ready=True,

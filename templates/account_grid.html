@@ -1,6 +1,10 @@
 <section class="services samples" id="samples">
 <h2>Account results</h2>
 {% if posts %}
+{% if comparison %}
+<details><summary>How sample comparisons work</summary>
+<p>Each multiple compares this post with the median for its format in this account’s retrieved sample, before display limits or hiding used posts. Requires at least 30 reported values, 80% coverage and a positive median. Older posts may have had more time to accumulate results.</p></details>
+{% endif %}
 <p>Play available previews or open the original. Only selected posts are imported. Up to 20 files and 25 MiB per batch.</p>
 <form method="post" action="#estimate" autocomplete="off">
 {% csrf_token %}{% include "account_fields.html" %}
@@ -19,6 +23,7 @@
 <strong><input type="checkbox" name="selected" value="{{ post.id }}" {% if post.saved or post.blocked %}disabled{% elif post.id in selected %}checked{% endif %}> {{ post.kind }}{% if post.slide_count > 1 %} · {{ post.slide_count }} slides{% endif %}</strong>
 <span>{{ post.recent|date:"M j, Y · H:i T" }}</span>
 <span>{{ post.views|default_if_none:"—" }} views · {{ post.likes|default_if_none:"—" }} likes · {{ post.comments|default_if_none:"—" }} comments</span>
+{% if post.comparison %}<span>{{ post.comparison.multiple|floatformat:2 }}× median {{ post.comparison.metric }} · {{ post.comparison.count }} comparable posts</span>{% endif %}
 <span>{% if post.used %}Previously used{% else %}Unused{% endif %}{% if post.saved %} · Already saved{% endif %}</span>
 {% if post.blocked %}<span>{{ post.blocked }}</span>{% endif %}
 </label>
