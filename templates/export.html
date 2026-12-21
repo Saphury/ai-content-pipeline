@@ -49,6 +49,7 @@
     {% endif %}
     {% if batch.status == "ready" %}
 {% if not production %}      <p><a class="master-link" href="{% url 'compose' batch.pk %}">Prepare local draft →</a></p>{% endif %}
+      {% if batch.files|length > 1 %}<p><a download href="{% url 'download_collection' batch.pk %}">Download all in order (ZIP)</a></p>{% endif %}
       {% for file in batch.files %}
         {% url 'download_export' batch.pk forloop.counter as file_url %}
         <a download href="{{ file_url }}">Download {{ forloop.counter }} · {{ file.width }} × {{ file.height }} · {{ file.size|filesizeformat }}</a>

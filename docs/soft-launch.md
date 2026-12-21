@@ -48,3 +48,11 @@ Manual uploads remain available without Apify. Set APIFY_ENABLED=1 on the web se
 
 ### Master reference intake
 Development verified six categories each for M01 and M03 by comparing private reads to original PNG bytes. Master reference uploads allow 10 MiB to accommodate the approved originals. Other upload limits are unchanged. 36 targeted media and reference tests passed. Live R2 and generation remain pending.
+
+### Live development validation and recovery checkpoint
+- After workspace replacement, the historical development sample archive and original local ledger were unavailable. No cleanup was run. The replacement ledger carries forward the confirmed USD 0.000750 Gemini charge and unresolved USD 0.010000 reservation as two summary rows. These do not reconstruct earlier provider history.
+- Tested one Nano Banana Pro image and one five-second Wan 3.0 720P video each for M01 and M03 using the selected face and upper-body originals, a manual bookstore prompt and synthetic guidance source. Both portraits and both silent clips retained distinct appearances on visual inspection. Video checks sampled one frame per second. No automatic quality scoring.
+- Four successful provider jobs, four usage events, four development review approvals and four native-frame exports. Verified authenticated downloads by hash and anonymous denial. Each image billed USD 0.09 and each video USD 0.40. Total confirmed under new authorization USD 0.980750, outstanding USD 0.010000, available USD 49.009250. No additional Apify activity.
+- Verified local encrypted development dump plus 22 private media objects after decryption. This copy shares the workspace failure domain. Keep originals externally. No independent production backup, release or live R2 acceptance. Owner paused R2 after an incomplete test. Revoke the temporary test token.
+- Approved multi-item exports now support downloading all processed copies together in numbered order. Verify all file hashes and current approval before serving. No public storage, permanent archive or provider calls.
+- Regression: 251 of 252 passed initially. Updated the browser check to validate the collection ZIP separately from the two individual files. All 19 rerun processing and direct-review tests passed, including the previously failing case. No migration drift.

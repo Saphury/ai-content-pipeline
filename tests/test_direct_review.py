@@ -113,6 +113,26 @@ class DirectReviewTests(TestCase):
         self.submit(self.ticket(), "rejected")
         self.assertEqual(self.client.get(url).status_code, 404)
 
+    def test_ordered_collection_download(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from media_assets.export_worker import run_next
+        batch = self.queue()
+        url = f"/exports/{batch.pk}/collection/"
+        self.assertEqual(self.client.get(url).status_code, 404)
+        batch = run_next()
+        self.assertEqual(Client().get(url).status_code, 302)
+        response = self.client.get(url)
+        self.assertIn("no-store", response["Cache-Control"])
+        with ZipFile(BytesIO(b"".join(response.streaming_content))) as files:
+            self.assertEqual([n[:2] for n in files.namelist()], ["01", "02", "03"])
+            for name, row in zip(files.namelist(), batch.files):
+                self.assertEqual(files.read(name), private_store().read(row["key"]))
+        private_store().remove(batch.files[-1]["key"])
+        self.assertEqual(self.client.get(url).status_code, 503)
+        self.submit(self.ticket(), "rejected")
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_partial_failure_releases_nothing(self):
         from media_assets.export_worker import run_next
         batch = self.queue()

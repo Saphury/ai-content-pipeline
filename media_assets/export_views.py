@@ -1,3 +1,5 @@
+from tempfile import TemporaryFile
+from zipfile import ZipFile
 from hashlib import sha256
 from uuid import uuid5
 
@@ -5,7 +7,7 @@ from django import forms
 from django.conf import settings
 from django.core import signing
 from django.db import transaction
-from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from urllib.parse import urlencode
 from django.views.decorators.cache import never_cache
@@ -165,3 +167,29 @@ def download_export(request, pk, index):
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Cross-Origin-Resource-Policy": "same-origin",
     })
+
+
+@never_cache
+@require_GET
+def download_collection(request, pk):
+    """Finish verification before sending any part of an ordered export."""
+    batch, profile = approved_batch(request.user, pk)
+    if not batch.direct_id or len(batch.files) < 2:
+        raise Http404
+    archive = TemporaryFile()
+    try:
+        with ZipFile(archive, "w") as bundle:
+            for index, item in enumerate(batch.files, 1):
+                suffix = {"image/png": "png", "image/jpeg": "jpg", "video/mp4": "mp4"}[item["mime"]]
+                bundle.writestr(f"{index:02d}.{suffix}", verified_copy(item))
+        approved_batch(request.user, pk)
+        archive.seek(0)
+        return FileResponse(archive, as_attachment=True, content_type="application/zip",
+                            filename=f"{profile.code}-{pk.hex[:10]}.zip",
+                            headers={"Cross-Origin-Resource-Policy": "same-origin"})
+    except (StorageError, OSError):
+        archive.close()
+        return HttpResponse("Collection unavailable.", status=503)
+    except Exception:
+        archive.close()
+        raise

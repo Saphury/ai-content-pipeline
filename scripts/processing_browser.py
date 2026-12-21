@@ -35,7 +35,13 @@ def exercise(page, base, stage):
         assert page.input_value("#id_ratio") == "1:1"
         assert not page.locator("#export-submit").is_visible()
     else:
-        links = page.locator("#exports a[download], #exports a[href^='/exports/']")
+        from zipfile import ZipFile
+        with page.expect_download() as event:
+            page.get_by_text("Download all in order (ZIP)", exact=True).click()
+        with ZipFile(event.value.path()) as collection:
+            assert collection.namelist() == ["01.mp4", "02.png"]
+            assert collection.testzip() is None
+        links = page.locator("#exports a[download]:not([href$='/collection/'])")
         assert links.count() == 2
         page.get_by_text("Preview exported copy 1", exact=True).click()
         page.locator("#exports video").evaluate("async v=>{v.muted=true;await v.play();v.pause()}")
