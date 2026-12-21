@@ -162,3 +162,5 @@ PLAYWRIGHT_PYTHON="$(command -v python3)" CHROMIUM_PATH=/usr/bin/chromium \
 ### F development drafts
 
 Run `uv run --locked --env-file .env python manage.py migrate` in development. From a ready private export choose Prepare local draft. Review saved drafts at /drafts/. No additional key or worker is required. [Publishing checks and limitations](docs/milestone-f.md).
+
+See [soft launch](docs/soft-launch.md) for worker activation, spending, backup and release steps. The disposable recovery drill requires GnuPG.

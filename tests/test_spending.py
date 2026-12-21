@@ -159,3 +159,12 @@ class Spending(TransactionTestCase):
             self.assertIn("apify~instagram-scraper/runs?maxItems=1&maxTotalChargeUsd=0.0027", api.call_args.args[1])
             with self.assertRaises(SpendBlocked):
                 compare_reel("dummy")
+
+    @override_settings(DAILY_SPEND_USD="52", MONTHLY_SPEND_USD="52")
+    def test_combined_campaign_survives_rollover(self):
+        with self.settings(VALIDATION_START=(timezone.now() - timedelta(days=60)).isoformat()):
+            entry = reserve_search(uuid4(), "tiktok", 50)
+            SpendEntry.objects.filter(pk=entry.pk).update(provider="Kie.ai", actual=Decimal("49.51"), result="succeeded", reconciled_at=timezone.now(),
+                created_at=timezone.now() - timedelta(days=40))
+            with self.assertRaises(SpendBlocked):
+                reserve_search(uuid4(), "tiktok", 50)

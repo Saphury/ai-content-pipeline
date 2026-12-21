@@ -1,4 +1,4 @@
-"""Explicit development-only request. No automatic retries."""
+"""Explicit owner request. No automatic retries."""
 from base64 import b64encode
 from decimal import Decimal
 from io import BytesIO
@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 from .kie_development import development_key
 from .apify_probe import NoRedirect
 from . import structured
+from .analysis_copy import video_input
 from .gemini_trial import ENDPOINT
 from .models import SpendEntry, SourceAnalysis
 from .spending import check_budget, SpendBlocked
@@ -25,7 +26,7 @@ SIGNER = signing.TimestampSigner(salt="structured-analysis")
 
 
 def available():
-    return settings.KIE_ANALYSIS_ENABLED and not settings.PRODUCTION
+    return settings.KIE_ANALYSIS_ENABLED and (not settings.PRODUCTION or settings.SOFT_LAUNCH)
 
 
 def supported(record):
@@ -49,6 +50,7 @@ def payload(owner, record):
     _, data = fetch_image(owner, record.pk, source=True)
     if record.duration_ms:
         mime = "video/mp4"
+        data = video_input(data)
         suffix = structured.VIDEO_INSTRUCTION + f" Source duration {record.duration_ms / 1000:g} seconds."
     else:
         mime = "image/jpeg"
@@ -91,7 +93,7 @@ def analyze(owner, record, ticket):
     saved = structured.cached(current)
     if saved:
         return saved, True
-    key = development_key()
+    key = settings.KIE_API_KEY if settings.PRODUCTION else development_key()
     body = payload(owner, current)
     with transaction.atomic(durable=True):
         current = eligible.select_for_update(of=("self",)).get()

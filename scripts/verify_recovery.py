@@ -286,6 +286,12 @@ def main():
                  "--exclude-table-data=public.accounts_loginwindow", "--exclude-table-data=public.django_session"], stdout=archive, check=True,
             )
         # The source database and source media directory have both been removed.
+        from scripts.seal_backup import seal
+        dump = Path(copies) / "database.dump"
+        archive.seek(0)
+        with dump.open("xb") as stream:
+            shutil.copyfileobj(archive, stream)
+        seal(dump, backup, Path(copies) / "backup.gpg", secrets.token_urlsafe(40))
         restored = Path(copies) / "restored"
         shutil.copytree(backup, restored)
         os.environ["DRILL_STORAGE"] = str(restored)

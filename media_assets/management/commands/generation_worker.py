@@ -6,7 +6,7 @@ from media_assets.models import GenerationJob
 
 
 class Command(BaseCommand):
-    help = "Process reviewed development jobs. Never resubmit uncertain tasks."
+    help = "Process reviewed jobs. Never resubmit uncertain tasks."
 
     def add_arguments(self, parser):
         parser.add_argument("--once", action="store_true")
@@ -14,7 +14,7 @@ class Command(BaseCommand):
 
     def handle(self, **opts):
         if not enabled():
-            raise CommandError("Development generation disabled.")
+            raise CommandError("Generation disabled.")
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_try_advisory_lock(51750402)")
             if not cursor.fetchone()[0]:

@@ -413,7 +413,7 @@ class ExplicitAnalysis(TransactionTestCase):
         self.assertContains(self.client.post(path, data), "New analysis")
         parts = json.loads(self.send.call_args.args[0].data)["contents"][0]["parts"]
         self.assertIn("15 seconds", parts[0]["text"])
-        self.assertEqual(b64decode(parts[1]["inline_data"]["data"]), clip)
+        self.assertLess(len(b64decode(parts[1]["inline_data"]["data"])), 6000000)
         self.assertEqual(private_store().read(source.original.object_key), clip)
         self.client.post(path, dict(data, instructions="Change the colors"))
         self.send.assert_called_once()

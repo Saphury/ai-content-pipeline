@@ -14,7 +14,7 @@ from .views import video_response
 def visible_outputs(owner):
     rows = GenerationOutput.objects.select_related("spend", "generation").filter(
         owner=owner, spend__result="succeeded", content_type__in=["video/mp4", "image/png", "image/jpeg"])
-    if settings.PRODUCTION:
+    if (settings.PRODUCTION and not settings.SOFT_LAUNCH):
         return rows.none()
     return rows
 

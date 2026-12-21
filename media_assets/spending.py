@@ -1,4 +1,5 @@
 """App-wide USD reservations. No provider calls or web endpoints."""
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -79,6 +80,15 @@ def check_budget(job, hold, *, provider=None, limits=None):
     lock_budget()
     if SpendEntry.objects.filter(pk=job).exists():
         raise SpendBlocked("Job already recorded. Check its status.")
+    if settings.VALIDATION_START and not settings.PRODUCTION:
+        start = datetime.fromisoformat(settings.VALIDATION_START)
+        if timezone.is_naive(start) or start > timezone.now():
+            raise SpendBlocked("Invalid validation start.")
+        total = SpendEntry.objects.filter(
+            Q(created_at__gte=start) | Q(actual__isnull=True)
+        ).aggregate(total=Sum(Coalesce("actual", "reserved")))["total"] or 0
+        if total + hold > Decimal("50"):
+            raise SpendBlocked("Cumulative development validation budget exhausted.")
     day = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
     for index, (since, ceiling) in enumerate(((day, settings.DAILY_SPEND_USD),
                                               (day.replace(day=1), settings.MONTHLY_SPEND_USD))):

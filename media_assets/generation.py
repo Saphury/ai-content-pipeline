@@ -51,7 +51,7 @@ class Inputs(forms.Form):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def workspace(request, video=False):
-    if settings.PRODUCTION:
+    if (settings.PRODUCTION and not settings.SOFT_LAUNCH):
         raise Http404
     reviewing = request.method == "POST"
     inputs = Inputs(request.GET if request.GET or reviewing else None, request.user, video)

@@ -51,7 +51,7 @@ def decide(request):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def history(request, unified=False, library=False):
-    if settings.PRODUCTION or not request.user.is_owner:
+    if (settings.PRODUCTION and not settings.SOFT_LAUNCH) or not request.user.is_owner:
         raise Http404
     if request.method == "POST":
         if unified and "direct" in request.POST:

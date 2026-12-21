@@ -23,13 +23,13 @@ from .job_queue import fingerprint
 from .kie_development import development_key
 from .models import GenerationJob, GenerationOutput, Source, SourceUse, SpendEntry
 from .spending import SpendBlocked, check_budget, reconcile
-from .storage import KeyOccupied, LocalStore, private_store, MAX_VIDEO_BYTES
+from .storage import KeyOccupied, LocalStore, R2Store, private_store, MAX_VIDEO_BYTES
 from .videos import inspect_video
 
 
 def enabled():
-    return (not settings.PRODUCTION and settings.KIE_GENERATION_ENABLED
-            and isinstance(private_store(), LocalStore))
+    return ((not settings.PRODUCTION or settings.SOFT_LAUNCH) and settings.KIE_GENERATION_ENABLED
+            and isinstance(private_store(), R2Store if settings.PRODUCTION else LocalStore))
 
 
 def signer():
@@ -63,7 +63,7 @@ def api(route, body=None):
     url = ("https://kieai.redpandaai.co/api/file-base64-upload" if upload
            else "https://api.kie.ai/api/v1/" + route)
     req = Request(url, data=json.dumps(body).encode() if body else None,
-                  headers={"Authorization": "Bearer " + development_key(), "Content-Type": "application/json"})
+                  headers={"Authorization": "Bearer " + (settings.KIE_API_KEY if settings.PRODUCTION else development_key()), "Content-Type": "application/json"})
     with build_opener(NoRedirect).open(req, timeout=60) as response:
         result = json.loads(response.read(262144), parse_float=Decimal)
     if not upload and result.get("code") != 200:

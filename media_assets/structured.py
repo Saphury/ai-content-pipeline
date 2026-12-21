@@ -31,7 +31,10 @@ VIDEO_INSTRUCTION = (
 
 
 def identity(record):
+    from .analysis_copy import INLINE_BYTES
     kind = "mp4" if record.duration_ms else "jpeg768"
+    if record.duration_ms and record.size_bytes > INLINE_BYTES:
+        kind = "mp4c1"
     revision = sha256((INSTRUCTION + (VIDEO_INSTRUCTION if record.duration_ms else "")).encode()).hexdigest()
     config = f"kie:{MODEL}:{kind}:structured-v1:{revision}"
     return config, uuid5(NAMESPACE_URL, f"{record.owner_id}/{record.sha256}/{config}")

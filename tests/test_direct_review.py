@@ -247,3 +247,28 @@ class DirectReviewTests(TestCase):
         self.assertContains(response, "caption-None")
         self.assertContains(response, "caption-1")
         self.assertNotContains(response, "caption-3")
+
+    def test_soft_launch_r2_delivery(self):
+        from unittest.mock import patch
+        from media_assets.storage import R2Store
+        from media_assets import dispatch, export_worker
+        local = private_store()
+        class Bucket:
+            def put_object(self, **kwargs):
+                local.put(kwargs["Key"], kwargs["Body"], kwargs["ContentType"])
+
+            def get_object(self, **kwargs):
+                from io import BytesIO
+                return {"Body": BytesIO(local.read(kwargs["Key"]))}
+
+        store = R2Store(Bucket(), "offline")
+        self.enterContext(patch.object(R2Store, "configured", return_value=store))
+        self.enterContext(self.settings(PRODUCTION=True, PRIVATE_R2=(), KIE_GENERATION_ENABLED=True))
+        self.assertFalse(dispatch.enabled())
+        with self.assertRaises(PermissionError):
+            export_worker.run_next()
+        with self.settings(SOFT_LAUNCH=True):
+            self.assertTrue(dispatch.enabled())
+            self.assertEqual(self.client.get("/create/image/").status_code, 200)
+            self.assertEqual(self.client.get("/drafts/").status_code, 404)
+            self.test_worker_delivery_and_revocation()

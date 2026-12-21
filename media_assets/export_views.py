@@ -31,7 +31,7 @@ class Framing(forms.Form):
 
 
 def approved(owner, kind, pk, *, lock=False):
-    if settings.PRODUCTION or not owner.is_active or not owner.is_owner:
+    if (settings.PRODUCTION and not settings.SOFT_LAUNCH) or not owner.is_active or not owner.is_owner:
         raise Http404
     if kind == "direct":
         rows = roots(owner)
@@ -118,7 +118,7 @@ def prepare_export(request, kind, pk):
 
 
 def approved_batch(owner, pk, *, lock=False):
-    if settings.PRODUCTION or not owner.is_active or not owner.is_owner:
+    if (settings.PRODUCTION and not settings.SOFT_LAUNCH) or not owner.is_active or not owner.is_owner:
         raise Http404
     batch = get_object_or_404(MediaExport, pk=pk, owner=owner, status="ready")
     kind = "direct" if batch.direct_id else "candidate"

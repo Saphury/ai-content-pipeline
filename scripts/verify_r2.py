@@ -125,6 +125,33 @@ def verify(store, endpoint):
                 print("Temporary object removed and absence verified.", flush=True)
 
 
+def verify_media(store, endpoint):
+    """Run after the empty-bucket privacy and expiry drill, on synthetic inputs only."""
+    from media_assets.videos import sample_clip
+    require(store.bucket == BUCKET)
+    require(store.client.list_objects_v2(Bucket=BUCKET, MaxKeys=1).get("KeyCount") == 0)
+    video = sample_clip()
+    for role in ("reference", "source", "generated", "export"):
+        image = BytesIO()
+        Image.new("RGB", (128, 192), "green" if role == "reference" else "navy").save(image, "JPEG")
+        for mime, data in [("image/jpeg", image.getvalue()), ("video/mp4", video)]:
+            if role == "reference" and mime == "video/mp4":
+                continue
+            key = "media/" + secrets.token_hex(16)
+            store.put(key, data, mime)
+            try:
+                require(store.read(key) == data)
+                check_read("Unsigned read", endpoint, f"/{BUCKET}/{key}", (401, 403))
+                if mime == "video/mp4":
+                    response = store.client.get_object(Bucket=BUCKET, Key=key, Range="bytes=16-63")
+                    with response["Body"] as stream:
+                        require(stream.read(49) == data[16:64])
+            finally:
+                store.remove(key)
+                absent(store, key)
+        print(f"{role} storage round trip passed.")
+
+
 def main():
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("error", getpass.GetPassWarning)
@@ -140,6 +167,7 @@ def main():
         store = R2Store.configured(endpoint, BUCKET, access, secret)
         require(getpass.getpass("Type RUN to start the approved test: ") == "RUN")
         verify(store, endpoint)
+        verify_media(store, endpoint)
     except (Exception, KeyboardInterrupt) as exc:
         # Only report predefined categories. Never format raw SDK errors, keys or URLs.
         error = exc.__cause__ if isinstance(exc, StorageError) else exc

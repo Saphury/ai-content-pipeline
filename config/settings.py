@@ -105,15 +105,23 @@ else:
 
 
 def environment(request):
-    return {"production": PRODUCTION}
+    return {"production": PRODUCTION, "operations": not PRODUCTION or SOFT_LAUNCH}
 
 # Server-side USD limits. Live submissions remain unavailable.
 DAILY_SPEND_USD = os.environ.get("DAILY_SPEND_USD", "0")
 MONTHLY_SPEND_USD = os.environ.get("MONTHLY_SPEND_USD", "0")
 
-# Opt-in development analysis only. The provider limits include prior trial bills.
-KIE_ANALYSIS_ENABLED = not PRODUCTION and os.environ.get("KIE_ANALYSIS_ENABLED") == "1"
+SOFT_LAUNCH = PRODUCTION and os.environ.get("SOFT_LAUNCH") == "1"
+if SOFT_LAUNCH and any(os.environ.get(flag) == "1" for flag in ("KIE_ANALYSIS_ENABLED", "KIE_GENERATION_ENABLED")):
+    from .production import required
+    KIE_API_KEY = required("KIE_API_KEY")
+
+# Explicit opt-in per service. The provider limits include prior trial bills.
+KIE_ANALYSIS_ENABLED = (not PRODUCTION or SOFT_LAUNCH) and os.environ.get("KIE_ANALYSIS_ENABLED") == "1"
 KIE_DAILY_USD = os.environ.get("KIE_DAILY_USD", "0")
 KIE_MONTHLY_USD = os.environ.get("KIE_MONTHLY_USD", "0")
 
-KIE_GENERATION_ENABLED = not PRODUCTION and os.environ.get("KIE_GENERATION_ENABLED") == "1"
+KIE_GENERATION_ENABLED = (not PRODUCTION or SOFT_LAUNCH) and os.environ.get("KIE_GENERATION_ENABLED") == "1"
+
+# A fixed development campaign start, never computed on application startup.
+VALIDATION_START = "" if PRODUCTION else os.environ.get("VALIDATION_START", "")

@@ -1,4 +1,4 @@
-"""Process one owner-approved batch at a time, without network services."""
+"""Process one owner-approved batch at a time, using the configured private store."""
 from hashlib import sha256
 from uuid import uuid5
 from struct import error as StructError
@@ -12,7 +12,7 @@ from .export_views import approved, digest
 from .image_export import ExportBlocked, process_image, INVALID
 from .models import MediaExport
 from .video_export import process_video
-from .storage import KeyOccupied, LocalStore, StorageError, private_store
+from .storage import KeyOccupied, LocalStore, R2Store, StorageError, private_store
 
 
 def process_batch(batch, store):
@@ -51,10 +51,10 @@ def process_batch(batch, store):
 
 @transaction.atomic
 def run_next():
-    if settings.PRODUCTION:
+    if (settings.PRODUCTION and not settings.SOFT_LAUNCH):
         raise PermissionError
     store = private_store()
-    if not isinstance(store, LocalStore):
+    if not isinstance(store, R2Store if settings.PRODUCTION else LocalStore):
         raise PermissionError
     batch = MediaExport.objects.filter(status="queued").select_for_update(
         skip_locked=True).order_by("created_at").first()

@@ -1,6 +1,6 @@
 """Offline control-flow tests only. No bucket or live credentials."""
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import Mock, patch
 
 from botocore.exceptions import ClientError
@@ -86,3 +86,11 @@ class DrillTests(SimpleTestCase):
             drill.check_read("Unsigned read", self.endpoint, "/", (401, 403))
             with self.assertRaises(drill.CheckFailed):
                 drill.check_read("Expired signature", self.endpoint, "/", (403,))
+
+    def test_media_round_trips_and_video_ranges(self):
+        video = bytes(range(100))
+        self.store.client.get_object.side_effect = lambda **kw: {"Body": BytesIO(video[16:64])}
+        with patch("media_assets.videos.sample_clip", return_value=video):
+            drill.verify_media(self.store, self.endpoint)
+        self.assertEqual(self.store.remove.call_count, 7)
+        self.assertEqual(self.store.client.get_object.call_count, 3)

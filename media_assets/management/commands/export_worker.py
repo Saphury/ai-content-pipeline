@@ -5,13 +5,13 @@ from media_assets.export_worker import run_next
 
 
 class Command(BaseCommand):
-    help = "Prepare private development exports with no external calls."
+    help = "Prepare private exports from approved media."
 
     def add_arguments(self, parser):
         parser.add_argument("--once", action="store_true")
 
     def handle(self, **options):
-        if settings.PRODUCTION:
+        if (settings.PRODUCTION and not settings.SOFT_LAUNCH):
             raise CommandError("Production processing is disabled.")
         while True:
             batch = run_next()

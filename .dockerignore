@@ -4,6 +4,7 @@
 !manage.py
 !accounts/
 !profiles/
+!publishing/
 !audit/
 !config/
 !media_assets/

@@ -140,7 +140,7 @@
   <input type="hidden" name="live_ticket" value="{{ live_ticket }}">
   <button class="submit" name="action" value="generate" formaction="#progress">Generate · estimated USD {{ estimate.usd|floatformat:2 }}</button>
   {% endif %}
-  <button class="submit" name="action" value="queue">Queue offline check</button>
+{% if not production %}  <button class="submit" name="action" value="queue">Queue offline check</button>{% endif %}
 </section>
 {% endif %}
 </div>
