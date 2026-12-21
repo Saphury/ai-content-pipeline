@@ -115,3 +115,6 @@ Before production, rotate the exposed database secret and reject the old one, ve
 Section 8 is the post-launch backlog, including the redesign, recurring queues, calendar enhancements, additional models, carousel generation, quality automation, analytics and optional integrations. No implementation of these items now. Separate approval required for paid tests, production changes, subscriptions, connections and live posts.
 
 The [soft-launch readiness review](soft-launch.md) tracks blockers, resource assumptions and owner acceptance.
+
+### Owner-authorized small additions after live validation
+Section 8 items may now proceed incrementally without changing publication or release gates. Image and video creation describe the strengths of the currently available engine. No provider change, template or extra API call.

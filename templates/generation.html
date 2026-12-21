@@ -5,6 +5,11 @@
 <section class="reference-heading">
   <div class="label">D4 · {{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
+  {% if video %}
+  <p>Wan 3.0 turns references into motion. Describe the action, camera movement and timing. Use a reference clip when the movement matters.</p>
+  {% else %}
+  <p>Nano Banana Pro creates still images from your references. Describe the setting, framing and lighting. Include the source as a reference to guide composition.</p>
+  {% endif %}
   <p>Draft review is free. Generation and live analysis use credits.</p>
 </section>
 <nav class="story-tabs" aria-label="Creation workspace">

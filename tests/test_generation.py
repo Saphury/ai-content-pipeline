@@ -19,6 +19,16 @@ class Workspace(TestCase):
         self.source = Source.objects.get()
         self.path = f"/create/image/?model=1&source={self.source.pk}"
 
+    def test_engine_guidance(self):
+        for kind, expected, other in [
+            ("image", "guide composition", "camera movement"),
+            ("video", "camera movement", "guide composition"),
+        ]:
+            response = self.client.get(f"/create/{kind}/")
+            self.assertContains(response, expected)
+            self.assertNotContains(response, other)
+        self.assertFalse(SpendEntry.objects.exists())
+
     def test_access(self):
         self.assertRedirects(Client().get(self.path), "/login/")
         csrf = Client(enforce_csrf_checks=True)
