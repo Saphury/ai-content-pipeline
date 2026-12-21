@@ -113,3 +113,5 @@ Owner accepted D. E is active. Keep all production deployment decisions deferred
 Before production, rotate the exposed database secret and reject the old one, verify owner sessions and provider scopes, rehearse migrations and rollback, prove independent encrypted database and essential media recovery, validate R2 across the pipeline, test worker restart and uncertain-job reconciliation, verify spending alerts below shutdown and measure worker usage. Regression and owner acceptance precede enablement. See sections 5–6 for all checks.
 
 Section 8 is the post-launch backlog, including the redesign, recurring queues, calendar enhancements, additional models, carousel generation, quality automation, analytics and optional integrations. No implementation of these items now. Separate approval required for paid tests, production changes, subscriptions, connections and live posts.
+
+The [soft-launch readiness review](soft-launch.md) tracks blockers, resource assumptions and owner acceptance.

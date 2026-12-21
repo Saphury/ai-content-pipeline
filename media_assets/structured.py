@@ -21,9 +21,18 @@ INSTRUCTION = (
 )
 
 
+VIDEO_INSTRUCTION = (
+    " Analyze the entire video from beginning to end. Cover the opening, middle and ending "
+    "with approximate timestamps for changes in scene and motion. In audio transcribe intelligible "
+    "speech in its original language with approximate timestamps and describe other sounds. "
+    "Explicitly identify silence or no motion. Report inaudible speech, missing audio, incomplete "
+    "coverage and ambiguous details in uncertainty. Do not invent missing words."
+)
+
+
 def identity(record):
     kind = "mp4" if record.duration_ms else "jpeg768"
-    revision = sha256(INSTRUCTION.encode()).hexdigest()
+    revision = sha256((INSTRUCTION + (VIDEO_INSTRUCTION if record.duration_ms else "")).encode()).hexdigest()
     config = f"kie:{MODEL}:{kind}:structured-v1:{revision}"
     return config, uuid5(NAMESPACE_URL, f"{record.owner_id}/{record.sha256}/{config}")
 
@@ -43,6 +52,8 @@ def validate(data, clip):
                 or (not clip and key in ("motion", "audio") and value.strip())):
             raise ValueError("Invalid analysis field.")
         value.encode("utf-8")
+    if clip and (not data["audio"].strip() or not data["motion"].strip()):
+        raise ValueError("Incomplete video analysis.")
     if not data["scene"].strip():
         raise ValueError("Missing scene.")
     return {key: value.strip() for key, value in data.items()}

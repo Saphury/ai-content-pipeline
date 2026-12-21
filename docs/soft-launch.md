@@ -1,0 +1,18 @@
+# Operational soft launch — development readiness
+
+Status: not enabled. Use the same private repository, Railway project, PostgreSQL and private R2 bucket for both releases. Preserve A5 rollback until the new release passes verification. No live changes are authorized by this document.
+
+## Audit and dependencies
+
+- Development passed 244 tests and a disposable PostgreSQL 17 restart and restore after the caption migrations. The drill verified historical synthetic media and approval history, not recovery of a populated production caption library. Rehearse on the Railway database major version with isolated data, compare migration history and verify existing records. Back up before changing schema. Prefer a compatible previous build with additive tables retained. Never reverse a data migration blindly.
+- Generation dispatch and export workers explicitly require local storage. Generation, review, processing, sourcing and publishing have production guards. Do not simply remove them. Replace development-only credential sources and local assumptions behind separate default-off server controls. Test that disabled routes, handlers and workers cannot submit external jobs. Keep drafts and publishing disabled for the first release.
+- The container includes FFmpeg and tzdata. Confirm FFprobe, H.264, AAC and VP9 functionality in the actual image. Long inline requests can approach the web timeout. Measure memory and latency before enablement. Reuse PostgreSQL jobs, avoid relying on the development process or a desktop.
+- [Railway rates](https://docs.railway.com/pricing) imply an incremental $3.50/month for two workers averaging a combined 0.25 GB and 0.05 vCPU, or $7 at 0.50 GB and 0.10 vCPU. Examples only. Add existing usage, storage and egress before applying included plan usage. Measure workload and alert below the stop threshold. Seek approval if projected infrastructure exceeds $25. [Zernio pricing](https://docs.zernio.com/pricing/social) confirms two free connections and $6 each for accounts 3–10. Verify actual workspace terms before connection.
+- At review the development ledger had 15 settled Kie entries ($0.852550) and 28 settled Apify entries ($0.384200 including failed runs). No outstanding reservations. These are application records, not invoice verification. Spending settings default to zero. Do not enable tests without explicit approval, scoped limits and available credits.
+
+## Operational acceptance
+
+1. Rotate the exposed database credential under an approved maintenance plan. Verify dependent services, denial of the retired credential, restricted provider secrets, owner login and anonymous denial. Establish independent encrypted backup retention and verify a fresh isolated restore before real assets.
+2. With approved synthetic fixtures validate references, media, ordered collections, outputs and derivatives in private R2. Compare bytes and access, signed link expiry, video seeking, mobile playback and revocation. Restart workers during safe read and export operations. Ensure unknown submissions stay paused until reconciled.
+3. Verify one owner-approved photo and one short video through generation, review and download, plus a direct carousel in chosen order. Compare cost estimates to settled charges. Confirm edits and retries do not duplicate paid work. Confirm publishing is inaccessible. Release manually only with owner approval.
+4. In a later release validate Instagram, TikTok and Facebook per destination through observed outcomes, including draft and manual fallbacks. Require specific live approval. Repeat regression, recovery and cost reconciliation before operational acceptance.

@@ -389,3 +389,37 @@ class ExplicitAnalysis(TransactionTestCase):
         self.assertEqual(json.loads(self.send.call_args.args[0].data)["contents"][0]["parts"][1]
                          ["inline_data"]["mime_type"], "video/mp4")
         self.send.assert_called_once()
+
+    def test_full_speech_source_transport(self):
+        from base64 import b64decode
+        import json
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from scripts.speech_fixture import speech_clip
+        from media_assets.analysis_request import supported
+        from media_assets.storage import private_store
+        from media_assets.structured import validate
+        clip = speech_clip()
+        self.assertTrue(25_000_000 <= len(clip) <= 25*1024*1024)
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=SimpleUploadedFile("speech.mp4", clip, "video/mp4")))
+        source = Source.objects.get(original__duration_ms=15000)
+        path = f"/create/video/?model=1&source={source.pk}"
+        data = dict(action="analyze", candidates=1, source_role="guide", resolution="720P",
+                    aspect_ratio="9:16", duration=5, audio="On", ticket=self.client.get(path).context["analysis_ticket"])
+        facts = dict(scene="Three colors", motion="Moving patterns", audio="Finish at the lighthouse", uncertainty="")
+        event = {"candidates": [{"content": {"parts": [{"text": json.dumps(facts)}]}, "finishReason": "STOP"}]}
+        self.send.return_value = BytesIO(("data: " + json.dumps(event) +
+            '\ndata: {"usageMetadata":{"totalTokenCount":100},"credits_consumed":0.11}\ndata: [DONE]').encode())
+        self.assertContains(self.client.post(path, data), "New analysis")
+        parts = json.loads(self.send.call_args.args[0].data)["contents"][0]["parts"]
+        self.assertIn("15 seconds", parts[0]["text"])
+        self.assertEqual(b64decode(parts[1]["inline_data"]["data"]), clip)
+        self.assertEqual(private_store().read(source.original.object_key), clip)
+        self.client.post(path, dict(data, instructions="Change the colors"))
+        self.send.assert_called_once()
+        self.assertEqual(SpendEntry.objects.count(), 1)
+        self.assertFalse(SourceUse.objects.exists())
+        with self.assertRaises(ValueError):
+            validate(dict(facts, audio=""), True)
+        source.original.duration_ms = 20001
+        self.assertFalse(supported(source.original))

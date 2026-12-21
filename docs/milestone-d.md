@@ -246,3 +246,17 @@ Final rerun passed 210 tests on fresh PostgreSQL, including the optional Chromiu
 ## Accepted
 
 The owner formally accepted Milestone D after the 210-test checkpoint and authorized E. Carry forward the listed limitations. Production decisions remain deferred until the owner returns.
+
+## Operational revision v1.9 — full clip validation
+
+This supersedes the six-second, 1 MiB development gate. The local request builder accepts validated source MP4 files through 20 seconds and 25 MiB (26,214,400 bytes). These are application bounds. The [Kie Gemini 3.8 Flash contract](https://docs.kie.ai/market/gemini/gemini-3-8-flash.md) describes inline base64 and up to ten files. It does not establish a video byte or duration ceiling. Do not substitute another provider's limit. A 25 MiB original becomes roughly 33.3 MiB before JSON overhead. Verify worker memory and timeouts before production.
+
+The full original goes to the endpoint with its existing audio. No temporary transcode, trimming, silent fallback or paid retry. The source duration is independent of the requested generated duration. Video instructions request opening, middle, ending, timed speech, ambient sound and explicit uncertainty. Blank motion or audio fields are rejected. Text alone cannot establish complete comprehension. The revised video configuration has its own cache identity. Still image cache keys stay unchanged. Check the ledger before repeating any prior work. Local first-frame suggestions are not Gemini analysis.
+
+### Live validation plan — approval required
+
+1. First use one synthetic speech fixture. Compare the transcript against “Start at the harbor”, “Cross the bridge” and “Finish at the lighthouse” at about 0, 6 and 12 seconds. Verify red, green and blue boxes moving between locations, underlying animated patterns and uncertainty. Record request bytes, duration, provider response, billed usage and cache reuse. A successful test establishes a lower bound only. Do not resend unknown or failed requests. Obtain separate approval for any additional limit probe. If necessary, evaluate a private temporary copy with complete duration, verified audio, playback, detail and cleanup before any paid fallback.
+2. With an approved active profile and owner-selected media, verify reference versions and checksums, two references where supported, editable source-specific prompt and estimated cost. Start with one 1K image and one short Wan clip only after specific approval. Compare face, clothing, framing, temporal consistency, motion direction, speech and audio against intent. Review manually. Check candidate preview, approval, export, private download, unchanged originals and actual expenditure against reservations. No automated scoring.
+3. No sensitive or valuable media before credential rotation and independent recovery. Keep paid tests behind explicit approval and existing spend safeguards. Do not use inactive synthetic profiles for identity acceptance.
+
+Passed 244 offline checks with PostgreSQL and isolated Chromium. A synthetic 1280 × 720, 15-second AAC speech source measured 25,539,624 bytes. The mocked Gemini transport decoded to the complete original bytes. Verification included original preservation, repeated request suppression, and incomplete analysis rejection. This does not validate the provider response or quality. The standalone fixture generator uses FFmpeg with libflite in the development environment only.

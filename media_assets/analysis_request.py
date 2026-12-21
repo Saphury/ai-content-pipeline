@@ -17,6 +17,7 @@ from . import structured
 from .gemini_trial import ENDPOINT
 from .models import SpendEntry, SourceAnalysis
 from .spending import check_budget, SpendBlocked
+from .storage import MAX_VIDEO_BYTES
 from .uploads import ready_images, fetch_image
 
 HOLD = Decimal("0.01")
@@ -29,7 +30,7 @@ def available():
 
 def supported(record):
     return not record.duration_ms or (record.content_type == "video/mp4"
-                                     and record.duration_ms <= 6000 and record.size_bytes <= 1048576)
+                                     and 0 < record.duration_ms <= 20000 and 0 < record.size_bytes <= MAX_VIDEO_BYTES)
 
 
 def offer(record):
@@ -48,7 +49,7 @@ def payload(owner, record):
     _, data = fetch_image(owner, record.pk, source=True)
     if record.duration_ms:
         mime = "video/mp4"
-        suffix = " This is a video."
+        suffix = structured.VIDEO_INSTRUCTION + f" Source duration {record.duration_ms / 1000:g} seconds."
     else:
         mime = "image/jpeg"
         suffix = " This is a still. Leave motion and audio empty."
@@ -59,7 +60,7 @@ def payload(owner, record):
             buffer = BytesIO()
             preview.save(buffer, "JPEG")
             data = buffer.getvalue()
-    if not 0 < len(data) <= 1048576:
+    if not supported(record) or not 0 < len(data) <= (MAX_VIDEO_BYTES if record.duration_ms else 1048576):
         raise ValueError("Unsupported input.")
     parts = [{"text": structured.INSTRUCTION + suffix},
              {"inline_data": {"mime_type": mime, "data": b64encode(data).decode("ascii")}}]

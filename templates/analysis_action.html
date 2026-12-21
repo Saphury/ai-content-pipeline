@@ -3,10 +3,10 @@
 {% elif analysis_blocked %}
   <p role="status">Analysis already requested. Repeat submissions are blocked. Manual prompting remains available.</p>
 {% elif analysis_unsupported %}
-  <p>Development analysis supports images and MP4 files up to six seconds and 1 MiB.</p>
+  <p>Local analysis requests accept MP4 files up to 20 seconds and 25 MiB. Longer clips require manual prompting. No video is trimmed.</p>
 {% elif analysis_ticket %}
   <input type="hidden" name="ticket" value="{{ analysis_ticket }}">
-  <p>Send only {% if source.original.duration_ms %}the original MP4 including audio{% else %}a resized image{% endif %} to Gemini through Kie.ai. We reserve $0.01. The actual charge can vary. Timing and sound descriptions may be incomplete.</p>
+  <p>Send only {% if source.original.duration_ms %}the complete original MP4 including any audio (provider limits unverified){% else %}a resized image{% endif %} to Gemini through Kie.ai. We reserve $0.01. The actual charge can vary. Timing and sound descriptions may be incomplete.</p>
   <button type="submit" class="signout" name="action" value="analyze" formnovalidate formaction="#helper">Analyze with Gemini · Paid</button>
 {% endif %}
 {% if analysis_bill %}
