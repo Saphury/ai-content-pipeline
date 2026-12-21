@@ -155,3 +155,63 @@ class CandidateHistory(TestCase):
         self.assertContains(self.client.get(url + "?approved=1"), "Final prompt", count=1)
         self.assertEqual(SpendEntry.objects.count(), 2)
         self.assertFalse(SourceUse.objects.exists())
+
+    def test_carousel_navigation_is_read_only(self):
+        self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
+            image=image(picture(size=(50, 48)))))
+        source = self.job.source
+        slide = Source.objects.exclude(pk=source.pk).get()
+        slide.cover, slide.position = source, 2
+        slide.save()
+        source.collection_size = 2
+        source.save()
+        url = f"/create/image/?model=1&source={slide.pk}"
+        page = self.client.get(url)
+        self.assertContains(page, "2 saved for this model")
+        self.assertContains(page, f"/create/image/?model=1&amp;source={source.pk}")
+        self.assertContains(page, "Current slide")
+        self.assertNotContains(self.client.get(url.replace("model=1", "model=3")), "2 saved")
+        source.route = "review"
+        source.save()
+        self.assertContains(self.client.get(url), "Incomplete carousel")
+        self.assertFalse(SourceUse.objects.exists())
+        self.assertEqual(SpendEntry.objects.count(), 2)
+
+    def test_variant_requires_matching_origin_and_never_submits(self):
+        job = self.job
+        job.snapshot.update(sha256=job.source.original.sha256,
+                            references=[dict(id=999, version=1, sha256="a"*64)])
+        job.snapshot["inputs"].update(resolution="4K", aspect_ratio="9:16", output_format="PNG")
+        job.save()
+        url = f"/create/image/?model=1&source={job.source_id}&variant={self.rows[0].pk}"
+        page = self.client.get(url)
+        self.assertContains(page, "Some original master references changed")
+        self.assertEqual(page.context["selected"], [])
+        self.assertEqual(page.context["form"]["candidates"].value(), 1)
+        self.assertEqual(page.context["form"]["resolution"].value(), "4K")
+        self.assertEqual(page.context["form"]["prompt"].value(), "example")
+        self.assertNotIn("live_ticket", page.context)
+        self.assertEqual(self.client.get(url.replace("model=1", "model=3")).status_code, 404)
+        self.assertEqual(self.client.get(url.replace("/image/", "/video/")).status_code, 404)
+        self.assertEqual(self.client.get(url+"invalid").status_code, 404)
+        self.assertEqual(GenerationJob.objects.count(), 1)
+        self.assertEqual(SpendEntry.objects.count(), 2)
+        self.assertFalse(SourceUse.objects.exists())
+
+    def test_variant_ticket_and_duplicate_protection(self):
+        self.job.snapshot.update(sha256=self.job.source.original.sha256, references=[])
+        self.job.save()
+        url = f"/create/image/?model=1&source={self.job.source_id}"
+        first, second = [url+f"&variant={row.pk}" for row in self.rows]
+        params = dict(candidates=1, aspect_ratio="9:16", resolution="1K", source_role="reference",
+                      output_format="PNG", prompt="New setting")
+        with self.settings(KIE_GENERATION_ENABLED=True, DAILY_SPEND_USD="5", MONTHLY_SPEND_USD="5",
+                           KIE_DAILY_USD="5", KIE_MONTHLY_USD="5"):
+            token = self.client.post(first, params).context["live_ticket"]
+            paid = dict(params, action="generate", live_ticket=token)
+            self.assertEqual(self.client.post(second, paid).status_code, 400)
+            self.assertContains(self.client.post(first, paid), "Generation queued")
+            paid["live_ticket"] = self.client.post(url, params).context["live_ticket"]
+            self.assertContains(self.client.post(url, paid), "Already submitted")
+        self.assertEqual(GenerationJob.objects.exclude(pk=self.job.pk).get().parent_output, self.rows[0])
+        self.assertEqual(SpendEntry.objects.count(), 3)

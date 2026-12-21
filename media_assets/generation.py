@@ -4,10 +4,11 @@ from . import analysis_request, job_queue, dispatch
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.signing import BadSignature
 import subprocess
+from uuid import UUID
 
 from django import forms
 from django.conf import settings
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
@@ -18,6 +19,7 @@ from profiles.models import Pose, Profile, ReferenceVersion
 from .assistance import observations, suggest
 from .storage import StorageError
 from .models import Source, GenerationJob
+from .outputs import visible_outputs
 from .output_options import Composition
 
 
@@ -65,9 +67,46 @@ def workspace(request, video=False):
         labels = dict(Pose.choices)
         refs = [(str(r.pk), labels.get(r.pose, r.pose.removeprefix("extra:")), r) for r in latest]
         form = Composition(request.POST if reviewing else None, video=video, source=source, refs=refs)
+        original = None
+        if "variant" in request.GET:
+            try:
+                pk = UUID(request.GET["variant"])
+            except ValueError:
+                raise Http404
+            original = visible_outputs(request.user).filter(
+                pk=pk, generation__dry_run=False, generation__profile=model,
+                generation__source=source, generation__snapshot__engine=ctx["engine"],
+            ).first()
+            if not original or original.generation.snapshot.get("sha256") != source.original.sha256:
+                raise Http404
+            snapshot = original.generation.snapshot
+            form.initial.update({key: value for key, value in snapshot["inputs"].items()
+                                 if key in form.fields})
+            current = {(ref.pk, ref.version, ref.original.sha256) for _, _, ref in refs}
+            retained = [str(r["id"]) for r in snapshot["references"]
+                        if (r["id"], r["version"], r["sha256"]) in current]
+            form.initial.update(prompt=original.prompt, references=retained, candidates=1)
+            ctx.update(variant=True, missing_refs=len(retained) != len(snapshot["references"]))
         selected = form["references"].value() or []
         ctx.update(model=model, source=source, refs=refs, selected=selected, form=form,
                    used=(source.cover or source).uses.filter(workflow_id__isnull=False).exists())
+        if source.cover_id or source.children:
+            root = source.cover or source
+            slides = list(Source.objects.filter(
+                Q(pk=root.pk) | Q(cover_id=root.pk), original__owner=request.user,
+                original__state="ready", route=Source.Route.GENERATE,
+            ).select_related("original").order_by("position"))
+            if (len(slides) == root.collection_size and
+                    [s.position for s in slides] == list(range(1, root.collection_size + 1))):
+                from .review import candidates
+                saved = dict(candidates(request.user).filter(
+                    generation__source__in=slides, generation__profile=model
+                ).values_list("generation__source_id").annotate(count=Count("pk")).order_by())
+                for slide in slides:
+                    slide.results = saved.get(slide.pk, 0)
+                ctx["slides"] = slides
+            else:
+                ctx["incomplete_carousel"] = True
         paid = reviewing and request.POST.get("action") == "analyze"
         assisting = paid or (reviewing and request.POST.get("action") == "assist")
         if assisting:
@@ -91,7 +130,7 @@ def workspace(request, video=False):
                 if request.POST.get("action") == "generate":
                     try:
                         ctx["live_job"], ctx["created"] = dispatch.reserve(
-                            source, model, snapshot, request.POST.get("live_ticket", ""))
+                            source, model, snapshot, request.POST.get("live_ticket", ""), parent=original)
                     except BudgetExceeded as exc:
                         scope = "Kie.ai" if exc.provider else "application"
                         form.add_error(None, f"The {exc.period} {scope} limit would be exceeded. "
@@ -109,7 +148,7 @@ def workspace(request, video=False):
                         status = 400
                 else:
                     if dispatch.enabled():
-                        ctx["live_ticket"] = dispatch.signer().sign(dispatch.identity(snapshot))
+                        ctx["live_ticket"] = dispatch.signer(original).sign(dispatch.identity(snapshot))
                     ctx.update(review=form.cleaned_data, estimate=form.estimate(), chosen=chosen,
                                review_ticket=job_queue.ticket(snapshot))
         elif reviewing:
@@ -117,14 +156,18 @@ def workspace(request, video=False):
         ctx.update(analysis_request.offer(source.original))
     elif inputs.is_bound:
         status = 400
-    ctx["recent_jobs"] = GenerationJob.objects.filter(
+    jobs = GenerationJob.objects.all()
+    outputs = visible_outputs(request.user)
+    if "model" in ctx:
+        jobs = jobs.filter(profile=model, source=source)
+        outputs = outputs.filter(generation__profile=model, generation__source=source)
+    ctx["recent_jobs"] = jobs.filter(
         source__original__owner=request.user, dry_run=True, snapshot__engine=ctx["engine"]
     ).order_by("-created_at")[:5]
-    ctx["live_jobs"] = GenerationJob.objects.filter(
+    ctx["live_jobs"] = jobs.filter(
         source__original__owner=request.user, dry_run=False, snapshot__engine=ctx["engine"]
     ).annotate(saved=Count("generationoutput")).order_by("-created_at")[:10]
-    from .outputs import visible_outputs
-    ctx["outputs"] = visible_outputs(request.user).filter(
+    ctx["outputs"] = outputs.filter(
         content_type__in=["video/mp4"] if video else ["image/png", "image/jpeg"]
     ).order_by("-spend__created_at")[:5]
     return render(request, "generation.html", ctx, status=status)

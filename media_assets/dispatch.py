@@ -32,8 +32,10 @@ def enabled():
             and isinstance(private_store(), R2Store if settings.PRODUCTION else LocalStore))
 
 
-def signer():
-    return signing.TimestampSigner(salt="owner-generation-live")
+def signer(parent=None):
+    # Bind review to its origin without giving an unchanged job a new paid identity.
+    suffix = f":{parent.pk}" if parent is not None else ""
+    return signing.TimestampSigner(salt="owner-generation-live" + suffix)
 
 
 def identity(snapshot):
@@ -41,12 +43,12 @@ def identity(snapshot):
 
 
 @transaction.atomic
-def reserve(source, model, snapshot, token):
+def reserve(source, model, snapshot, token, parent=None):
     digest = identity(snapshot)
-    if not enabled() or signer().unsign(token, max_age=900) != digest:
+    if not enabled() or signer(parent).unsign(token, max_age=900) != digest:
         raise signing.BadSignature
     job, created = GenerationJob.objects.get_or_create(
-        fingerprint=digest, defaults=dict(source=source, profile=model, snapshot=snapshot, dry_run=False))
+        fingerprint=digest, defaults=dict(source=source, profile=model, snapshot=snapshot, dry_run=False, parent_output=parent))
     if created:
         plan = candidate_plan(job)
         unit = Decimal(snapshot["estimate_usd"]) / len(plan)

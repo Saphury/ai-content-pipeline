@@ -25,6 +25,9 @@
         <p>Master references · {% for ref in job.snapshot.references %}#{{ ref.id }} v{{ ref.version }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</p>
       </details>
       <a href="/create/history/?job={{ job.pk }}#job-{{ job.pk }}">Review job →</a>
+      {% if job.profile.active and job.source.route == "generate" and job.source.original.state == "ready" %}
+      <p><a href="/create/{% if output.duration_ms %}video{% else %}image{% endif %}/?model={{ job.profile_id }}&amp;source={{ source_id }}&amp;variant={{ output.pk }}">Edit as a new version →</a></p>
+      {% endif %}
     </article>
     {% endwith %}
   {% empty %}<p>No approved versions for this source.</p>{% endfor %}

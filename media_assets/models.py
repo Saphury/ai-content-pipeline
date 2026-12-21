@@ -160,6 +160,8 @@ class GenerationJob(models.Model):
     profile = models.ForeignKey("profiles.Profile", on_delete=models.PROTECT)
     fingerprint = models.CharField(max_length=64, unique=True)
     snapshot = models.JSONField()
+    parent_output = models.ForeignKey("GenerationOutput", null=True, on_delete=models.PROTECT,
+                                      related_name="variations")
     dry_run = models.BooleanField(default=True)
     status = models.CharField(max_length=16, default="queued")
     created_at = models.DateTimeField(auto_now_add=True)

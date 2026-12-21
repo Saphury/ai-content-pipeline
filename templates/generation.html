@@ -33,7 +33,7 @@
 {% endif %}
 {% if outputs %}
 <section class="services editor">
-  <h2>Recent outputs</h2>
+  <h2>Recent outputs{% if model %} for this model and source{% endif %}</h2>
   {% for output in outputs %}
   <details data-output="{{ output.pk }}">
     <summary>{% if not output.generation_id %}Development trial{% else %}{{ output.generation.snapshot.model_code }} · Source #{{ output.generation.source_id }}{% endif %} · {{ output.spend.created_at }} · {{ output.width }} × {{ output.height }}{% if output.spend.actual != None %} · USD {{ output.spend.actual|floatformat:2 }}{% endif %}</summary>
@@ -59,11 +59,34 @@
 </form>
 {% else %}
 <form class="compose" method="post" action="#review" autocomplete="off">{% csrf_token %}
+{% if variant %}
+<section class="services editor">
+  <h2>New version</h2>
+  <p>Starting from the previous prompt and settings with one candidate. Edit the prompt and review the new estimate before generating. The original stays unchanged.</p>
+  {% if missing_refs %}<p role="alert">Some original master references changed. Only unchanged versions remain selected. Review the current images before continuing.</p>{% endif %}
+</section>
+{% endif %}
 <div class="preferences">
 <section class="services editor">
   <h2>Source #{{ source.pk }}</h2>
   <p>{{ source.original.filename }} · {% if used %}Previously used{% else %}Unused{% endif %}</p>
   {% if source.cover_id or source.children %}<p>Carousel slide {{ source.position }}</p>{% endif %}
+  {% if slides %}
+  <details>
+    <summary>Carousel · {{ slides|length }} slides</summary>
+    <p>Open a slide in a new tab with {{ model.name }}. Each slide has its own prompt and cost review. Opening a slide is free.</p>
+    <ol>
+      {% for slide in slides %}
+      <li>
+        {% if slide.pk == source.pk %}<strong>Current slide</strong>
+        {% else %}<a target="_blank" rel="noopener" href="/create/{% if video or slide.original.duration_ms %}video{% else %}image{% endif %}/?model={{ model.pk }}&amp;source={{ slide.pk }}">Open slide {{ slide.position }} ↗</a>{% endif %}
+        · {% if slide.original.duration_ms %}Video{% else %}Image{% endif %}
+        {% if slide.results %} · {{ slide.results }} saved for this model · <a href="{% url 'variants' slide.pk %}" target="_blank" rel="noopener">Compare versions ↗</a>{% else %} · No results for this model{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% elif incomplete_carousel %}<p>Incomplete carousel. Check the original collection before switching slides.</p>{% endif %}
   {% if source.original.duration_ms %}
   <video class="compose-source" controls playsinline preload="metadata" src="{% url 'source_preview' source.original_id %}"></video>
   {% else %}

@@ -114,7 +114,7 @@ def variants(request, source_id):
     rows = candidates(request.user).filter(generation__source_id=source_id)
     latest = CandidateReview.objects.filter(output=OuterRef("pk")).values("decision")[:1]
     rows = rows.annotate(current=Coalesce(Subquery(latest), Value("pending"))).select_related(
-        "generation__profile", "spend").order_by("-created_at", "pk")
+        "generation__profile", "generation__source__original", "spend").order_by("-created_at", "pk")
     if not rows.exists():
         raise Http404
     approved = request.GET.get("approved") == "1"
