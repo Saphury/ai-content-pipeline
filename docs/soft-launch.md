@@ -45,3 +45,6 @@ Manual uploads remain available without Apify. Set APIFY_ENABLED=1 on the web se
 - No Railway changes or production backup yet. Actual credential rotation, live private storage, worker restart, real provider runs with master references, phone checks and release authorization remain outstanding. Do not clear development samples until the owner confirms download.
 
 - Final regression passed 250 tests including Chromium generation and export through a simulated R2 client with mocked provider responses. Production draft composition returned 404. No live R2 or generation claim follows from this simulation.
+
+### Master reference intake
+Development verified six categories each for M01 and M03 by comparing private reads to original PNG bytes. Master reference uploads allow 10 MiB to accommodate the approved originals. Other upload limits are unchanged. 36 targeted media and reference tests passed. Live R2 and generation remain pending.

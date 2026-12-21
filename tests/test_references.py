@@ -26,6 +26,13 @@ class References(TestCase):
             "pose": pose, "previous": previous, "image": image(data),
         })
 
+    def test_reference_upload_limit(self):
+        from media_assets.storage import MAX_BYTES, MAX_REFERENCE_BYTES
+        with patch("profiles.views.upload_image", side_effect=StorageError):
+            self.assertEqual(self.send(data=b"x" * (MAX_BYTES + 1)).status_code, 503)
+        self.assertEqual(self.send(data=b"x" * (MAX_REFERENCE_BYTES + 1)).status_code, 400)
+        self.assertEqual(self.send(data=b"x" * (MAX_REFERENCE_BYTES + 65536)).status_code, 413)
+
     def test_all_six_and_separation(self):
         for i, pose in enumerate(Pose.values):
             self.assertEqual(self.send(pose, data=picture(size=(20+i, 20))).status_code, 302)
@@ -64,7 +71,7 @@ class References(TestCase):
         self.assertEqual(self.send("invalid").status_code, 400)
         self.assertEqual(self.send(data=b"invalid").status_code, 400)
         self.assertEqual(self.client.post(self.url, {"pose":"face", "image":[image(),image()]}).status_code, 400)
-        self.assertEqual(self.send(data=b"x"*5400000).status_code, 413)
+        self.assertEqual(self.send(data=b"x"*10600000).status_code, 413)
         Profile.objects.filter(pk=1).update(active=False)
         self.assertEqual(self.send().status_code, 400)
         self.assertNotContains(self.client.get(self.url), "Save reference")

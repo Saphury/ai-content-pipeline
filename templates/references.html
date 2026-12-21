@@ -8,7 +8,7 @@
   <p>{{ count }} of 6 saved · {{ extras }} additional · {% if profile.active %}Private to owner{% else %}Inactive · View only{% endif %}</p>
 </section>
 {% if profile.active %}
-<p class="ref-guide">{% if not production %}Use sample images for development. {% endif %}Choose one PNG or JPEG per category, up to 5 MiB, 12 megapixels and 6,000 pixels per side. Replacing an image keeps the previous version.</p>
+<p class="ref-guide">{% if not production %}Use sample images for development. {% endif %}Choose one PNG or JPEG per category, up to 10 MiB, 12 megapixels and 6,000 pixels per side. Replacing an image keeps the previous version.</p>
 {% endif %}
 {% if error %}<p class="ref-error" role="alert">{{ error }}</p>{% endif %}
 {% if profile.active %}

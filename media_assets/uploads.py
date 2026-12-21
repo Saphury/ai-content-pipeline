@@ -62,7 +62,7 @@ def cleanup_pending():
 
 def upload_image(owner, upload, *, attach_record=None):
     require_owner(owner)
-    data, name, mime, width, height = inspect_upload(upload)
+    data, name, mime, width, height = inspect_upload(upload, reference=attach_record is not None)
     return save_original(owner, data, name, mime, width, height, attach_record=attach_record)
 
 

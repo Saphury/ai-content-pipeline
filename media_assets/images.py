@@ -6,7 +6,7 @@ import warnings
 
 from PIL import Image, ImageOps
 
-from .storage import MAX_BYTES
+from .storage import MAX_BYTES, MAX_REFERENCE_BYTES
 
 FORMATS = {"JPEG": ("image/jpeg", {".jpg", ".jpeg"}), "PNG": ("image/png", {".png"})}
 
@@ -15,11 +15,12 @@ class InvalidImage(Exception):
     pass
 
 
-def inspect_upload(upload, *, source=False):
+def inspect_upload(upload, *, source=False, reference=False):
     megapixels = 24 if source else 12
-    if not upload or not 0 < upload.size <= MAX_BYTES:
-        raise InvalidImage("Choose one non-empty image up to 5 MiB.")
-    data = upload.read(MAX_BYTES + 1)
+    limit = MAX_REFERENCE_BYTES if reference else MAX_BYTES
+    if not upload or not 0 < upload.size <= limit:
+        raise InvalidImage(f"Choose one non-empty image up to {limit // (1024 * 1024)} MiB.")
+    data = upload.read(limit + 1)
     if len(data) != upload.size:
         raise InvalidImage("The upload was incomplete. Choose the file again.")
     name = Path(upload.name)
