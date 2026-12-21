@@ -1,6 +1,6 @@
 from media_assets.analytics import activity
 from publishing.captions import captions
-from publishing.views import compose, drafts
+from publishing.views import calendar, compose, drafts
 from media_assets.export_views import prepare_export, download_export, download_collection
 from media_assets.review import history, variants
 from media_assets.outputs import preview as output_preview
@@ -27,6 +27,7 @@ urlpatterns = [
     path("drafts/captions/", captions, name="captions"),
     path("drafts/captions/<int:pk>/", captions, name="edit_caption"),
     path("drafts/", drafts, name="drafts"),
+    path("drafts/calendar/", calendar, name="draft_calendar"),
     path("drafts/new/<uuid:pk>/", compose, name="compose"),
     path("create/output/<uuid:pk>/", output_preview, name="output_preview"),
     path("library/", history, {"unified": True, "library": True}, name="library"),

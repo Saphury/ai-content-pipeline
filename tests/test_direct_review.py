@@ -281,3 +281,31 @@ class DirectReviewTests(TestCase):
             self.assertEqual(self.client.get("/create/image/").status_code, 200)
             self.assertEqual(self.client.get("/drafts/").status_code, 404)
             self.test_worker_delivery_and_revocation()
+
+    def test_local_calendar(self):
+        from datetime import datetime, UTC
+        from media_assets.export_worker import run_next
+        from publishing.models import Draft
+
+        self.queue()
+        batch = run_next()
+        url = "/drafts/calendar/?day=2026-03-08"
+        for i, instant in enumerate([None, "2026-03-09T03:59", "2026-03-09T03:59", "2026-03-09T04:00"]):
+            Draft.objects.create(owner=self.owner, profile=self.root.profile, batch=batch,
+                kind="carousel", disclosure=False, caption=f"test-{i}", fingerprint=str(i)*64,
+                proposed_at=datetime.fromisoformat(instant).replace(tzinfo=UTC) if instant else None)
+        page = self.client.get(url)
+        self.assertContains(page, "11:59 PM EDT", count=2)
+        self.assertContains(page, "same proposed time", count=2)
+        self.assertContains(page, "1 undated draft")
+        self.assertNotContains(page, "test-3")
+        self.assertNotContains(self.client.get(url+"&model=3"), "test-1")
+        self.assertContains(self.client.get("/drafts/calendar/?day=2026-03-09"), "test-3")
+        self.assertEqual(Client().get(url).status_code, 302)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        self.assertEqual(self.client.get("/drafts/calendar/?day=invalid").status_code, 404)
+        with self.settings(PRODUCTION=True):
+            self.assertEqual(self.client.get(url).status_code, 404)
+        self.submit(self.ticket(), "pending")
+        self.assertContains(self.client.get(url), "Media unavailable", count=2)
+        self.assertFalse(SpendEntry.objects.exists())

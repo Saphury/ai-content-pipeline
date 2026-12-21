@@ -1,0 +1,35 @@
+{% extends "index.html" %}
+{% block title %}Draft calendar{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/drafts/">← Local drafts</a><a href="/library/">Approved library</a></nav>
+<section class="reference-heading">
+<h1>Week of {{ start|date:"M j, Y" }}</h1>
+<p>Proposed Instagram times in Eastern time. Nothing is scheduled or published.</p>
+<p>{{ undated }} undated draft{{ undated|pluralize }} outside the calendar.</p>
+</section>
+<form method="get" class="services editor review-filter">
+  <label>Week containing<input type="date" name="day" required value="{{ start|date:'Y-m-d' }}"></label>
+  <label>Model<select name="model"><option value="">All models</option>
+    {% for pk, name in profiles %}<option value="{{ pk }}" {% if model == pk|stringformat:"s" %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select></label>
+  <button class="signout">Show week</button>
+</form>
+<nav class="profile-nav">
+<a href="?day={{ previous|date:'Y-m-d' }}&amp;model={{ model }}">Previous week</a>
+<a href="?model={{ model }}">This week</a>
+<a href="?day={{ following|date:'Y-m-d' }}&amp;model={{ model }}">Next week</a>
+</nav>
+{% for day, drafts in days.items %}
+<section class="services editor">
+  <h2>{{ day|date:"l, M j" }}{% if day == today %} · Today{% endif %}</h2>
+  {% for draft in drafts %}
+  <article>
+    <p><strong>{{ draft.proposed_at|date:"g:i A T" }} · {{ draft.profile.name }}</strong> · {{ draft.label }}</p>
+    {% if draft.conflict %}<p>Another draft for this model has the same proposed time.</p>{% endif %}
+    <p>{{ draft.caption|truncatechars:120 }}</p>
+    {% if draft.available %}<a href="{% url 'compose' draft.batch_id %}">View media</a>{% else %}Media unavailable or approval changed.{% endif %}
+  </article>
+  {% empty %}<p>No proposed posts.</p>{% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

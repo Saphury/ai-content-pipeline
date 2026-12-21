@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from hashlib import sha256
 
 from django import forms
@@ -118,3 +118,51 @@ def drafts(request):
         except Http404:
             row.available = False
     return render(request, "drafts.html", dict(page=page))
+
+
+@never_cache
+@require_GET
+def calendar(request):
+    """Read-only weekly preview of proposed times, never a dispatch queue."""
+    if settings.PRODUCTION or not request.user.is_owner:
+        raise Http404
+    today = timezone.localdate()
+    try:
+        chosen = date.fromisoformat(request.GET.get("day", today.isoformat()))
+        if not 2 <= chosen.year <= 9998:
+            raise ValueError
+        start = chosen - timedelta(days=chosen.weekday())
+    except ValueError:
+        raise Http404
+    drafts = Draft.objects.filter(owner=request.user).select_related("profile")
+    profiles = drafts.order_by("profile_id").values_list("profile_id", "profile__name").distinct()
+    model = request.GET.get("model", "")
+    if model:
+        if not model.isascii() or not model.isdigit() or len(model) > 18:
+            raise Http404
+        drafts = drafts.filter(profile_id=int(model))
+    days = {start + timedelta(days=i): [] for i in range(7)}
+    first = timezone.make_aware(datetime.combine(start, time.min))
+    week = drafts.filter(proposed_at__gte=first, proposed_at__lt=first + timedelta(days=7))
+    available = {}
+    slots = {}
+    for row in week.order_by("proposed_at", "pk"):
+        if row.batch_id not in available:
+            try:
+                _, profile = approved_batch(request.user, row.batch_id)
+                available[row.batch_id] = profile.pk if profile.active else None
+            except Http404:
+                available[row.batch_id] = None
+        row.available = available[row.batch_id] == row.profile_id
+        row.label = FORMATS.get(row.kind)
+        row.conflict = False
+        if row.available:
+            slot = (row.profile_id, row.proposed_at)
+            if slot in slots:
+                row.conflict = slots[slot].conflict = True
+            slots[slot] = row
+        days[timezone.localdate(row.proposed_at)].append(row)
+    return render(request, "draft_calendar.html", dict(
+        days=days, today=today, profiles=profiles, model=model, start=start,
+        previous=start - timedelta(days=7), following=start + timedelta(days=7),
+        undated=drafts.filter(proposed_at=None).count()))
