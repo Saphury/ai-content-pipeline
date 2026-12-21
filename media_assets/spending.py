@@ -70,7 +70,9 @@ def reserve_search(job, feed, limit, *, download=False, dated=False):
             rate += 200 if feed == "reels" else 13
         estimate = Decimal(start + rate * limit) / 10000
     hold = max(estimate, Decimal({"tiktok": "0.50", "reels": "0.0073"}.get(feed, "0")))
-    check_budget(job, hold)
+    check_budget(job, hold, provider="Apify", limits=(
+        settings.APIFY_DAILY_USD or settings.DAILY_SPEND_USD,
+        settings.APIFY_MONTHLY_USD or settings.MONTHLY_SPEND_USD))
     return SpendEntry.objects.create(job=job, provider="Apify", endpoint=endpoint,
                                      estimate=estimate, reserved=hold)
 

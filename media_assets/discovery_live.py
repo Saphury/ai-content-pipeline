@@ -1,17 +1,15 @@
-"""Development account discovery UI. Only signed confirmations can start a run."""
+"""Account discovery UI. Only signed confirmations can start a run."""
 from datetime import UTC
-import os
-from pathlib import Path
 import subprocess
 from uuid import uuid4
 
-from django.conf import settings
 from django.core import signing
 from django.core.cache import cache
 from django.db import DatabaseError
 from django.shortcuts import redirect
 from django.utils import timezone
 
+from . import apify_access
 from .account_search import normalize, plan, results, submit
 from .direct import LinkForm, assets, download, staged
 from .images import InvalidImage
@@ -110,16 +108,13 @@ def selection(request, ctx, rows, platform):
 def account(request, ctx, d, start, end, rank):
     ctx["live"] = True
     try:
-        if settings.PRODUCTION or not os.environ.get("C5_TOKEN_FILE"):
+        if not (token := apify_access.credential()):
             raise SpendBlocked("Live discovery is off in this environment.")
         platform = d["platform"]
         args = (platform, d["account"], start, end, d["limit"])
         job, _, price = plan(*args)
         identity = [request.user.pk, str(job), str(price)]
         ctx.update(price=price, tiktok=platform == "tiktok", account=d["account"])
-        token = Path(os.environ["C5_TOKEN_FILE"]).read_text().strip()
-        if not token:
-            raise SpendBlocked("Missing development token.")
         if not SpendEntry.objects.filter(pk=job).exists():
             if request.POST.get("action") != "search":
                 ctx["confirm"] = signing.dumps(identity, salt="account")

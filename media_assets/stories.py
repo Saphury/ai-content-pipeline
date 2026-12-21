@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe, require_http_methods
 
+from . import apify_access
 from .highlights import live
 from .sample_results import sample_files
 from .sourcing import import_samples
@@ -43,12 +44,12 @@ class HighlightSearch(forms.Form):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def stories(request):
-    if settings.PRODUCTION:
+    if apify_access.disabled():
         raise Http404
     form = HighlightSearch(request.POST if request.method == "POST" else None)
     ctx = {"form": form, "current": request.GET.get("tab") == "current"}
     if form.is_valid():
-        if ctx["current"] or request.POST.get("mode") == "live":
+        if settings.PRODUCTION or ctx["current"] or request.POST.get("mode") == "live":
             ctx["account"] = form.cleaned_data["account"]
             return live(request, ctx) or render(request, "stories.html", ctx)
         key = request.POST.get("collection")

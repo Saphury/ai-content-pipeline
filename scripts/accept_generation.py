@@ -35,9 +35,19 @@ class GenerationAcceptance(LiveServerTestCase):
         )
 
     def test_compose_generate_and_review(self):
+        self.exercise(False)
+
+    def test_soft_launch_simulated_r2(self):
+        self.exercise(True)
+
+    def exercise(self, production):
         self.assertFalse(settings.PRODUCTION)
         root = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(self.settings(PRIVATE_MEDIA_ROOT=root))
+        if production:
+            from tests.r2_fixture import simulate_bucket
+            simulate_bucket(self)
+            self.enterContext(self.settings(PRODUCTION=True, SOFT_LAUNCH=True, PRIVATE_R2=()))
         Profile.objects.get_or_create(pk=1, defaults={"name": "Synthetic review"})
         self.client.force_login(User.objects.create_user("owner", is_owner=True))
         self.client.post("/sources/", dict(profile=1, route="generate", platform="manual",
@@ -85,13 +95,16 @@ class GenerationAcceptance(LiveServerTestCase):
                 self.assertEqual(response.status_code, 302)
                 batch = run_next()
                 self.assertEqual(batch.status, "ready", batch.reason)
-                from publishing.models import Draft
-                draft_url = f"/drafts/new/{batch.pk}/"
-                ticket = self.client.get(draft_url).context["ticket"]
-                kind = "reel" if batch.files[0]["mime"] == "video/mp4" else "photo"
-                response = self.client.post(draft_url, dict(ticket=ticket, kind=kind, disclosure="no"))
-                self.assertEqual(response.status_code, 302)
-                self.assertTrue(Draft.objects.get(batch=batch).disclosure)
+                if production:
+                    self.assertEqual(self.client.get(f"/drafts/new/{batch.pk}/").status_code, 404)
+                else:
+                    from publishing.models import Draft
+                    draft_url = f"/drafts/new/{batch.pk}/"
+                    ticket = self.client.get(draft_url).context["ticket"]
+                    kind = "reel" if batch.files[0]["mime"] == "video/mp4" else "photo"
+                    response = self.client.post(draft_url, dict(ticket=ticket, kind=kind, disclosure="no"))
+                    self.assertEqual(response.status_code, 302)
+                    self.assertTrue(Draft.objects.get(batch=batch).disclosure)
                 path = f"/exports/{batch.pk}/1/"
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)

@@ -1,15 +1,13 @@
-"""Opt-in development retrieval. Each platform post ID has one durable reservation."""
+"""Opt-in retrieval. Each platform post ID has one durable reservation."""
 from decimal import Decimal
-import os
-from pathlib import Path
 import re
 from uuid import NAMESPACE_URL, uuid5
 
-from django.conf import settings
 from django.core import signing
 from django.core.cache import cache
 from django.db import connection
 
+from . import apify_access
 from .apify_probe import _submit, payload, poll
 from .models import SpendEntry
 from .sourcing import RATES
@@ -22,8 +20,8 @@ def retrieve_link(request, url, context, *, allow_submit=True):
     match = tik or match
     feed = "tiktok" if tik else "instagram"
     video = bool(tik and tik[1] == "video")
-    path = os.environ.get("C5_TOKEN_FILE")
-    if settings.PRODUCTION or not match or not path:
+    token = apify_access.credential()
+    if not match or not token:
         context["problem"] = "No saved match. Live retrieval is off for this link. Use manual import."
         return
     job = uuid5(NAMESPACE_URL, f"pipeline/c5e/{feed}/" + match[2])
@@ -33,9 +31,6 @@ def retrieve_link(request, url, context, *, allow_submit=True):
         return item
     entry = SpendEntry.objects.filter(job=job).first()
     action = request.POST.get("action")
-    token = Path(path).read_text().strip()
-    if not token:
-        raise SpendBlocked("Development token missing.")
     if not entry:
         _, start, rate = RATES[feed]
         price = format(Decimal(start + rate + (13 if video else 0)) / 10000, ".4f")

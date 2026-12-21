@@ -1,11 +1,8 @@
 """Development-only, explicitly confirmed Highlight requests and private previews."""
-import os
 import re
 import subprocess
-from pathlib import Path
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
-from django.conf import settings
 from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -17,6 +14,7 @@ from django.shortcuts import redirect
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from . import apify_access
 from .apify_probe import _submit, api
 from .direct import download, instagram_media
 from .images import InvalidImage
@@ -130,7 +128,7 @@ def fetch(request, ctx, token, group=""):
             return
         if signing.loads(request.POST.get("quote", ""), salt="highlights", max_age=900) != identity:
             raise signing.BadSignature
-        if settings.PRODUCTION or not connection.get_autocommit():
+        if apify_access.disabled() or not connection.get_autocommit():
             raise SpendBlocked("A development budget reservation is required.")
         _submit(token, job, feed, body, False, limit=limit)
         entry = SpendEntry.objects.get(pk=job)
@@ -155,7 +153,7 @@ def preview_key(request, url, video=False, ttl=900):
 @never_cache
 @require_safe
 def video(request, key):
-    if settings.PRODUCTION:
+    if apify_access.disabled():
         raise Http404
     name = f"highlight-video:{request.user.pk}:{key}"
     link = cache.get(name)
@@ -213,8 +211,7 @@ def parse(rows, account, group, current=False):
 def live(request, ctx, *, direct_id=None):
     ctx["live"] = True
     try:
-        path = os.environ.get("C5_TOKEN_FILE")
-        if settings.PRODUCTION or not path or not (token := Path(path).read_text().strip()):
+        if not (token := apify_access.credential()):
             raise SpendBlocked("Live retrieval is unavailable. Try samples or manual import.")
         current = ctx.get("current", False)
         if current:

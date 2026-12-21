@@ -1,4 +1,4 @@
-"""Owner-only development import from reconciled Apify runs."""
+"""Owner-only import from reconciled Apify runs."""
 from io import BytesIO
 from uuid import uuid4
 
@@ -22,6 +22,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from . import apify_access
 from .apify_probe import NoRedirect
 from .images import InvalidImage
 from .live_links import retrieve_link
@@ -115,6 +116,8 @@ def download(files):
 
 
 def staged(url):
+    if settings.PRODUCTION:
+        return None
     snapshot = os.environ.get("C5_RESULT_FILE")
     catalog = json.loads(Path(snapshot).read_text()) if snapshot else {}
     item = catalog.get(url)
@@ -127,7 +130,7 @@ def staged(url):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def direct(request):
-    if settings.PRODUCTION:
+    if apify_access.disabled():
         raise Http404
     form = LinkForm(request.POST if request.method == "POST" else None)
     context = {"form": form}
@@ -182,7 +185,7 @@ def direct(request):
 @require_http_methods(["GET"])
 def cover(request, key):
     saved = cache.get(f"cover:{request.user.pk}:{key}")
-    if settings.PRODUCTION or not saved:
+    if apify_access.disabled() or not saved:
         raise Http404
     url, link = saved
     try:

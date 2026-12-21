@@ -105,7 +105,9 @@ else:
 
 
 def environment(request):
-    return {"production": PRODUCTION, "operations": not PRODUCTION or SOFT_LAUNCH}
+    from django.conf import settings
+    return {"production": settings.PRODUCTION, "operations": not settings.PRODUCTION or settings.SOFT_LAUNCH,
+            "sourcing_enabled": not settings.PRODUCTION or settings.APIFY_ENABLED}
 
 # Server-side USD limits. Live submissions remain unavailable.
 DAILY_SPEND_USD = os.environ.get("DAILY_SPEND_USD", "0")
@@ -125,3 +127,10 @@ KIE_GENERATION_ENABLED = (not PRODUCTION or SOFT_LAUNCH) and os.environ.get("KIE
 
 # A fixed development campaign start, never computed on application startup.
 VALIDATION_START = "" if PRODUCTION else os.environ.get("VALIDATION_START", "")
+
+APIFY_ENABLED = SOFT_LAUNCH and os.environ.get("APIFY_ENABLED") == "1"
+if APIFY_ENABLED:
+    from .production import required
+    APIFY_API_TOKEN = required("APIFY_API_TOKEN")
+APIFY_DAILY_USD = os.environ.get("APIFY_DAILY_USD")
+APIFY_MONTHLY_USD = os.environ.get("APIFY_MONTHLY_USD")

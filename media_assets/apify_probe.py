@@ -1,4 +1,4 @@
-"""Development Apify requests with explicit submission and read-only polling."""
+"""Apify requests with explicit submission and read-only polling."""
 import json
 import re
 from decimal import Decimal
@@ -8,6 +8,7 @@ from uuid import NAMESPACE_URL, uuid5
 from django.conf import settings
 from django.db import connection
 
+from . import apify_access
 from .models import SpendEntry
 from .sourcing import PlanForm
 from .spending import SpendBlocked, reserve_search, reconcile
@@ -78,6 +79,8 @@ def start(token, feed, url, *, retest=False, download=False):
 
 
 def _submit(token, job, feed, body, download, *, limit=1, dated=False):
+    if apify_access.disabled() or not connection.get_autocommit():
+        raise SpendBlocked("Sourcing disabled.")
     entry = reserve_search(job, feed, limit, download=download, dated=dated)
     path = f'acts/{entry.endpoint.replace("/", "~")}/runs?maxItems={limit}&maxTotalChargeUsd={entry.reserved}&timeout=90'
     try:
@@ -97,7 +100,7 @@ def check(token, feed, *, retest=False, download=False):
 
 
 def poll(token, job, feed, *, details=None):
-    if settings.PRODUCTION:
+    if apify_access.disabled():
         raise SpendBlocked("Development only.")
     entry = SpendEntry.objects.get(job=job)
     if not entry.provider_run:

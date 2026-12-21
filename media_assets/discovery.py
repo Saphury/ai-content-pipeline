@@ -1,16 +1,19 @@
-"""Account discovery with separate development and offline sample paths."""
+"""Account discovery with separate live and offline sample paths."""
 from datetime import timedelta
 from decimal import Decimal
 from hashlib import sha256
 import re
 
 from django import forms
+from django.conf import settings
+from django.http import Http404
 from django.core.cache import cache
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from . import apify_access
 from .discovery_live import account
 from .sample_results import preview
 from .sourcing import RATES, import_samples
@@ -78,6 +81,8 @@ def examples(platform, kind, start, end, limit):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def discovery(request):
+    if apify_access.disabled():
+        raise Http404
     form = DiscoveryForm(request.POST if request.method == "POST" else None)
     context = {"form": form}
     if form.is_valid():
@@ -88,7 +93,7 @@ def discovery(request):
             start, end = d["start"], d["end"]
         else:
             start = None if d["window"] == "all" else end - timedelta(days=int(d["window"]) - 1)
-        if request.POST.get("mode") == "live":
+        if settings.PRODUCTION or request.POST.get("mode") == "live":
             result = account(request, context, d, start, end, rank)
             return result or render(request, "discovery.html", context)
         scope = (request.user.pk, platform, d["account"], kind, start, end, cap, timezone.localdate())

@@ -105,3 +105,16 @@ class LiveLinks(TransactionTestCase):
         self.api.side_effect = [{"data": run}, {"data": run}, [dict(id="123", mediaUrls=["video"])]]
         self.assertContains(self.post(action="retrieve", quote=quote), "Waiting for Apify")
         self.assertIsNone(SpendEntry.objects.get().actual)
+
+    @override_settings(PRODUCTION=True, SOFT_LAUNCH=True, APIFY_API_TOKEN="server-fixture")
+    def test_production_switch_isolated_from_files(self):
+        from media_assets.apify_access import credential
+        with patch("pathlib.Path.read_text", side_effect=AssertionError):
+            self.assertEqual(credential(), "")
+            self.assertEqual(self.post().status_code, 404)
+            with self.settings(APIFY_ENABLED=True):
+                self.assertEqual(credential(), "server-fixture")
+                self.assertTrue(self.post().context["quote"])
+                self.assertNotContains(self.client.get("/sources/discovery/"), "Offline samples")
+        self.api.assert_not_called()
+        self.assertFalse(SpendEntry.objects.exists())

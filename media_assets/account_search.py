@@ -4,11 +4,11 @@ from decimal import Decimal
 import re
 from uuid import NAMESPACE_URL, uuid5
 
-from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 from django.utils import timezone
 
+from . import apify_access
 from .apify_probe import api, _submit
 from .models import SpendEntry
 from .sourcing import RATES
@@ -48,7 +48,7 @@ def plan(platform, account, start, end, limit):
 
 
 def submit(token, platform, account, start, end, limit):
-    if settings.PRODUCTION or not connection.get_autocommit():
+    if apify_access.disabled() or not connection.get_autocommit():
         raise SpendBlocked("Development only. A committed reservation is required.")
     job, body, _ = plan(platform, account, start, end, limit)
     _submit(token, job, platform, body, False, limit=limit, dated=bool(start))

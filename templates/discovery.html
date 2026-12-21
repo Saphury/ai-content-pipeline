@@ -5,7 +5,7 @@
 <section class="reference-heading">
   <div class="label"><span>C5</span> Account search</div>
   <h1>Content Discovery</h1>
-  <p>Review a live search before spending credits, or explore with fictional samples.</p>
+  <p>Review a live search before spending credits{% if not production %}, or explore with fictional samples{% endif %}.</p>
 </section>
 <div class="preferences">
 <section class="services editor">
@@ -13,8 +13,8 @@
   <form method="post" action="#estimate" id="discovery">{% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}<div {% if field.name == 'start' or field.name == 'end' %}data-range{% endif %}>{{ field.as_field_group }}</div>{% endfor %}
-    {% if not production %}<button class="submit" name="mode" value="live">Review live search</button>{% endif %}
-    <button class="signout" name="mode" value="sample">Offline samples</button>
+    {% if sourcing_enabled %}<button class="submit" name="mode" value="live">Review live search</button>{% endif %}
+{% if not production %}    <button class="signout" name="mode" value="sample">Offline samples</button>{% endif %}
   </form>
 </section>
 <section class="services editor" id="estimate">

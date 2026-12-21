@@ -168,3 +168,9 @@ class Spending(TransactionTestCase):
                 created_at=timezone.now() - timedelta(days=40))
             with self.assertRaises(SpendBlocked):
                 reserve_search(uuid4(), "tiktok", 50)
+
+    @override_settings(APIFY_DAILY_USD="0")
+    def test_apify_specific_zero_blocks_global_allowance(self):
+        with self.assertRaises(SpendBlocked):
+            reserve_search(uuid4(), "instagram", 1)
+        self.assertFalse(SpendEntry.objects.exists())

@@ -17,7 +17,7 @@
   <form method="post">{% csrf_token %}
     {{ form.account.as_field_group }}
     <button class="submit" name="mode" value="live">{% if current %}Review current stories{% else %}Review Highlights{% endif %}</button>
-    {% if not current %}<button class="signout" name="mode" value="sample">Offline samples</button>{% endif %}
+    {% if not current and not production %}<button class="signout" name="mode" value="sample">Offline samples</button>{% endif %}
   </form>
   {% if live %}{% include "live_highlights.html" %}{% endif %}
   {% if groups %}

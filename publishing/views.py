@@ -71,6 +71,8 @@ class DraftForm(forms.Form):
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def compose(request, pk):
+    if settings.PRODUCTION or not request.user.is_owner:
+        raise Http404
     submit = request.method == "POST"
     batch, profile = approved_batch(request.user, pk, lock=submit)
     if not profile.active:

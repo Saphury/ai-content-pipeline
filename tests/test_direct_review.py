@@ -249,20 +249,9 @@ class DirectReviewTests(TestCase):
         self.assertNotContains(response, "caption-3")
 
     def test_soft_launch_r2_delivery(self):
-        from unittest.mock import patch
-        from media_assets.storage import R2Store
         from media_assets import dispatch, export_worker
-        local = private_store()
-        class Bucket:
-            def put_object(self, **kwargs):
-                local.put(kwargs["Key"], kwargs["Body"], kwargs["ContentType"])
-
-            def get_object(self, **kwargs):
-                from io import BytesIO
-                return {"Body": BytesIO(local.read(kwargs["Key"]))}
-
-        store = R2Store(Bucket(), "offline")
-        self.enterContext(patch.object(R2Store, "configured", return_value=store))
+        from tests.r2_fixture import simulate_bucket
+        simulate_bucket(self)
         self.enterContext(self.settings(PRODUCTION=True, PRIVATE_R2=(), KIE_GENERATION_ENABLED=True))
         self.assertFalse(dispatch.enabled())
         with self.assertRaises(PermissionError):
