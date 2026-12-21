@@ -35,6 +35,31 @@ class CandidateHistory(TestCase):
             private_store().put("media/" + entry.pk.hex, data, "image/png")
         self.data = dict(output=self.rows[0].pk, decision="approved", revision="0")
 
+    def test_reporting_access_and_local_totals(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        url = "/activity/"
+        self.assertEqual(Client().get(url).status_code, 302)
+        with self.settings(PRODUCTION=True, SOFT_LAUNCH=False):
+            self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.get(url + "?period=bad").status_code, 404)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        self.client.post(self.url, self.data)
+        decision = CandidateReview.objects.get()
+        self.client.post(self.url, dict(self.data, revision=decision.pk, decision="rejected"))
+        SpendEntry.objects.filter(pk=self.rows[0].pk).update(actual=".08", reconciled_at=timezone.now())
+        SpendEntry.objects.filter(pk=self.rows[1].pk).update(created_at=timezone.now()-timedelta(days=40))
+        response = self.client.get(url)
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertContains(response, "2 delivered · 1 pending · 0 approved · 1 rejected")
+        self.assertContains(response, "0.080000 confirmed · 0.000000 reserved")
+        self.assertContains(response, "all dates total 0.090000")
+        self.assertNotContains(response, "secret")
+        self.assertContains(self.client.get(url + "?period=all"), "0.090000 reserved")
+        self.client.force_login(User.objects.create_user("viewer"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+
     def test_independent_decisions_replay_and_stale_form(self):
         for _ in range(2):
             self.assertEqual(self.client.post(self.url, self.data).status_code, 302)

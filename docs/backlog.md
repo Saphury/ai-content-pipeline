@@ -119,3 +119,4 @@ The [soft-launch readiness review](soft-launch.md) tracks blockers, resource ass
 ### Owner-authorized small additions after live validation
 Section 8 items may now proceed incrementally without changing publication or release gates. Image and video creation describe the strengths of the currently available engine. No provider change, template or extra API call.
 - Account discovery now compares reported views, likes or comments with the same-format sample median. Local heuristic requires 30 reported values and 80% coverage, before local hiding and display limits. This describes only the retrieved sample. Ranking, billing and retrieval are unchanged. 13 discovery tests passed.
+- Activity and costs shows owner-only local ledger totals by provider, open holds across dates and delivery counts by model, engine and latest decision. Reporting periods use Eastern calendar dates. Existing enforcement periods are unchanged. Six review tests passed.

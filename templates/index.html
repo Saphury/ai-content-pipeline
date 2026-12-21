@@ -17,7 +17,7 @@
       </div>
       {% include "layers.svg" %}
     </section>
-    {% if operations %}<section class="services row top profile-entry"><h2>Create</h2><a href="/create/image/">Image →</a><a href="/create/video/">Video →</a><a href="/create/history/">Generation history →</a><a href="/review/">Media review →</a><a href="/library/">Approved library →</a>{% if not production %}<a href="/drafts/">Drafts →</a>{% endif %}</section>{% endif %}
+    {% if operations %}<section class="services row top profile-entry"><h2>Create</h2><a href="/create/image/">Image →</a><a href="/create/video/">Video →</a><a href="/activity/">Activity &amp; costs →</a><a href="/create/history/">Generation history →</a><a href="/review/">Media review →</a><a href="/library/">Approved library →</a>{% if not production %}<a href="/drafts/">Drafts →</a>{% endif %}</section>{% endif %}
     <section class="services row top profile-entry"><h2>Source media</h2><a href="/sources/">Import media →</a></section>
     <section class="services row top profile-entry"><h2>Model profiles</h2><a href="{% url 'profiles' %}">Manage models →</a></section>
     <section class="services" aria-labelledby="services">

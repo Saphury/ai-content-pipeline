@@ -1,0 +1,29 @@
+{% extends "index.html" %}
+{% block title %}Activity and costs{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/review/">Media review</a><a href="/library/">Approved library</a></nav>
+<section class="reference-heading">
+  <h1>Activity and costs</h1>
+  <p>Includes today in Eastern time. All figures come from local records.</p>
+  <nav class="story-tabs" aria-label="Reporting period">
+    {% for key, title in periods.items %}<a href="?period={{ key }}" {% if key == period %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+  </nav>
+</section>
+<section class="services editor">
+  <h2>Provider costs in USD</h2>
+  <p>Confirmed <strong>{{ billed|floatformat:6 }}</strong> · Reserved <strong>{{ holds|floatformat:6 }}</strong></p>
+  <p>Grouped by request date. Reservations are held until billing is confirmed. Open reservations across all dates total {{ outstanding|floatformat:6 }} USD.</p>
+  {% for row in payments %}
+  <p><strong>{{ row.provider }}</strong> · {{ row.billed|floatformat:6 }} confirmed · {{ row.holds|floatformat:6 }} reserved ({{ row.open_count }} open)</p>
+  {% empty %}<p>No provider requests recorded for this period.</p>{% endfor %}
+</section>
+<section class="services editor">
+  <h2>Generated candidates</h2>
+  <p>Grouped by delivery date and current review decision. Each candidate counts once.</p>
+  {% for group in groups %}
+  <article><h3>{{ group.generation__profile__name }} · {{ group.generation__snapshot__engine }}</h3>
+    <p>{{ group.total }} delivered · {{ group.pending }} pending · {{ group.approved }} approved · {{ group.rejected }} rejected</p>
+  </article>
+  {% empty %}<p>No generated candidates delivered for this period.</p>{% endfor %}
+</section>
+{% endblock %}
