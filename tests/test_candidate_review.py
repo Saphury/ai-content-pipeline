@@ -138,3 +138,20 @@ class CandidateHistory(TestCase):
         self.assertEqual(self.client.post(self.url, self.data).status_code, 503)
         self.assertFalse(CandidateReview.objects.exists())
         self.assertEqual(self.client.post(self.url, dict(self.data, decision="rejected")).status_code, 302)
+
+    def test_compare_versions(self):
+        url = f"/create/variants/{self.job.source_id}/"
+        self.assertContains(self.client.get(self.url), url)
+        self.assertEqual(Client().get(url).status_code, 302)
+        self.assertEqual(self.client.get("/create/variants/999999/").status_code, 404)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        with self.settings(PRODUCTION=True, SOFT_LAUNCH=False):
+            self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertContains(self.client.get(url + "?approved=1"), "No approved versions")
+        self.client.post(self.url, self.data)
+        page = self.client.get(url)
+        self.assertIn("no-store", page["Cache-Control"])
+        self.assertContains(page, "Final prompt", count=2)
+        self.assertContains(self.client.get(url + "?approved=1"), "Final prompt", count=1)
+        self.assertEqual(SpendEntry.objects.count(), 2)
+        self.assertFalse(SourceUse.objects.exists())

@@ -106,3 +106,19 @@ def history(request, unified=False, library=False):
     return render(request, "history.html", dict(page=page, query=query.urlencode(), profiles=profiles,
         unified=unified, library=library, direct=direct, kind=kind, direct_query=direct_query.urlencode(),
         model=model, job_id=job_id, status=status, choices=CandidateReview.Decision.choices))
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def variants(request, source_id):
+    rows = candidates(request.user).filter(generation__source_id=source_id)
+    latest = CandidateReview.objects.filter(output=OuterRef("pk")).values("decision")[:1]
+    rows = rows.annotate(current=Coalesce(Subquery(latest), Value("pending"))).select_related(
+        "generation__profile", "spend").order_by("-created_at", "pk")
+    if not rows.exists():
+        raise Http404
+    approved = request.GET.get("approved") == "1"
+    if approved:
+        rows = rows.filter(current="approved")
+    page = Paginator(rows, 8).get_page(request.GET.get("page"))
+    return render(request, "variants.html", dict(source_id=source_id, approved=approved, page=page))

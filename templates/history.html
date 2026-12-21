@@ -28,6 +28,7 @@
   <h2>{{ job.snapshot.model_code }} · {{ job.profile.name }} · {{ job.snapshot.engine }}</h2>
   <p>Source #{{ job.source_id }} · {{ job.snapshot.inputs.resolution }} · {{ job.snapshot.inputs.aspect_ratio }}
     {% if job.actual != None %} · Job cost USD {{ job.actual|floatformat:2 }}{% else %} · Estimated USD {{ job.snapshot.estimate_usd|floatformat:2 }}{% endif %}</p>
+  {% if job.outputs %}<a href="{% url 'variants' job.source_id %}">Compare versions of this source →</a>{% endif %}
   {% if job.reason %}<p>{{ job.reason }}</p>{% endif %}
   <details><summary>Prompt, settings and source</summary>
     <p>{{ job.snapshot.inputs.prompt|linebreaksbr }}</p>

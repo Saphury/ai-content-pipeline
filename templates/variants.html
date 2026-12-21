@@ -1,0 +1,38 @@
+{% extends "index.html" %}
+{% block title %}Compare versions{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/create/history/">← Generation history</a><a href="/library/">Approved library</a></nav>
+<section class="reference-heading">
+  <h1>Versions of source #{{ source_id }}</h1>
+  <nav class="story-tabs" aria-label="Decision filter">
+    <a href="?" {% if not approved %}aria-current="page"{% endif %}>All versions</a>
+    <a href="?approved=1" {% if approved %}aria-current="page"{% endif %}>Approved only</a>
+  </nav>
+</section>
+<section class="services editor">
+  <div class="candidate-grid">
+  {% for output in page %}
+    {% with job=output.generation %}
+    <article>
+      <h2>{{ job.profile.code }} · {{ job.profile.name }}</h2>
+      {% url 'output_preview' output.pk as preview %}
+      {% if output.duration_ms %}<video controls playsinline preload="none" src="{{ preview }}"></video>
+      {% else %}<a href="{{ preview }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ preview }}" alt="Version {{ page.start_index|add:forloop.counter0 }}"></a>{% endif %}
+      <p>{{ output.current|capfirst }} · {{ job.snapshot.engine }} · {{ output.width }} × {{ output.height }}</p>
+      <p>{{ output.created_at|date:"M j, Y · g:i A T" }} · {% if output.spend.actual == None %}Billing pending{% else %}USD {{ output.spend.actual|floatformat:2 }}{% endif %}</p>
+      <details><summary>Final prompt and references</summary>
+        <p>{{ output.prompt|linebreaksbr }}</p>
+        <p>Master references · {% for ref in job.snapshot.references %}#{{ ref.id }} v{{ ref.version }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</p>
+      </details>
+      <a href="/create/history/?job={{ job.pk }}#job-{{ job.pk }}">Review job →</a>
+    </article>
+    {% endwith %}
+  {% empty %}<p>No approved versions for this source.</p>{% endfor %}
+  </div>
+  <nav class="profile-nav">
+    {% if page.has_previous %}<a href="?approved={{ approved|yesno:'1,0' }}&amp;page={{ page.previous_page_number }}">Newer</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?approved={{ approved|yesno:'1,0' }}&amp;page={{ page.next_page_number }}">Older</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

@@ -2,7 +2,7 @@ from media_assets.analytics import activity
 from publishing.captions import captions
 from publishing.views import compose, drafts
 from media_assets.export_views import prepare_export, download_export, download_collection
-from media_assets.review import history
+from media_assets.review import history, variants
 from media_assets.outputs import preview as output_preview
 from media_assets.generation import workspace as generation_workspace
 from profiles.saved_accounts import saved_accounts
@@ -35,6 +35,7 @@ urlpatterns = [
     path("exports/<uuid:pk>/<int:index>/", download_export, name="download_export"),
     path("activity/", activity, name="activity"),
     path("review/", history, {"unified": True}, name="media_review"),
+    path("create/variants/<int:source_id>/", variants, name="variants"),
     path("create/history/", history, name="generation_history"),
     path("create/image/", generation_workspace, name="create_image"),
     path("create/video/", generation_workspace, {"video": True}, name="create_video"),
