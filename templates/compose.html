@@ -1,7 +1,7 @@
 {% extends "index.html" %}
 {% block title %}Prepare local draft{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/library/">← Approved library</a><a href="/drafts/">Drafts</a></nav>
+<nav class="profile-nav"><a href="/library/">← Approved library</a><a href="/drafts/">Drafts</a><a href="/drafts/captions/">Captions</a></nav>
 <section class="reference-heading">
   <div class="label">{{ profile.code }} · {{ profile.name }} · Instagram</div>
   <h1>Prepare local draft</h1>
@@ -18,6 +18,19 @@
     </article>
   {% endfor %}
   </div>
+  {% if captions %}
+  <div class="review-actions">
+    <label>Saved caption
+      <select id="caption-choice">
+      {% for option in captions %}
+        <option value="{{ option.pk }}">{{ option.title }} · {{ option.profile.code|default:"Shared" }}</option>
+      {% endfor %}
+      </select>
+    </label>
+    <button class="signout" id="insert-caption" type="button">Insert at cursor</button>
+  </div>
+  {{ bodies|json_script:"caption-bodies" }}
+  {% endif %}
   <form method="post">{% csrf_token %}
     <input type="hidden" name="ticket" value="{{ ticket }}">
     {{ form.as_p }}

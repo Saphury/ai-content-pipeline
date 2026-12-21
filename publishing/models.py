@@ -19,3 +19,20 @@ class Draft(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class Caption(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    profile = models.ForeignKey("profiles.Profile", null=True, blank=True, on_delete=models.PROTECT)
+    title = models.CharField(max_length=100)
+    body = models.TextField(max_length=2200)
+    version = models.PositiveIntegerField(default=1)
+    archived = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["title", "pk"]
+        constraints = [
+            models.UniqueConstraint(models.functions.Lower("title"), "owner", "profile",
+                                    condition=models.Q(archived=False), nulls_distinct=False,
+                                    name="active_caption_title_per_scope"),
+        ]

@@ -345,3 +345,12 @@ if (document.querySelector("#exports [data-queued]")) {
   }
   setTimeout(pollExports, 5000);
 }
+
+document.querySelector("#insert-caption")?.addEventListener("click", () => {
+  const body = document.querySelector("#id_caption");
+  const choice = document.querySelector("#caption-choice").value;
+  const values = JSON.parse(document.querySelector("#caption-bodies").textContent);
+  body.setRangeText(values[choice], body.selectionStart, body.selectionEnd, "end");
+  body.focus();
+  body.dispatchEvent(new Event("input", {bubbles: true}));
+});

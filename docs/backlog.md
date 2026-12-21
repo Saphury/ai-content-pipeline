@@ -105,3 +105,11 @@ Milestone D development acceptance checks passed. Owner acceptance pending. See 
 Owner accepted D. E is active. Keep all production deployment decisions deferred until the owner returns. The one-time D4i spending exception expired. No external spending needed for E development.
 
 [E automated review](milestone-e.md#development-review) passed. Carry forward owner acceptance, rejected-media retention policy, device playback and live storage validation. Keep [publishing preparation](milestone-f.md) simulated. No live account or production actions.
+
+## Accelerated operational MVP
+
+[Owner revision v1.9](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.9.md) governs release priorities over conflicting older notes. E core accepted. Finish captions, verify full-length Gemini speech and motion, then run approved real-reference quality trials. Prepare the existing Railway deployment for private production and downloads first. Keep publishing disabled until a separate three-platform release. Preserve all historic acceptance records.
+
+Before production, rotate the exposed database secret and reject the old one, verify owner sessions and provider scopes, rehearse migrations and rollback, prove independent encrypted database and essential media recovery, validate R2 across the pipeline, test worker restart and uncertain-job reconciliation, verify spending alerts below shutdown and measure worker usage. Regression and owner acceptance precede enablement. See sections 5–6 for all checks.
+
+Section 8 is the post-launch backlog, including the redesign, recurring queues, calendar enhancements, additional models, carousel generation, quality automation, analytics and optional integrations. No implementation of these items now. Separate approval required for paid tests, production changes, subscriptions, connections and live posts.

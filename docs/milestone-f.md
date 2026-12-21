@@ -22,3 +22,13 @@ Passed three development test groups covering Eastern standard and daylight time
 A finished approved export opens a local Instagram draft. The application derives the model and media order from the current approval, checks all files on save, holds an AI media label on for generated candidates, and asks for a disclosure decision for direct media. The local draft has no destination account or dispatch mechanism. Trial is a format preview only. Proposed times use Eastern local time. Identical submissions resolve to one saved draft. Revocation hides the media link and prevents resubmission.
 
 Passed 20 focused checks with PostgreSQL and isolated Chromium, including direct mixed carousel, image and video draft saves, generated disclosure tampering, repeated submissions, production denial, missing copy, revoked approval and cross-model request fields. No new spending or usage events.
+
+## Revised release order
+
+The owner accepted E. F1 and F2 are offline only. No live Zernio client is connected. Under v1.9, finish F3 and prioritize the production and private-download soft launch with publishing off. Then validate Zernio v2 account mappings, supported photos, multi-image posts, short video and Instagram Stories for Instagram, TikTok and Facebook as applicable. Check TikTok creator and disclosure rules, including draft-to-app completion. Offer explicit manual fallback for unsupported destinations. Trial Reels are conditional and do not block launch.
+
+Require final owner confirmation, recheck times at dispatch, keep per-destination IDs and outcomes and reconcile failed, partial and uncertain responses without blind retries. Support exact scheduling, a scheduled list, status sync, cancellation and rescheduling where available. Verify workspace billing before connections. Six connections at the proposed rate would cost $24 monthly beyond two free accounts. Paid connections need approval.
+
+## F3 — Captions
+
+Shared and model-specific captions can be created, edited, archived and inserted into editable local drafts. Drafts retain the resolved text when a caption changes. No live publication. Passed 243 checks on fresh PostgreSQL including Chromium insertion, editing, narrow layout and saved text persistence. Destination scope, version conflicts and duplicate names passed. No migration drift or JavaScript syntax errors.

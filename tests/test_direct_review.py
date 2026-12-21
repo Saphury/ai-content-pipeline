@@ -235,3 +235,15 @@ class DirectReviewTests(TestCase):
         private_store().remove(batch.files[-1]["key"])
         self.assertEqual(self.client.post(path, dict(ticket=ticket, kind="carousel", disclosure="yes")).status_code, 503)
         self.assertFalse(Draft.objects.exists())
+
+    def test_only_shared_and_destination_captions_available(self):
+        from media_assets.export_worker import run_next
+        from publishing.models import Caption
+        self.queue()
+        batch = run_next()
+        for scope in (None, 1, 3):
+            Caption.objects.create(owner=self.owner, profile_id=scope, title="Demo", body=f"caption-{scope}")
+        response = self.client.get(f"/drafts/new/{batch.pk}/")
+        self.assertContains(response, "caption-None")
+        self.assertContains(response, "caption-1")
+        self.assertNotContains(response, "caption-3")

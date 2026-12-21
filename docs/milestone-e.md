@@ -75,3 +75,7 @@ Isolated Chromium passed the transition from queued to ready while a separate wo
 All 235 tests passed on the final E11 code with fresh PostgreSQL and isolated Chromium. The E acceptance checks cover approve, reject and reset, direct carousel order, framing choices, original integrity, automatic usage, approved library, worker recovery and private downloads. The restart and restore drill passed on migration 0021. No E provider charges or production changes. Formal owner acceptance is outstanding. Offline handoff tests can continue under the owner's continuous development instruction. No production or external publishing authority is implied.
 
 Keep explicit deletion pending a retention policy. Reject never deletes originals or spend history. Test physical phone playback, supported metadata from real devices, live R2 and worker behavior before rollout. Maintain the earlier credential, independent backup and spending safeguards.
+
+## Owner acceptance
+
+The owner accepted E core development under v1.9. The earlier pending status is superseded. All documented production, retention and compatibility limitations carry forward.

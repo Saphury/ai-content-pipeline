@@ -4,4 +4,4 @@ This supplements the existing milestone plan under [addendum v1.3](requirements/
 
 1. **E · Review and media processing.** Verify privacy cleanup on image and video exports against unchanged originals. Record separate findings for descriptive fields, embedded digital watermarks, visible marks and platform disclosures. Resolve the SynthID removal request against the provenance safeguards and document any limitations. Verify quality, playback and traceability.
 2. **F · Publishing.** Retain platform-specific disclosure and approval checks regardless of export processing results.
-3. **G · MVP hardening.** Once core functionality is complete, perform the comprehensive redesign. Review desktop and mobile workflows across modules, then run final application-wide regression on the redesigned interface before release. Keep existing end-to-end, recovery, cost reconciliation and documentation checks.
+3. **G · MVP hardening.** Under v1.9, move the comprehensive redesign after launch. Run operational regression before each release. Keep existing end-to-end, recovery, cost reconciliation and documentation checks.

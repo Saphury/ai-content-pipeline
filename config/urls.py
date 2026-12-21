@@ -1,3 +1,4 @@
+from publishing.captions import captions
 from publishing.views import compose, drafts
 from media_assets.export_views import prepare_export, download_export
 from media_assets.review import history
@@ -22,6 +23,8 @@ reference_path = r"^models/(?P<profile_id>[1-9][0-9]{0,17})/references/"
 original_path = reference_path + r"(?P<pk>[0-9a-f]{32})/"
 
 urlpatterns = [
+    path("drafts/captions/", captions, name="captions"),
+    path("drafts/captions/<int:pk>/", captions, name="edit_caption"),
     path("drafts/", drafts, name="drafts"),
     path("drafts/new/<uuid:pk>/", compose, name="compose"),
     path("create/output/<uuid:pk>/", output_preview, name="output_preview"),

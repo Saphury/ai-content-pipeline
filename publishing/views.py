@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core import signing
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -14,7 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from media_assets.export_views import approved_batch, verified_copy
 from media_assets.storage import StorageError
-from .models import Draft
+from .models import Caption, Draft
 from .preflight import FORMATS, NotReady, future_instant, instagram_options
 
 
@@ -93,7 +94,10 @@ def compose(request, pk):
             Draft.objects.get_or_create(fingerprint=key, defaults=dict(
                 owner=request.user, batch=batch, profile=profile, **values))
             return redirect("drafts")
+    captions = Caption.objects.filter(owner=request.user, archived=False).filter(
+        Q(profile=profile) | Q(profile=None))
     return render(request, "compose.html", dict(form=form, batch=batch, profile=profile,
+        captions=captions, bodies={row.pk: row.body for row in captions},
         ticket=signing.dumps(identity, salt="draft")))
 
 

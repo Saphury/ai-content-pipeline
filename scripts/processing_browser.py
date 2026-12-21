@@ -49,10 +49,15 @@ def exercise(page, base, stage):
         page.get_by_text("Prepare local draft →", exact=True).click()
         assert page.input_value("#id_kind") == "carousel"
         assert page.locator(".candidate-grid article").first.locator("video").count() == 1
-        page.fill("#id_caption", "Synthetic collection")
+        page.fill("#id_caption", "Synthetic ")
+        page.locator("#insert-caption").click()
+        assert page.input_value("#id_caption") == "Synthetic collection"
+        page.fill("#id_caption", "Synthetic collection edited")
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.select_option("#id_disclosure", "no")
         page.get_by_text("Save local draft", exact=True).click()
-        page.get_by_text("Synthetic collection", exact=True).wait_for()
+        page.get_by_text("Synthetic collection edited", exact=True).wait_for()
         page.goto(base + "/library/")
         page.get_by_text("Reset", exact=True).click()
         page.get_by_text("No matching jobs.", exact=False).wait_for()

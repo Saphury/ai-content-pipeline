@@ -1,0 +1,30 @@
+{% extends "index.html" %}
+{% block title %}Captions{% endblock %}
+{% block content %}
+<nav class="profile-nav"><a href="/drafts/">← Local drafts</a><a href="/library/">Approved library</a></nav>
+<section class="reference-heading">
+  <h1>Captions</h1>
+  <p>Use shared or model-specific captions as starting points. Changes leave saved drafts intact.</p>
+</section>
+<section class="services editor">
+  <h2>{% if current %}Edit caption{% else %}New caption{% endif %}</h2>
+  <form method="post">{% csrf_token %}
+    {% if current %}<input name="version" type="hidden" value="{{ current.version }}">{% endif %}
+    {{ form.as_p }}
+    <button class="submit">Save caption</button>
+    {% if current %}<a href="/drafts/captions/">Cancel</a>{% endif %}
+  </form>
+</section>
+{% for caption in captions %}
+<section class="services editor">
+  <div class="label">{% if caption.profile %}{{ caption.profile.code }} · {{ caption.profile.name }}{% else %}All models{% endif %}</div>
+  <h2>{{ caption.title }}</h2>
+  <p>{{ caption.body|linebreaksbr }}</p>
+  <form method="post" action="{% url 'edit_caption' caption.pk %}" class="review-actions">
+    {% csrf_token %}<input name="version" type="hidden" value="{{ caption.version }}">
+    <a href="{% url 'edit_caption' caption.pk %}">Edit</a>
+    <button name="action" value="archive" class="signout">Archive</button>
+  </form>
+</section>
+{% endfor %}
+{% endblock %}
