@@ -69,7 +69,7 @@ def absent(store, key):
         raise CheckFailed
 
 
-def verify(store, endpoint):
+def verify(store, endpoint, progress=print):
     require(store.bucket == BUCKET)
     key = "media/" + secrets.token_hex(16)
     path = f"/{BUCKET}/{key}"
@@ -78,17 +78,17 @@ def verify(store, endpoint):
     data = output.getvalue()
     fingerprint = hashlib.sha256(data).digest()
     with tempfile.TemporaryFile() as backup:
-        print("Checking the dedicated test bucket is empty.", flush=True)
+        progress("Checking the dedicated test bucket is empty.", flush=True)
         listing = store.client.list_objects_v2(Bucket=BUCKET, MaxKeys=1)
         require(listing.get("KeyCount") == 0 and not listing.get("Contents"))
-        print("Uploading the generated PNG and checking its fingerprint.", flush=True)
+        progress("Uploading the generated PNG and checking its fingerprint.", flush=True)
         store.put(key, data, "image/png")
         owned = True
         try:
             retrieved = store.read(key)
             require(retrieved == data and hashlib.sha256(retrieved).digest() == fingerprint)
             backup.write(retrieved)
-            print("Original verified. Checking private and signed reads.", flush=True)
+            progress("Original verified. Checking private and signed reads.", flush=True)
             signed = urlsplit(store.temporary_get(key))
             require(signed.scheme == "https" and signed.netloc == urlsplit(endpoint).netloc
                     and signed.path == path and not signed.fragment)
@@ -102,12 +102,12 @@ def verify(store, endpoint):
             check_read("Unsigned read", endpoint, path, (401, 403))
             check_read("Signed read", endpoint, target, (200,), data)
             check_read("Altered signature", endpoint, altered, (403,))
-            print("Unsigned and altered reads denied. Signed read passed. Waiting 310 seconds.",
+            progress("Unsigned and altered reads denied. Signed read passed. Waiting 310 seconds.",
                   flush=True)
             time.sleep(310)
             check_read("Expired signature", endpoint, target, (403,))
             require(store.read(key) == data)
-            print("Expired read denied. Authenticated read passed. Checking recovery.", flush=True)
+            progress("Expired read denied. Authenticated read passed. Checking recovery.", flush=True)
             store.remove(key)
             owned = False
             absent(store, key)
@@ -117,15 +117,15 @@ def verify(store, endpoint):
             restored = store.read(key)
             require(restored == data and hashlib.sha256(restored).digest() == fingerprint)
             check_read("Unsigned read", endpoint, path, (401, 403))
-            print("Restored bytes and privacy verified.", flush=True)
+            progress("Restored bytes and privacy verified.", flush=True)
         finally:
             if owned:
                 store.remove(key)
                 absent(store, key)
-                print("Temporary object removed and absence verified.", flush=True)
+                progress("Temporary object removed and absence verified.", flush=True)
 
 
-def verify_media(store, endpoint):
+def verify_media(store, endpoint, progress=print):
     """Run after the empty-bucket privacy and expiry drill, on synthetic inputs only."""
     from media_assets.videos import sample_clip
     require(store.bucket == BUCKET)
@@ -149,7 +149,7 @@ def verify_media(store, endpoint):
             finally:
                 store.remove(key)
                 absent(store, key)
-        print(f"{role} storage round trip passed.")
+        progress(f"{role} storage round trip passed.")
 
 
 def main():
