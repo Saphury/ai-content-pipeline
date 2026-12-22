@@ -66,6 +66,7 @@ def run(account, access, secret, report):
 def main():
     import tkinter as tk
     from tkinter import ttk
+    checks.use_system_trust()
     root = tk.Tk()
     root.title("Private R2 validation - v2")
     panel = ttk.Frame(root, padding=18)

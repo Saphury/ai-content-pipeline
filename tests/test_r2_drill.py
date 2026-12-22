@@ -94,3 +94,18 @@ class DrillTests(SimpleTestCase):
             drill.verify_media(self.store, self.endpoint)
         self.assertEqual(self.store.remove.call_count, 7)
         self.assertEqual(self.store.client.get_object.call_count, 3)
+
+
+class ValidationTrustTests(SimpleTestCase):
+    @patch.dict(drill.os.environ, {}, clear=True)
+    @patch.object(drill.ssl, "get_default_verify_paths")
+    def test_system_bundle_and_explicit_override(self, paths):
+        paths.return_value.cafile = None
+        drill.use_system_trust()
+        self.assertNotIn("AWS_CA_BUNDLE", drill.os.environ)
+        paths.return_value.cafile = "/system.pem"
+        drill.use_system_trust()
+        self.assertEqual(drill.os.environ["AWS_CA_BUNDLE"], "/system.pem")
+        drill.os.environ["AWS_CA_BUNDLE"] = "/explicit.pem"
+        drill.use_system_trust()
+        self.assertEqual(drill.os.environ["AWS_CA_BUNDLE"], "/explicit.pem")

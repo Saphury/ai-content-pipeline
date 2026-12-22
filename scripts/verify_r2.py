@@ -5,6 +5,8 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from io import BytesIO
 import logging
+import os
+import ssl
 import re
 import secrets
 import sys
@@ -152,7 +154,15 @@ def verify_media(store, endpoint, progress=print):
         progress(f"{role} storage round trip passed.")
 
 
+def use_system_trust():
+    """Use the same trusted CA file as urllib in standalone validation processes."""
+    cafile = ssl.get_default_verify_paths().cafile
+    if cafile:
+        os.environ.setdefault("AWS_CA_BUNDLE", cafile)
+
+
 def main():
+    use_system_trust()
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("error", getpass.GetPassWarning)
     if not sys.stdin.isatty() or len(sys.argv) != 1:
