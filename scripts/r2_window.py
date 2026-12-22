@@ -67,7 +67,7 @@ def main():
     import tkinter as tk
     from tkinter import ttk
     root = tk.Tk()
-    root.title("Private R2 validation")
+    root.title("Private R2 validation - v2")
     panel = ttk.Frame(root, padding=18)
     panel.pack()
     ttk.Label(panel, text=checks.BUCKET + " only · Synthetic files").pack()
@@ -77,7 +77,7 @@ def main():
         entry = ttk.Entry(panel, width=52, show="*", exportselection=False)
         entry.pack()
         fields.append(entry)
-    status = ttk.Label(panel, text="Paste each value with Ctrl+V. Allow six minutes.", wraplength=430)
+    status = ttk.Label(panel, text="v2 - Paste each value with Ctrl+V. Allow six minutes.", wraplength=430)
     status.pack(pady=10)
     events = queue.Queue()
 
