@@ -25,6 +25,14 @@ class SourceTests(TestCase):
                     image=image())
         return self.client.post("/sources/", {**data, **changes})
 
+    def test_dedicated_upload_accepts_normal_sources(self):
+        data = picture(size=(512, 512), compress_level=0)
+        self.assertGreater(len(data), 65536)
+        response = self.client.post("/sources/upload/", dict(
+            profile=1, route="review", platform="manual", image=image(data)))
+        self.assertRedirects(response, "/sources/")
+        self.assertEqual(Source.objects.count(), 1)
+
     def test_import(self):
         self.assertRedirects(self.send(), "/sources/")
         item = Source.objects.get()

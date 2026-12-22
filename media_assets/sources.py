@@ -118,5 +118,6 @@ def sources(request):
     items = items.filter(cover=None).prefetch_related("uses__profile",
         Prefetch("slides", queryset=items.order_by("position"), to_attr="ordered_slides"))
     return render(request, "sources.html", {
+        "upload": writing or request.path == "/sources/upload/",
         "form": form, "page": Paginator(items, 12).get_page(request.GET.get("page")),
     }, status=status)

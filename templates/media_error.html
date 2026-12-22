@@ -1,9 +1,9 @@
-{% extends "base.html" %}
+{% extends "index.html" %}
 {% block title %}Upload issue{% endblock %}
 {% block content %}
 <section class="services problem">
   <h1>Image upload</h1>
   <p role="alert">{{ message }}</p>
-  <a href="{% url 'index' %}#private-media">Return to private media</a>
+  <a href="{% url 'system_settings' %}#private-media">Return to private media</a>
 </section>
 {% endblock %}

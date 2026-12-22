@@ -20,7 +20,7 @@
   {% endfor %}
   </div>
   {% if root.latest.decision == "approved" %}
-  <a class="master-link" href="{% url 'prepare_export' 'direct' root.latest.pk %}">Preview and export →</a>
+  <a class="master-link" href="{% url 'prepare_export' 'direct' root.latest.pk %}">Preview and export →</a>{% if library %}{% include "delivery.html" with batch=root.export %}{% endif %}
   {% endif %}
   <form id="decision-{{ root.pk }}" method="post" class="review-actions">
     {% csrf_token %}

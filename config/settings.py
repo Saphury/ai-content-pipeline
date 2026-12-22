@@ -61,7 +61,7 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
-        "OPTIONS": {"context_processors": ["django.contrib.auth.context_processors.auth", "config.settings.environment"]},
+        "OPTIONS": {"context_processors": ["django.contrib.auth.context_processors.auth", "config.settings.environment", "config.workspace.navigation"]},
     }
 ]
 USE_TZ = True

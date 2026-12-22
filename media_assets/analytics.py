@@ -42,7 +42,9 @@ def activity(request):
         rejected=Count("pk", filter=Q(decision="rejected")),
         pending=Count("pk", filter=Q(decision="pending")),
     ).order_by("generation__profile__name", "generation__snapshot__engine")
+    from config.workspace import spending
     return render(request, "activity.html", dict(
+        **spending(), transactions=ledger.order_by("-created_at")[:30],
         periods=periods, period=period, payments=payments, groups=groups,
         billed=sum(p["billed"] for p in payments), holds=sum(p["holds"] for p in payments),
         outstanding=SpendEntry.objects.filter(actual=None).aggregate(total=Sum("reserved", default=0))["total"],

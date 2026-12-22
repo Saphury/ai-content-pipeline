@@ -29,7 +29,7 @@ class FoundationTests(TestCase):
 
     def test_system_check(self):
         self.as_owner()
-        response = self.client.get("/")
+        response = self.client.get("/settings/")
         self.assertContains(response, "Development")
         self.assertContains(response, "Connected")
         self.assertContains(response, "Check again")
@@ -69,3 +69,22 @@ class FoundationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["Content-Type"].split(";")[0], "text/css")
         self.assertIn(b".hero", b"".join(response.streaming_content))
+
+    def test_operational_navigation(self):
+        self.as_owner()
+        home = self.client.get("/")
+        for old in ("Data persistence", "Private media", "System check", "Owner dashboard"):
+            self.assertNotContains(home, old)
+        for _, links in home.context["sidebar"]:
+            for url, name, _, _ in links:
+                with self.subTest(name=name):
+                    response = self.client.get(url)
+                    self.assertContains(response, 'id="sidebar"')
+                    self.assertContains(response, 'aria-current="page"')
+        self.assertNotContains(self.client.get("/sources/"), "Import privately")
+        self.assertContains(self.client.get("/sources/upload/"), "Import privately")
+        with self.settings(PRODUCTION=True, SOFT_LAUNCH=True, APIFY_ENABLED=False):
+            home = self.client.get("/")
+            self.assertNotContains(home, 'href="/drafts/"')
+            self.assertNotContains(home, 'href="/sources/discovery/"')
+            self.assertContains(home, 'href="/settings/#publishing"')

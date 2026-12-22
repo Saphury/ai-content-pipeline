@@ -9,8 +9,8 @@
   <form class="picker" method="post" enctype="multipart/form-data" action="{% url 'upload' %}">
     {% csrf_token %}
     <label for="image">Choose a test image</label>
-    <p id="limits">Still PNG or JPEG · Up to 5 MiB, 12 megapixels and 6,000 pixels per side</p>
-    <input id="image" name="image" type="file" accept="image/png,image/jpeg" aria-describedby="limits" required>
+    <p id="media-limits">Still PNG or JPEG · Up to 5 MiB, 12 megapixels and 6,000 pixels per side</p>
+    <input id="image" name="image" type="file" accept="image/png,image/jpeg" aria-describedby="media-limits" required>
     <div class="upload-actions">
       <button class="save" type="submit">Upload privately</button>
       <button id="sample" type="button" hidden>Use sample image</button>

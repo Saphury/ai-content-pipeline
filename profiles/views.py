@@ -19,6 +19,7 @@ class ProfileForm(forms.Form):
 @never_cache
 @require_http_methods(["GET", "POST", "HEAD"])
 def workspace(request, pk=None):
+    from config.workspace import portraits
     if pk is not None:
         pk = int(pk)
     profile = get_object_or_404(Profile, pk=pk) if pk is not None else None
@@ -42,7 +43,7 @@ def workspace(request, pk=None):
         else:
             return redirect("profile", pk=current.pk)
     return render(request, "profiles.html", {
-        "profiles": Profile.objects.all(), "selected": profile, "form": form,
+        "profiles": portraits(request.user), "selected": profile, "form": form,
         "changes": profile.changes.order_by("-id")[:5] if profile else [],
     })
 

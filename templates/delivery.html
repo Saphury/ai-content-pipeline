@@ -1,0 +1,4 @@
+{% if batch.status == "ready" %}
+{% if batch.files|length > 1 %}<a class="download" download href="{% url 'download_collection' batch.pk %}">Download ZIP ↓</a>
+{% else %}<a class="download" download href="{% url 'download_export' batch.pk 1 %}">Download ↓</a>{% endif %}
+{% elif batch %}<p>Processing · {{ batch.status|capfirst }}</p>{% else %}<p>Approved · Awaiting processing</p>{% endif %}

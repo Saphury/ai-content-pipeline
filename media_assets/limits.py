@@ -22,7 +22,7 @@ class UploadLimitMiddleware:
                 maximum += MAX_REFERENCE_BYTES
             elif request.path_info == "/media/upload/":
                 maximum += MAX_BYTES
-            if request.path_info == "/sources/":
+            if request.path_info in ("/sources/", "/sources/upload/"):
                 maximum = MAX_VIDEO_BYTES + 65536
             try:
                 length = int(request.META.get("CONTENT_LENGTH") or 0)

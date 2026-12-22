@@ -104,6 +104,7 @@ class DirectReviewTests(TestCase):
         self.assertIsNone(run_next())
         batch.refresh_from_db()
         self.assertEqual(len(batch.files), 3)
+        self.assertContains(self.client.get("/library/"), f"/exports/{batch.pk}/collection/")
         for i, row in enumerate(batch.files, 1):
             url = f"/exports/{batch.pk}/{i}/"
             original = Source.objects.get(position=i).original

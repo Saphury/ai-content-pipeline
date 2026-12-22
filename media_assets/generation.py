@@ -40,7 +40,9 @@ class Inputs(forms.Form):
     source = SourceChoice(queryset=Source.objects.none(), empty_label="Choose a source")
 
     def __init__(self, data, owner, video):
+        from config.workspace import portraits
         super().__init__(data)
+        self.fields["model"].queryset = portraits(owner).filter(active=True)
         sources = Source.objects.filter(original__owner=owner, original__state="ready",
                                         route=Source.Route.GENERATE)
         if not video:

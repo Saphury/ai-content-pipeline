@@ -84,7 +84,7 @@ class MediaChecks:
             self.assertEqual((record.width, record.height), (32, 24))
             self.assertRegex(record.object_key, r"^media/[a-f0-9]{32}$")
             self.assertEqual(record.sha256, hashlib.sha256(data).hexdigest())
-            self.assertNotContains(self.client.get("/"), record.object_key)
+            self.assertNotContains(self.client.get("/settings/"), record.object_key)
             preview = self.client.get(f"/media/{record.pk}/preview/")
             self.assertEqual(preview["Content-Type"], "image/png")
             self.assertIn("no-store", preview["Cache-Control"])
@@ -128,7 +128,7 @@ class MediaChecks:
         User.objects.filter(pk=self.other.pk).update(is_owner=True)
         for path in links:
             self.assertEqual(self.client.get(path).status_code, 404)
-        self.assertNotContains(self.client.get("/"), record.filename)
+        self.assertNotContains(self.client.get("/settings/"), record.filename)
         self.assertEqual(FileRecord.objects.count(), 1)
 
     def test_form_requires_csrf_and_one_file(self):
@@ -167,7 +167,7 @@ class MediaChecks:
         record = FileRecord.objects.get()
         self.assertEqual(record.state, "failed")
         self.assertEqual(record.events.get().action, "failed")
-        self.assertNotContains(self.client.get("/"), record.filename)
+        self.assertNotContains(self.client.get("/settings/"), record.filename)
         self.assertEqual(self.client.get(f"/media/{record.id}/download/").status_code, 404)
         with self.assertRaises(StorageError):
             self.store.read(record.object_key)
@@ -249,7 +249,7 @@ class SimulatedR2Tests(MediaChecks, TestCase):
         self.assertEqual(endpoint, "https://" + parsed.netloc)
         self.assertEqual(parsed.path, "/test-bucket/" + record.object_key)
         self.assertEqual(parse_qs(parsed.query)["X-Amz-Expires"], ["300"])
-        self.assertNotContains(self.client.get("/"), "X-Amz-")
+        self.assertNotContains(self.client.get("/settings/"), "X-Amz-")
         self.assertTrue(record.events.filter(action="link_issued").exists())
 
     def test_no_implicit_credentials_or_arbitrary_endpoint(self):

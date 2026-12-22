@@ -1,5 +1,7 @@
 # AI Content Pipeline
 
+Current interface and provider scope are documented in the [operations guide](docs/operations.md) and [v1.11](docs/requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.11.md). Earlier milestone notes are historical.
+
 A private standalone web application for original, disclosed AI creator content. Development takes place in Codex Cloud. The owner needs no separate Windows setup.
 
 **[C5f · Stories and Highlights](docs/milestone-c.md#c5f-live-highlights-workspace)** supports offline samples and opt-in development Highlights with C5_TOKEN_FILE and existing spend limits at `/sources/stories/`. Run `uv run --locked --env-file .env python manage.py test tests.test_stories tests.test_live_highlights`.

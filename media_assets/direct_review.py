@@ -45,6 +45,8 @@ def identity(root, files, latest):
 
 def direct_page(request, model, status):
     rows = roots(request.user)
+    if request.GET.get("media") in ("photo", "video"):
+        rows = rows.filter(original__duration_ms__isnull=request.GET["media"] == "photo")
     if model:
         rows = rows.filter(profile_id=int(model)) if model.isascii() and model.isdigit() and len(model) <= 18 else rows.none()
     if status:

@@ -78,6 +78,10 @@ def history(request, unified=False, library=False):
         except ValueError:
             jobs = jobs.none()
     rows = candidates(request.user).prefetch_related("reviews")
+    media = request.GET.get("media", "")
+    if media in ("photo", "video"):
+        rows = rows.filter(duration_ms__isnull=media == "photo")
+        jobs = jobs.filter(pk__in=rows.values("generation_id"))
     if status:
         latest = CandidateReview.objects.filter(output=OuterRef("pk")).values("decision")[:1]
         rows = rows.annotate(current=Coalesce(Subquery(latest), Value("pending"))).filter(current=status)
@@ -101,9 +105,17 @@ def history(request, unified=False, library=False):
     query = request.GET.copy()
     query.pop("page", None)
     direct = direct_page(request, model, status) if kind != "generated" and not job_id else None
+    if library:
+        from .models import MediaExport
+        for field, objects in (("candidate_id", [out for job in page for out in job.outputs]),
+                               ("direct_id", direct or [])):
+            targets = {obj.latest.pk: obj for obj in objects if obj.latest}
+            exports = MediaExport.objects.filter(owner=request.user, **{field+"__in": targets})
+            for batch in exports.order_by(field, "-created_at").distinct(field):
+                targets[getattr(batch, field)].export = batch
     direct_query = request.GET.copy()
     direct_query.pop("direct_page", None)
-    return render(request, "history.html", dict(page=page, query=query.urlencode(), profiles=profiles,
+    return render(request, "history.html", dict(page=page, media=media, query=query.urlencode(), profiles=profiles,
         unified=unified, library=library, direct=direct, kind=kind, direct_query=direct_query.urlencode(),
         model=model, job_id=job_id, status=status, choices=CandidateReview.Decision.choices))
 

@@ -47,6 +47,18 @@ def health(request):
 @require_safe
 @never_cache
 def index(request):
+    from .workspace import overview
+    try:
+        if database_ready():
+            return render(request, "index.html", overview(request.user))
+    except DatabaseError:
+        pass
+    return render(request, "index.html", {"unavailable": True}, status=503)
+
+
+@never_cache
+@require_safe
+def system_settings(request):
     images = []
     try:
         ready = database_ready()
@@ -57,8 +69,12 @@ def index(request):
         event, ready = None, False
     return render(
         request,
-        "index.html",
-        {"ready": ready, "checked": timezone.now(), "event": event, "images": images},
+        "settings.html",
+        {"limits": [("All providers", settings.DAILY_SPEND_USD, settings.MONTHLY_SPEND_USD),
+                    ("Kie.ai", settings.KIE_DAILY_USD, settings.KIE_MONTHLY_USD),
+                    ("Apify", settings.APIFY_DAILY_USD or settings.DAILY_SPEND_USD, settings.APIFY_MONTHLY_USD or settings.MONTHLY_SPEND_USD)],
+         "r2": bool(getattr(settings,"PRIVATE_R2",None)), "analysis": settings.KIE_ANALYSIS_ENABLED,
+         "generation": settings.KIE_GENERATION_ENABLED, "apify": settings.APIFY_ENABLED, "ready": ready, "checked": timezone.now(), "event": event, "images": images},
         status=200 if ready else 503,
     )
 
@@ -76,4 +92,4 @@ def save_record(request):
         save_check(request.user)
     except DatabaseError:
         return render(request, "save_error.html", status=503)
-    return redirect("index")
+    return redirect("system_settings")

@@ -2,10 +2,11 @@
 {% block title %}Individual URL Import
 {% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/sources/">← Manual import</a><a href="/sources/discovery/">Content Discovery</a></nav>
-<section class="reference-heading"><div class="label"><span>C5</span> Development · Instagram and TikTok</div>
+
+<section class="reference-heading"><div class="label">Instagram and TikTok</div>
 <h1>Individual URL Import</h1>
 <p>Check a link for free. Paste an Instagram Highlight collection, post, Reel or TikTok post URL. New links require a separate retrieval.</p></section>
+<a class="utility" href="/sources/plan/">Estimate a retrieval without spending credits →</a>
 {% if direct_url %}
 <section class="services editor">
   <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Check link</button></form>

@@ -7,7 +7,7 @@ Status: not enabled. Use the same private repository, Railway project, PostgreSQ
 - Development passed 244 tests and a disposable PostgreSQL 17 restart and restore after the caption migrations. The drill verified historical synthetic media and approval history, not recovery of a populated production caption library. Rehearse on the Railway database major version with isolated data, compare migration history and verify existing records. Back up before changing schema. Prefer a compatible previous build with additive tables retained. Never reverse a data migration blindly.
 - Generation and export workers now support private R2 under explicit soft launch controls. Keep publishing and drafts disabled. Production activation is pending.
 - The container includes FFmpeg and tzdata. Confirm FFprobe, H.264, AAC and VP9 functionality in the actual image. Long inline requests can approach the web timeout. Measure memory and latency before enablement. Reuse PostgreSQL jobs, avoid relying on the development process or a desktop.
-- [Railway rates](https://docs.railway.com/pricing) imply an incremental $3.50/month for two workers averaging a combined 0.25 GB and 0.05 vCPU, or $7 at 0.50 GB and 0.10 vCPU. Examples only. Add existing usage, storage and egress before applying included plan usage. Measure workload and alert below the stop threshold. Seek approval if projected infrastructure exceeds $25. [Zernio pricing](https://docs.zernio.com/pricing/social) confirms two free connections and $6 each for accounts 3–10. Verify actual workspace terms before connection.
+- [Railway rates](https://docs.railway.com/pricing) imply an incremental $3.50/month for two workers averaging a combined 0.25 GB and 0.05 vCPU, or $7 at 0.50 GB and 0.10 vCPU. Examples only. Add existing usage, storage and egress before applying included plan usage. Measure workload and alert below the stop threshold. Seek approval if projected infrastructure exceeds $25. See [Upload-Post scope](milestone-f.md) for the separate publishing budget. No subscription is enabled by this release.
 - At review the development ledger had 15 settled Kie entries ($0.852550) and 28 settled Apify entries ($0.384200 including failed runs). No outstanding reservations. These are application records, not invoice verification. Spending settings default to zero. Do not enable tests without explicit approval, scoped limits and available credits.
 
 ## Operational acceptance
@@ -73,3 +73,9 @@ The export worker passed a single queue check. No paid flags or live publishing
 were enabled. Pending checks include owner downloads, revocation, queue
 restart and provider configuration. Keep the original development and
 validation spending ceiling separate from recurring operating limits.
+
+### Operational interface release candidate
+
+The [operator guide](operations.md) replaces dashboard-based navigation instructions. The app remains owner-only. The web release includes the additive profiles 0008 mapping table. No storage migration or worker changes. Roll back the web revision to eb37c51 if health checks fail, retaining the unused table and original data.
+
+Development verification used isolated PostgreSQL and synthetic files. 263 suite checks passed, followed by 44 focused checks including the new large upload test and Chromium at 1440 and 390 pixels. Tested 20 destinations per width, the drawer, source selection and authorized thumbnail decoding. No live publishing, provider requests or new subscriptions. Physical phone playback, live provider operations and worker liveness remain separate checks.

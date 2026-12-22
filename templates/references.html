@@ -8,7 +8,7 @@
   <p>{{ count }} of 6 saved · {{ extras }} additional · {% if profile.active %}Private to owner{% else %}Inactive · View only{% endif %}</p>
 </section>
 {% if profile.active %}
-<p class="ref-guide">{% if not production %}Use sample images for development. {% endif %}Choose one PNG or JPEG per category, up to 10 MiB, 12 megapixels and 6,000 pixels per side. Replacing an image keeps the previous version.</p>
+<p class="ref-guide">Choose one PNG or JPEG per category, up to 10 MiB, 12 megapixels and 6,000 pixels per side. Replacing an image keeps the previous version.</p>
 {% endif %}
 {% if error %}<p class="ref-error" role="alert">{{ error }}</p>{% endif %}
 {% if profile.active %}
@@ -22,7 +22,7 @@
     <input id="extra-name" name="label" required maxlength="48" placeholder="e.g. Outdoor portrait" value="{{ request.POST.label }}">
     <label for="extra-image">New master image</label>
     <input id="extra-image" type="file" name="image" accept="image/jpeg,image/png" required>
-    {% if not production %}<button type="button" class="ref-sample" data-caption="{{ profile.code }} · Extra {{ extras|add:1 }}" hidden>Use sample image</button>{% endif %}
+    {% if not production %}<details><summary>Test file</summary><button type="button" class="ref-sample" data-caption="{{ profile.code }} · Extra {{ extras|add:1 }}" hidden>Use sample image</button></details>{% endif %}
     <button class="submit">Add reference</button>
   </form>
 </details>
@@ -47,7 +47,7 @@
     <input type="hidden" name="pose" value="{{ key }}">
     <input type="hidden" name="previous" value="{{ current.version|default:0 }}">
     <input type="file" name="image" aria-label="{{ label }} image" accept="image/jpeg,image/png" required>
-    {% if not production %}<button type="button" class="ref-sample" data-caption="{{ profile.code }} · {{ label }}" hidden>Use sample image</button>{% endif %}
+    {% if not production %}<details><summary>Test file</summary><button type="button" class="ref-sample" data-caption="{{ profile.code }} · {{ label }}" hidden>Use sample image</button></details>{% endif %}
     <button class="submit">{% if current %}Replace reference{% else %}Save reference{% endif %}</button>
   </form>
   {% endif %}

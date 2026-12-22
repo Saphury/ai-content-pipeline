@@ -29,7 +29,7 @@ def upload(request):
         return render(request, "media_error.html", {
             "message": "Save unconfirmed. Check your private images before retrying."
         }, status=503)
-    return redirect("/#private-media")
+    return redirect("/settings/#private-media")
 
 
 @never_cache

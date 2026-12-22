@@ -7,7 +7,7 @@
   <nav class="services roster" aria-label="Select a profile">
     {% for item in profiles %}
     <a href="{% url 'profile' item.pk %}" {% if item == selected %}aria-current="page"{% endif %}>
-      <strong>{{ item.code }}</strong>
+      {% include "portrait.html" %}<strong>{{ item.code }}</strong>
       <span>{{ item.name }}<small>{{ item.active|yesno:"Active,Inactive" }}</small></span>
       <span aria-hidden="true">›</span>
     </a>

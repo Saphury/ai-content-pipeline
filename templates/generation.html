@@ -1,9 +1,9 @@
 {% extends "index.html" %}
 {% block title %}Create {% if video %}video{% else %}image{% endif %} · AI Content Pipeline{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/sources/">Import source media</a><a href="/create/history/">Generation history</a></nav>
+
 <section class="reference-heading">
-  <div class="label">D4 · {{ engine }}</div>
+  <div class="label">{{ engine }}</div>
   <h1>Create {% if video %}video{% else %}image{% endif %}</h1>
   {% if video %}
   <p>Wan 3.0 turns references into motion. Describe the action, camera movement and timing. Use a reference clip when the movement matters.</p>
@@ -12,10 +12,6 @@
   {% endif %}
   <p>Draft review is free. Generation and live analysis use credits.</p>
 </section>
-<nav class="story-tabs" aria-label="Creation workspace">
-  <a href="/create/image/" {% if not video %}aria-current="page"{% endif %}>Image</a>
-  <a href="/create/video/" {% if video %}aria-current="page"{% endif %}>Video</a>
-</nav>
 <div id="generation-results">
 {% if live_jobs %}
 <section class="services editor" id="progress">
@@ -36,7 +32,7 @@
   <h2>Recent outputs{% if model %} for this model and source{% endif %}</h2>
   {% for output in outputs %}
   <details data-output="{{ output.pk }}">
-    <summary>{% if not output.generation_id %}Development trial{% else %}{{ output.generation.snapshot.model_code }} · Source #{{ output.generation.source_id }}{% endif %} · {{ output.spend.created_at }} · {{ output.width }} × {{ output.height }}{% if output.spend.actual != None %} · USD {{ output.spend.actual|floatformat:2 }}{% endif %}</summary>
+    <summary>{% if not output.generation_id %}Trial output{% else %}{{ output.generation.snapshot.model_code }} · Source #{{ output.generation.source_id }}{% endif %} · {{ output.spend.created_at }} · {{ output.width }} × {{ output.height }}{% if output.spend.actual != None %} · USD {{ output.spend.actual|floatformat:2 }}{% endif %}</summary>
     {% url 'output_preview' output.pk as media_url %}
     {% if video %}
       <video controls playsinline preload="none" width="240" src="{{ media_url }}"></video>
@@ -53,8 +49,9 @@
 <form class="services editor compose" method="get">
   <h2>Choose your inputs</h2>
   <p>Import {% if video %}an image or video{% else %}an image{% endif %} with Generation as the next step. You can reuse it across models.</p>
-  <p>Need a test image? In <a class="sample-help" href="/sources/">Source media</a>, choose Use sample image, select a model and Generation, then Import privately. Look for green-hills.png here. Master references are separate.</p>
-  {{ inputs.as_div }}
+  <a href="/sources/upload/">Import source media →</a>
+  <div class="input-pair">{{ inputs.as_div }}</div>
+  <div class="model-picks">{% for item in inputs.fields.model.queryset %}<button type="button" data-model="{{ item.pk }}">{% include 'portrait.html' %}{{ item.name }}</button>{% endfor %}</div>
   <button class="submit">Load workspace</button>
 </form>
 {% else %}
@@ -108,7 +105,7 @@
   <a href="{% url 'references' model.pk %}">Manage master references</a>
 </section>
 </div>
-<section class="services editor">
+<section class="services editor options">
   <h2>Output settings</h2>
   <div class="output-options">
     <div>{{ form.candidates.as_field_group }}</div><div>{{ form.source_role.as_field_group }}</div>

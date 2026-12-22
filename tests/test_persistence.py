@@ -36,11 +36,11 @@ class PersistenceTests(TestCase):
 
     def test_server_controls_record_and_activity(self):
         self.client.force_login(self.owner)
-        self.assertContains(self.client.get("/"), "Save test record")
+        self.assertContains(self.client.get("/settings/"), "Save test record")
         response = self.client.post("/check/save/", {
             "owner": self.other.pk, "object_key": "../bad", "filename": "untrusted",
         })
-        self.assertRedirects(response, "/")
+        self.assertRedirects(response, "/settings/")
         record = FileRecord.objects.get()
         event = AuditEvent.objects.get()
         self.assertEqual(record.owner, self.owner)
@@ -50,7 +50,7 @@ class PersistenceTests(TestCase):
         self.assertEqual(event.actor, self.owner)
         self.assertEqual(event.file_record_id, record.id)
         self.assertIsNone(owner_check(self.other))
-        page = self.client.get("/")
+        page = self.client.get("/settings/")
         self.assertContains(page, str(record.pk))
         self.assertContains(page, "Test record saved by owner")
         self.assertNotContains(page, record.object_key)
@@ -65,7 +65,7 @@ class PersistenceTests(TestCase):
         original = FileRecord.objects.values().get()
         history = AuditEvent.objects.values().get()
         self.client.post("/check/save/")
-        self.client.get("/")
+        self.client.get("/settings/")
         self.assertEqual(FileRecord.objects.values().get(), original)
         self.assertEqual(AuditEvent.objects.values().get(), history)
 
@@ -75,7 +75,7 @@ class PersistenceTests(TestCase):
         User.objects.filter(pk=self.other.pk).update(is_owner=True)
         self.other.refresh_from_db()
         self.client.force_login(self.other)
-        page = self.client.get("/")
+        page = self.client.get("/settings/")
         self.assertContains(page, "Save test record")
         self.assertNotContains(page, str(old.pk))
         self.assertNotEqual(save_check(self.other).pk, old.pk)
@@ -88,7 +88,7 @@ class PersistenceTests(TestCase):
         self.assertNotIn(b"private", page.content)
         self.assertFalse(FileRecord.objects.exists())
         self.assertFalse(AuditEvent.objects.exists())
-        self.assertRedirects(self.client.post("/check/save/"), "/")
+        self.assertRedirects(self.client.post("/check/save/"), "/settings/")
         self.assertEqual(AuditEvent.objects.count(), 1)
 
     def test_constraints_and_history_protection(self):

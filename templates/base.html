@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Owner dashboard{% endblock %} · AI Content Pipeline</title>
+  <title>{% block title %}Dashboard{% endblock %} · AI Content Pipeline</title>
   <link rel="stylesheet" href="{% url 'css' %}">
   <script defer src="{% url 'js' %}"></script>
   <link rel="icon" href="data:,">
@@ -21,15 +21,22 @@
         AI Content Pipeline
       </div>
       <div class="actions">
-      <span class="env">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 19a6.5 6.5 0 1 1 6.5-10 5 5 0 1 1 3 10Z"/></svg>
-        {% if production %}Production{% else %}Development{% endif %}
-      </span>
+      {% if user.is_authenticated %}
+      <button type="button" id="menu" aria-controls="sidebar" aria-expanded="false">☰ Menu</button>
       {% block actions %}{% endblock %}
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
+      {% endif %}
+      </div></div></header>
+  {% if user.is_authenticated %}
+  <aside id="sidebar"><nav aria-label="Main">
+  {% for group, links in sidebar %}{% if group %}<h2>{{ group }}</h2>{% endif %}
+  {% for url,name,icon,active in links %}<a href="{{ url }}"{% if active %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="{{ icon }}"/></svg>{{ name }}</a>{% endfor %}
+  {% endfor %}</nav><div class="identity">{{ user.username }}<small>{% if production %}Production{% else %}Development{% endif %}</small></div></aside>
+  {% endif %}
+  <main class="wrap {{ section }}">
+    {% if section == "sources" %}<nav class="tabs" aria-label="Content Sourcing">
+    {% if sourcing_enabled %}<a href="/sources/discovery/">Content Discovery</a><a href="/sources/stories/">Stories &amp; Highlights</a><a href="/sources/url/">URL Import</a>{% endif %}
+    <a href="/sources/upload/">Manual Upload</a><a href="/sources/">Source Library</a></nav>
+    {% elif section == "create" %}<nav class="tabs" aria-label="Create"><a href="/create/image/">Image</a><a href="/create/video/">Video</a></nav>{% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

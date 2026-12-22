@@ -125,3 +125,7 @@ Section 8 items may now proceed incrementally without changing publication or re
 - Compare versions groups existing generated candidates by exact source, with an approved-only filter, cost, prompt and reference version history. Viewing never marks usage, schedules or generates. Seven review tests passed.
 - Development drafts have a read-only Eastern week view, model filter, undated count and same-model time overlap alerts. No scheduler or external calls. Nineteen direct workflow tests passed including the spring DST boundary, revocation and production denial.
 - Per-slide navigation, scoped progress and editable candidate versions are available. Live job lineage uses migration 0022, applied in development only. The origin is bound to review without changing duplicate identity. 259 regression checks passed before lineage, then 37 focused tests and four saved draft checks passed.
+
+## Operational interface
+
+[Approved v1.11](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.11.md) advances the shared redesign. See [SOPs](operations.md). Live Upload-Post validation and unsupported Facebook retrieval remain outside this change.

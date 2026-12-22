@@ -17,7 +17,7 @@ One owner manages a shared catalog. Selection is explicit in each page URL so ed
 ## Reference and mapping sequence
 
 - B2 associates six approved originals per active profile by permanent profile key, pose and immutable reference version. Preserve bytes, history and private access. Test cross-profile access, replacement, recovery and separation from Foundation test media. Never regenerate the originals. Use synthetic fixtures until the safeguards in the [backlog](backlog.md) are met.
-- B3 adds preferred reference categories, and configurable Zernio account associations. Verify separation and inactive handling without live integrations. Later D workflows should pin exact reference versions. No generation or account publishing in B.
+- B3 settings now use Upload-Post account mappings. Preferred reference categories were retired. Verify separation and inactive handling without live integrations. Later D workflows should pin exact reference versions. No generation or account publishing in B.
 
 ## B1 evidence
 
@@ -50,7 +50,7 @@ For recovery, restore the reference table with media records, audit and private 
 
 1. Choose M01 → References & accounts. Confirm only reference preferences, Instagram mapping and recent changes appear.
 2. Select available categories, save and refresh. If needed, add a sample master image first. Check that clearing selections persists too. Preferred categories follow the latest version. D will record exact versions used.
-3. Save fictional Zernio IDs demo01 and ig01. Confirm Draft · Unverified. Switch to M03 and verify isolation. Reusing ig01 with demo03 should fail. Save demo03 and ig03, clear M03's mapping and verify M01 is unchanged.
+3. Save fictional Upload-Post IDs demo01 and ig01. Confirm Draft · Unverified. Switch to M03 and verify isolation. Reusing ig01 with demo03 should fail. Save demo03 and ig03, clear M03's mapping and verify M01 is unchanged.
 4. Check recent changes after sign-in, inactive profile view-only behavior and signed-out protection.
 
 Each model can reserve one Instagram destination. Both IDs must be unique within their respective columns. Publishing verification remains deferred. No production changes. Stop before C for owner review.

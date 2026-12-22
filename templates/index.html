@@ -9,67 +9,26 @@
   </form>
 {% endblock %}
 {% block content %}
-    <section class="hero">
-      <div>
-        {% if not production %}<div class="label"><span>D3</span> Content generation</div>{% else %}<div class="label"><span>C5</span> Source import</div>{% endif %}
-        <h1>Owner dashboard</h1>
-        <p>{% if ready %}The application and database are ready.{% else %}The application is running. Check the database connection.{% endif %}</p>
-      </div>
-      {% include "layers.svg" %}
-    </section>
-    {% if operations %}<section class="services row top profile-entry"><h2>Create</h2><a href="/create/image/">Image →</a><a href="/create/video/">Video →</a><a href="/activity/">Activity &amp; costs →</a><a href="/create/history/">Generation history →</a><a href="/review/">Media review →</a><a href="/library/">Approved library →</a>{% if not production %}<a href="/drafts/">Drafts →</a>{% endif %}</section>{% endif %}
-    <section class="services row top profile-entry"><h2>Source media</h2><a href="/sources/">Import media →</a></section>
-    <section class="services row top profile-entry"><h2>Model profiles</h2><a href="{% url 'profiles' %}">Manage models →</a></section>
-    <section class="services" aria-labelledby="services">
-      <div class="row top">
-        <h2 id="services">System check</h2>
-        <a href="{% url 'index' %}">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-3L4 10m0-6v6h6M4 14a8 8 0 0 0 14 3l2-3m0 6v-6h-6"/></svg>
-          Check again
-        </a>
-      </div>
-      <div class="row">
-        <div class="tile">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1M9 6.5h.1m-2 6 2 2-2 2m5 0h4"/></svg>
-        </div>
-        <div><h3>Web application</h3><p>Django</p></div>
-        <span class="badge">Running</span>
-      </div>
-      <div class="row">
-        <div class="tile">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></svg>
-        </div>
-        <div><h3>Database</h3><p>PostgreSQL</p></div>
-        {% if ready %}<span class="badge">Connected</span>{% else %}<span class="badge down">Unavailable</span>{% endif %}
-      </div>
-    </section>
-    {% if ready %}
-    {% include "private_media.html" %}
-    <section class="services persistence" aria-labelledby="persistence">
-      <div class="row top">
-        <h2 id="persistence">Data persistence</h2>
-        {% if event %}
-          <span class="badge">Saved</span>
-        {% else %}
-          <form method="post" action="{% url 'save_record' %}">
-            {% csrf_token %}
-            <button class="save">Save test record</button>
-          </form>
-        {% endif %}
-      </div>
-      {% if event %}
-        <dl>
-          <div><dt>Record ID</dt><dd><code>{{ event.file_record_id }}</code></dd></div>
-          <div><dt>Saved at</dt><dd><time datetime="{{ event.file_record.created_at|date:'c' }}">{{ event.file_record.created_at|date:"j M Y, H:i:s T" }}</time></dd></div>
-          <div><dt>Activity</dt><dd>{{ event.get_action_display }} by {{ event.actor.username }}</dd></div>
-        </dl>
-      {% else %}
-        <p class="hint">Save one sample record and its history. No file is uploaded.</p>
-      {% endif %}
-    </section>
-    {% endif %}
-    <footer class="session">
-      <span>Signed in as <strong>{{ user.username }}</strong></span>
-      <span>Last checked <time datetime="{{ checked|date:'c' }}">{{ checked|date:"H:i:s T" }}</time></span>
-    </footer>
+{% if unavailable %}<h1>Unavailable</h1><a href="/settings/">System Health →</a>{% else %}
+<div class="page-title"><h1>Dashboard</h1><span>{% now "l, M j" %} · Eastern</span></div>
+<div class="metrics">
+<a href="/models/">Active models<strong>{{ models|length }}</strong></a>
+{% if operations %}
+<a href="/review/?status=pending">Pending review<strong>{{ pending }}</strong></a>
+<a href="/library/">Approved assets<strong>{{ approved }}</strong></a>
+<a href="/create/history/">Active jobs<strong>{{ active_jobs }}</strong></a>
+<a href="/activity/">API cost today<strong>${{ today|floatformat:2 }}</strong></a>
+<a href="/activity/">API cost this month<strong>${{ month|floatformat:2 }}</strong></a>
+{% endif %}</div>
+<h2>Quick actions</h2><div class="quick">
+{% if sourcing_enabled %}<a href="/sources/discovery/">Discover content</a>{% endif %}
+<a href="/sources/upload/">Import content</a>
+{% if operations %}<a href="/create/image/">Create image</a><a href="/create/video/">Create video</a><a href="/review/">Review content</a>{% endif %}</div>
+<div class="preferences overview"><section class="services editor"><div class="page-title"><h2>Active models</h2><a href="/models/">Manage models</a></div>
+{% for item in models %}<a class="listing" href="{% url 'profile' item.pk %}">{% include 'portrait.html' %}<span>{{ item.name }}<small>{{ item.code }}</small></span><span class="badge">Active</span></a>
+{% empty %}<a href="/models/">Add your first model →</a>{% endfor %}</section>
+{% if operations %}<section class="services editor"><h2>Recent generations</h2>
+{% for job in recent %}<a class="listing" href="/create/history/?job={{ job.pk }}"><span>{{ job.profile.name }} · {{ job.snapshot.engine }}<small>{{ job.created_at|date:"M j · g:i A T" }}</small></span><span>{{ job.status|capfirst }}</span></a>
+{% empty %}<p>New image and video jobs will appear here.</p>{% endfor %}</section>{% endif %}</div>
+{% endif %}
 {% endblock %}

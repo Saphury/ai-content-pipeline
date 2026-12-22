@@ -354,3 +354,38 @@ document.querySelector("#insert-caption")?.addEventListener("click", () => {
   body.focus();
   body.dispatchEvent(new Event("input", {bubbles: true}));
 });
+
+const menuToggle = document.querySelector("#menu");
+function toggleSidebar(open) {
+  document.body.classList.toggle("show-nav", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+}
+if (menuToggle) {
+  menuToggle.onclick = () => toggleSidebar(!document.body.classList.contains("show-nav"));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && document.body.classList.contains("show-nav")) {
+      toggleSidebar(false);
+      menuToggle.focus();
+    }
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#sidebar,#menu")) toggleSidebar(false);
+  });
+}
+document.querySelectorAll(".tabs a").forEach(link => {
+  if (link.pathname === location.pathname && !link.hash) link.setAttribute("aria-current","page");
+});
+const picker = document.querySelector(".input-pair select[name=model]");
+if (picker) {
+  const picks = document.querySelectorAll("[data-model]");
+  const mark = () => picks.forEach(b => b.setAttribute("aria-pressed", String(picker.value === b.dataset.model)));
+  picks.forEach(b => b.onclick = () => {
+    picker.value = b.dataset.model;
+    picker.dispatchEvent(new Event("change", {bubbles:true}));
+  });
+  picker.addEventListener("change", mark);
+  mark();
+}
+document.addEventListener("submit", event => {
+  if (!event.defaultPrevented && event.submitter) event.submitter.setAttribute("aria-busy", "true");
+});

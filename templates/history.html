@@ -1,8 +1,7 @@
 {% extends "index.html" %}
 {% block title %}{% if library %}Approved library{% elif unified %}Media review{% else %}Generation history{% endif %}{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/create/image/">Create image</a><a href="/create/video/">Create video</a>
-{% if library %}<a href="/review/">Media review</a>{% else %}<a href="/library/">Approved library</a>{% endif %}</nav>
+
 <section class="reference-heading">
   <h1>{% if library %}Approved library{% elif unified %}Media review{% else %}Generation history{% endif %}</h1>
   <p>Review individual candidates or a complete ordered collection. Decisions never publish, delete or generate media.</p>
@@ -12,6 +11,7 @@
     <option value="">All media</option><option value="direct" {% if kind == "direct" %}selected{% endif %}>Direct imports</option>
     <option value="generated" {% if kind == "generated" %}selected{% endif %}>Generated</option>
   </select></label>{% endif %}
+  <label>Media<select name="media"><option value="">All formats</option><option value="photo" {% if media == "photo" %}selected{% endif %}>Photo</option><option value="video" {% if media == "video" %}selected{% endif %}>Video</option></select></label>
   <label>Model<select name="model"><option value="">All models</option>
     {% for p in profiles %}<option value="{{ p.pk }}" {% if model == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }} · {{ p.name }}</option>{% endfor %}
   </select></label>
@@ -49,7 +49,7 @@
       {% else %}<a href="{{ preview }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ preview }}" alt="Open candidate {{ output.number }} at full size"></a>{% endif %}
       <p><strong>Candidate {{ output.number }} · {{ output.latest.get_decision_display|default:"Pending" }}</strong> · {{ output.width }} × {{ output.height }}</p>
       {% if output.latest.decision == "approved" %}
-      <a class="master-link" href="{% url 'prepare_export' 'candidate' output.latest.pk %}">Preview and export →</a>
+      <a class="master-link" href="{% url 'prepare_export' 'candidate' output.latest.pk %}">Preview and export →</a>{% if library %}{% include "delivery.html" with batch=output.export %}{% endif %}
       {% endif %}
       <form method="post" class="review-actions">
         {% csrf_token %}

@@ -71,7 +71,7 @@ class OwnerAccessTests(TestCase):
             "username": "owner", "password": self.password, "next": "https://example.org/",
         })
         self.assertRedirects(response, "/")
-        self.assertContains(self.client.get("/"), "Owner dashboard")
+        self.assertContains(self.client.get("/"), "Dashboard")
         self.assertRedirects(self.client.get("/login/"), "/")
         self.assertFalse(LoginWindow.objects.exists())
 
@@ -166,7 +166,7 @@ class OwnerAccessTests(TestCase):
         rotated = response.cookies[settings.CSRF_COOKIE_NAME].value
         self.assertNotEqual(csrf.value, rotated)
         self.assertEqual(self.client.post("/logout/").status_code, 403)
-        self.assertContains(self.client.get("/"), "Owner dashboard")
+        self.assertContains(self.client.get("/"), "Dashboard")
         self.assertRedirects(self.client.post("/logout/", HTTP_X_CSRFTOKEN=rotated), "/login/")
 
 

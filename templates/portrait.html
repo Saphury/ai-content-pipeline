@@ -1,0 +1,1 @@
+{% if item.face_id %}<img class="avatar" loading="lazy" src="{% url 'reference_preview' item.pk item.face_id.hex %}" alt="">{% else %}<span class="avatar">{{ item.name|first }}</span>{% endif %}

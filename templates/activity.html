@@ -1,7 +1,7 @@
 {% extends "index.html" %}
 {% block title %}Activity and costs{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="/">← Dashboard</a><a href="/review/">Media review</a><a href="/library/">Approved library</a></nav>
+
 <section class="reference-heading">
   <h1>Activity and costs</h1>
   <p>Includes today in Eastern time. All figures come from local records.</p>
@@ -9,6 +9,7 @@
     {% for key, title in periods.items %}<a href="?period={{ key }}" {% if key == period %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
   </nav>
 </section>
+<div class="metrics"><a href="#ledger">Today · USD<strong>{{ today|floatformat:4 }}</strong></a><a href="#ledger">Month · USD<strong>{{ month|floatformat:4 }}</strong></a><a href="/settings/#limits">Open reservations<strong>{{ outstanding|floatformat:4 }}</strong></a></div>
 <section class="services editor">
   <h2>Provider costs in USD</h2>
   <p>Confirmed <strong>{{ billed|floatformat:6 }}</strong> · Reserved <strong>{{ holds|floatformat:6 }}</strong></p>
@@ -26,4 +27,6 @@
   </article>
   {% empty %}<p>No generated candidates delivered for this period.</p>{% endfor %}
 </section>
+<section class="services editor" id="ledger"><h2>Latest requests</h2>
+  {% for entry in transactions %}<div class="listing"><span>{{ entry.provider }} · {{ entry.model_name|default:entry.endpoint }}<small>{{ entry.created_at|date:"M j · g:i A T" }} · {{ entry.result }}</small></span><span>{% if entry.actual == None %}Reserved {{ entry.reserved }}{% else %}Billed {{ entry.actual }}{% endif %} USD</span></div>{% empty %}<p>No spending in this period.</p>{% endfor %}</section>
 {% endblock %}
