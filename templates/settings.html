@@ -29,9 +29,9 @@
     <div class="preferences">
     <section class="services editor" id="publishing"><h2>Integrations</h2>
     <p>Private storage · {% if r2 %}Cloudflare R2 configured{% else %}Local{% endif %}</p>
-    <p>Apify · {{ apify|yesno:"Enabled,Off" }}</p>
+    <p>Sourcing · Instagram and TikTok · Apify · {{ apify|yesno:"Enabled,Off" }}</p>
     <p>Kie.ai · Analysis {{ analysis|yesno:"enabled,off" }} · Generation {{ generation|yesno:"enabled,off" }}</p>
-    <p>Publishing · Upload-Post · Offline</p>
+    <p>Publishing · Upload-Post · Offline</p><p>Instagram, TikTok and Facebook · Facebook is publishing-only.</p>
     <a href="/models/">Manage linked accounts by model →</a>
     <p>Configuration only. Storage connectivity and worker heartbeat are unverified.</p>
     {% if operations %}<a href="/create/history/">Inspect jobs and recovery messages →</a>{% endif %}

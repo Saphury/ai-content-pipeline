@@ -10,7 +10,7 @@ Choose **Models**, then match the permanent model code and name. Open **Master r
 
 ## 2. Discovery and imports
 
-Open **Content Sourcing**. Choose Instagram or TikTok, account, format, dates and maximum. Review the estimated cost before retrieval. Instagram live searches must end today. Ranking covers the retrieved sample. Select only the desired results, destination model and route. Reuse an existing search for local changes.
+Facebook is publishing-only. Open **Content Sourcing**. Choose Instagram or TikTok, account, format, dates and maximum. Review the estimated cost before retrieval. Instagram live searches must end today. Ranking covers the retrieved sample. Select only the desired results, destination model and route. Reuse an existing search for local changes.
 
 Use **Stories & Highlights** for Instagram collections or current stories. Use **URL Import** for one link. Check saved results and the estimate before retrieving. Unavailable posts may still incur charges. For local files choose **Manual Upload**, check order, select Generation or direct review, then **Import privately**. Verify under **Source Library** before retrying an uncertain import.
 

@@ -128,4 +128,4 @@ Section 8 items may now proceed incrementally without changing publication or re
 
 ## Operational interface
 
-[Approved v1.11](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.11.md) advances the shared redesign. See [SOPs](operations.md). Live Upload-Post validation and unsupported Facebook retrieval remain outside this change.
+[Approved v1.11](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.11.md) advances the shared redesign. See [SOPs](operations.md). Source only from Instagram and TikTok. Facebook is publishing-only. Live Upload-Post delivery remains disabled pending separate authorization.
