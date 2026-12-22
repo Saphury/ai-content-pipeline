@@ -60,3 +60,16 @@ Development verified six categories each for M01 and M03 by comparing private re
 - Railway production password regeneration confirmed by Railway. PostgreSQL and the existing A5 web deployment returned online. The replacement deployment became active and /health/ returned HTTP 200 with required tables available. Automatic Git deployment disabled. No direct old-password test. Independent encrypted production backup and restore verification remain pending before migration.
 - 2026-12-22 A5 production backup exported encrypted outside Railway. Isolated PostgreSQL 18.7 restore verified 1 owner, 2 file records, 5 audit events and no sessions or login windows. The sole ready PNG matched the restored SHA-256 and length (50,275 bytes). AES-256 GPG archive decrypted and manifest verified. Owner must retain archive and recovery key separately outside Cloud before migration. Refresh if production changes.
 - Owner confirmed saving the backup and recovery key. On an isolated PostgreSQL 18.7 restore from the encrypted archive, all 28 migrations applied. Original owner, file and audit fields matched, duration_ms was null on both legacy records, and database readiness passed. Development regression suite passed 262 tests at 698599f. Production release awaits owner approval.
+
+### Approved web rollout at eb37c51
+
+Owner approved production release following the rehearsal. Railway ran the web
+pre-deploy migration. The live migration check passed and the one ready R2
+object matched its recorded SHA-256. Health and login returned 200. Anonymous
+model, image creation, library and export requests redirected to login.
+Django reported HSTS subdomain and preload warnings. Keep the existing
+host-only HSTS policy on the Railway hostname. SOFT_LAUNCH is enabled.
+The export worker passed a single queue check. No paid flags or live publishing
+were enabled. Pending checks include owner downloads, revocation, queue
+restart and provider configuration. Keep the original development and
+validation spending ceiling separate from recurring operating limits.
