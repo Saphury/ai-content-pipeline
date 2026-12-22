@@ -10,16 +10,14 @@
 {% if saved %}<p role="status">Changes saved for {{ profile.code }}.</p>{% endif %}
 <div class="preferences linked-accounts">
   <section class="services editor">
-    <h2>Instagram</h2>
+    <h2>Upload-Post</h2>
     <p>{% if draft %}Draft · Unverified{% else %}No mapping saved{% endif %}</p>
-    <p>Use fictional IDs only. Never enter passwords or keys. Publishing is off.</p>
+    <p>Use the connected account IDs, not display names. Leave unused destinations blank. Never enter passwords or keys. Publishing is off.</p>
     <form method="post">{% csrf_token %}<fieldset {% if not profile.active %}disabled{% endif %}>{{ mapping.as_div }}</fieldset>
       {% if profile.active %}<button class="submit" name="action" value="mapping">Save draft</button>{% endif %}
     </form>
     {% if draft and profile.active %}<form method="post">{% csrf_token %}<button class="master-link" name="action" value="unlink">Clear mapping</button></form>{% endif %}
   </section>
-  <section class="services editor"><h2>TikTok</h2><p>Setup pending Zernio integration.</p></section>
-  <section class="services editor"><h2>Facebook</h2><p>Setup pending Zernio integration.</p></section>
 </div>
 <section class="services editor"><h2>Recent changes</h2>
     {% for event in events %}<p>{{ event.action }}<br>{{ event.recorded_at|date:"M j, Y · H:i T" }}</p>{% empty %}<p>No changes yet.</p>{% endfor %}

@@ -119,3 +119,19 @@ class ReferenceProfile(models.Model):
         if self.platform == "instagram":
             return f"https://www.instagram.com/{self.username}/"
         return f"https://www.tiktok.com/@{self.username}"
+
+
+class UploadProfile(models.Model):
+    """Unverified Upload-Post mapping. Legacy InstagramDraft IDs are unrelated."""
+    profile = models.OneToOneField(Profile, on_delete=models.PROTECT)
+    creator = models.CharField(max_length=128)
+    instagram = models.CharField(max_length=128, blank=True)
+    tiktok = models.CharField(max_length=128, blank=True)
+    facebook = models.CharField(max_length=128, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(Lower(field), condition=~models.Q(**{field: ""}),
+                                    name=f"unique_upload_{field}")
+            for field in ("creator", "instagram", "tiktok", "facebook")
+        ]

@@ -29,26 +29,19 @@ def future_instant(wall, now):
     return instant
 
 
-def checked_account(mapping, account, now):
-    """A saved model mapping must match an independently retrieved destination."""
-    if (not mapping or not mapping.profile.active or not mapping.zernio_profile or not mapping.account
-            or account.get("profileId") != mapping.zernio_profile or account.get("id") != mapping.account
-            or account.get("platform") != "instagram" or account.get("status") != "connected"
-            or account.get("platformStatus") != "active" or account.get("isEnabled") is not True
-            or account.get("isActive") is not True or account.get("needsReconnection") is not False
-            or account.get("parkedAt", True) is not None or not account.get("username")):
-        raise NotReady("Check the model and connected Instagram account.")
-    cooldown = account.get("rateLimitedUntil", "")
-    if cooldown is not None:
-        try:
-            until = datetime.fromisoformat(cooldown)
-            if until.utcoffset() is None:
-                raise ValueError
-        except (TypeError, ValueError) as exc:
-            raise NotReady("Account availability needs verification.") from exc
-        if until > now:
-            raise NotReady("The account is temporarily rate limited.")
-    return account["username"]
+def checked_account(mapping, remote, platform):
+    """Match opaque provider IDs. Handles and display names can change."""
+    if (platform not in ("instagram", "tiktok", "facebook") or not mapping
+            or not mapping.profile.active or not mapping.creator
+            or not isinstance(remote, dict) or remote.get("username") != mapping.creator):
+        raise NotReady("Check the model and Upload-Post profile.")
+    accounts = remote.get("social_accounts")
+    account = accounts.get(platform) if isinstance(accounts, dict) else None
+    expected = getattr(mapping, platform)
+    if (not expected or not isinstance(account, dict) or account.get("username") != expected
+            or account.get("reauth_required") is not False):
+        raise NotReady("Verify the connected destination and reconnect if needed.")
+    return expected
 
 
 def instagram_options(kind, files, caption, ai, *, generated, eligible):
@@ -74,9 +67,9 @@ def instagram_options(kind, files, caption, ai, *, generated, eligible):
                 raise NotReady("Video duration or format is incompatible.")
         else:
             raise NotReady("Unsupported file type.")
-    options = {"isAiGenerated": ai}
+    options = {"is_ai_generated": ai}
     if kind == "story":
-        options["contentType"] = "story"
+        options["media_type"] = "STORIES"
     if kind == "trial":
-        options["trialParams"] = {"graduationStrategy": "MANUAL"}
+        options["share_mode"] = "TRIAL_REELS_DONT_SHARE_TO_FOLLOWERS"
     return options

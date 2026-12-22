@@ -164,3 +164,7 @@ PLAYWRIGHT_PYTHON="$(command -v python3)" CHROMIUM_PATH=/usr/bin/chromium \
 Run `uv run --locked --env-file .env python manage.py migrate` in development. From a ready private export choose Prepare local draft. Review saved drafts at /drafts/. No additional key or worker is required. [Publishing checks and limitations](docs/milestone-f.md).
 
 See [soft launch](docs/soft-launch.md) for worker activation, spending, backup and release steps. The disposable recovery drill requires GnuPG.
+
+### Upload-Post preparation
+
+With the development environment loaded, run `python manage.py migrate` before starting this revision. Run `python manage.py test tests.test_preferences tests.test_preflight tests.test_direct_review tests.test_captions` against disposable PostgreSQL. Model settings save unverified mappings only. No API key is needed. See [offline inputs and live release gates](docs/milestone-f.md).

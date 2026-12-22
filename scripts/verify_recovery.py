@@ -137,7 +137,7 @@ def exercise(stage, port):
             pose="new", label="Back", previous=0,
             image=SimpleUploadedFile("back.png", sample.getvalue(), "image/png")))
         require(result.status_code == 302, "Extra master failed")
-        payload = dict(action="mapping", zernio_profile="demo", account="demo_ig")
+        payload = dict(action="mapping", creator="demo", instagram="demo_ig")
         require(client.post("/models/1/settings/", payload).status_code == 302, "Settings save failed")
     profile = Profile.objects.get(pk=1)
     require(profile.settings_events.count() == 1, "Settings history lost")
@@ -163,7 +163,7 @@ def exercise(stage, port):
     response = client.get(f"/models/1/references/{extra.original_id.hex}/download/")
     require(response.status_code == 200, "Extra master unavailable")
     reference_ids.extend([extra.original_id, hashlib.sha256(b"".join(response.streaming_content)).hexdigest()])
-    reference_ids.extend([profile.instagramdraft.account, profile.instagramdraft.zernio_profile,
+    reference_ids.extend([profile.uploadprofile.instagram, profile.uploadprofile.creator,
                           list(profile.settings_events.order_by("pk").values_list("actor_id", "action"))])
     from media_assets.models import Source
     source_bytes = BytesIO()

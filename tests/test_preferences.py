@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from django.test import Client, TestCase
 
 from accounts.models import User
-from profiles.models import InstagramDraft, Profile, SettingsEvent
+from profiles.models import UploadProfile, Profile, SettingsEvent
 from .test_media import image
 
 
@@ -39,14 +39,14 @@ class Preferences(TestCase):
         self.assertEqual(SettingsEvent.objects.count(), 1)
 
     def test_draft(self):
-        data = dict(action="mapping", zernio_profile="test01", account="ig01")
+        data = dict(action="mapping", creator="test01", instagram="ig01")
         self.assertEqual(self.client.post(self.url, data).status_code, 302)
-        for changes in [dict(account="ig03"), dict(zernio_profile="p3", account="IG01"),
-                        dict(account="bad id", zernio_profile="p3")]:
+        for changes in [dict(instagram="ig03"), dict(creator="p3", instagram="IG01"),
+                        dict(instagram="bad id", creator="p3")]:
             self.assertEqual(self.client.post(self.other, dict(data, **changes)).status_code, 400)
         self.assertNotContains(self.client.get(self.other), "ig01")
         self.client.post(self.url, {"action": "unlink"})
-        self.assertFalse(InstagramDraft.objects.exists())
+        self.assertFalse(UploadProfile.objects.exists())
 
     def test_references(self):
         with self.settings(PRIVATE_MEDIA_ROOT=Path(self.enterContext(TemporaryDirectory()))):
@@ -65,3 +65,17 @@ class Preferences(TestCase):
         for action in ["text", "mapping", "poses", "unlink"]:
             self.assertEqual(self.client.post(self.url, dict(self.data, action=action)).status_code, 403)
         self.assertFalse(SettingsEvent.objects.exists())
+
+    def test_upload_profile_isolation(self):
+        from profiles.models import InstagramDraft
+        legacy = InstagramDraft.objects.create(profile_id=1, zernio_profile="legacy", account="legacy-ig")
+        self.assertNotContains(self.client.get(self.url), "legacy-ig")
+        data = dict(action="mapping", creator="my@brand", tiktok="tt", facebook="123")
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertContains(self.client.get(self.url), "my@brand")
+        for fields in (dict(tiktok="TT"), dict(facebook="123"), {}, dict(facebook="bad")):
+            response = self.client.post(self.other, dict(action="mapping", creator="other", **fields))
+            self.assertEqual(response.status_code, 400)
+        self.client.post(self.url, {"action": "unlink"})
+        legacy.refresh_from_db()
+        self.assertEqual(legacy.account, "legacy-ig")
