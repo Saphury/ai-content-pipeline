@@ -3,7 +3,8 @@ import queue
 import re
 import threading
 
-from botocore.exceptions import ClientError
+from botocore import exceptions as errors
+from botocore.parsers import ResponseParserError
 from scripts import verify_r2 as checks
 
 
@@ -37,14 +38,28 @@ def run(account, access, secret, report):
     except Exception as exc:
         error = exc.__cause__ if isinstance(exc, checks.StorageError) else exc
         detail = "Check network access and the test bucket before retrying."
-        if isinstance(error, ClientError):
+        for kind, reason in (
+            (errors.SSLError, "TLS verification failed. Check the desktop trust store."),
+            (errors.ProxyConnectionError, "Desktop proxy connection failed."),
+            (errors.ConnectTimeoutError, "Connection timed out before R2 responded."),
+            (errors.ReadTimeoutError, "Timed out waiting for R2. Result uncertain."),
+            (errors.EndpointConnectionError, "Cannot reach the R2 endpoint. Check network and Account ID."),
+            (errors.ConnectionClosedError, "Connection closed before a complete response."),
+            (ResponseParserError, "Unexpected response format from the endpoint or proxy."),
+            (checks.CheckFailed, "A validation check failed. Inspect the last completed step."),
+        ):
+            if isinstance(error, kind):
+                detail = reason
+                break
+        if isinstance(error, errors.ClientError):
             code = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
             if type(code) is int:
                 detail = f"HTTP {code}. " + {
+                    503: "Service or network gateway unavailable.",
                     403: "Check the S3 keys and bucket permissions.",
                     404: "Check the account and bucket name.",
                 }.get(code, detail)
-        return False, f"Stopped during {stage} — {detail}"
+        return False, f"Stopped during {stage} - {detail}"
     return True, "Passed. Revoke the temporary R2 token."
 
 
@@ -75,7 +90,7 @@ def main():
         button.config(state="disabled")
         for field in fields:
             field.config(state="disabled")
-        status.config(text="Checking bucket access…")
+        status.config(text="Checking bucket access...")
 
         def worker():
             events.put(run(*values, lambda message: events.put((None, message))))

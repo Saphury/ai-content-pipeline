@@ -27,3 +27,17 @@ class DesktopCheck(SimpleTestCase):
         self.assertTrue(run(*args)[0])
         privacy.assert_called_once()
         media.assert_called_once()
+
+    @patch("scripts.r2_window.checks.R2Store.configured")
+    def test_transport_failures_are_distinct_and_redacted(self, configure):
+        from botocore import exceptions as errors
+        for kind, marker in ((errors.SSLError, "TLS"), (errors.ReadTimeoutError, "Timed out"),
+                             (errors.EndpointConnectionError, "Cannot reach"),
+                             (errors.ProxyConnectionError, "proxy")):
+            with self.subTest(kind=kind):
+                configure.side_effect = kind(endpoint_url="sensitive", error="sensitive",
+                                             proxy_url="sensitive")
+                passed, message = run("a"*32, "b"*32, "c"*64, lambda message: None)
+                self.assertFalse(passed)
+                self.assertIn(marker, message)
+                self.assertNotIn("sensitive", message)
