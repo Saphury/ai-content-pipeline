@@ -10,17 +10,17 @@ Check scheduled snapshot completion, isolated volume and production media recove
 
 ## Approved addendum dependencies
 
-Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.2.md) replaces earlier prompt library requirements and moves captions to publishing. Preserve AI provenance and disclosures during E. Only remove rights fields with authorization. Escalate ambiguous or signed metadata before transformation.
+Owner revision [v1.2](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.2.md) replaces earlier prompt library requirements and moves captions to publishing. For export copies, [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md) supersedes provenance, rights and blocking-metadata rules: strip all provenance, rights and descriptive metadata and apply the fixed iPhone 17 Pro Max profile plus SynthID scrub.
 
 - B and C supply stable versioned model references and authorized source files with fingerprints respectively. Keep reusable source analysis separate from character-specific prompts.
 - D validates Gemini through Kie.ai first, Nano Banana Pro and Wan 3.0 input constraints, durations, audio, output quality, reliability and cost. No Gemini version chosen. Check analysis cache scope, fingerprints, configuration and internal analysis instruction revisions, charge deduplication, manual edits, human approval, source bypass and both recreation and reference editing. Use both supplementary files for internal instructions. Provide separate image and video workspaces, manual or dynamic prompts and per-job final text.
-- E evaluates ExifTool, FFmpeg, FFprobe and Pillow on export copies. Verify privacy removal, original integrity, fidelity, timing, color, orientation, audio sync, provenance and audited failures. No fingerprint randomization or invented metadata.
+- E evaluates ExifTool, FFmpeg, FFprobe and Pillow on export copies. Verify privacy removal, original integrity, fidelity, timing, color, orientation, audio sync, audited failures and the v1.14 export profile. No fingerprint randomization.
 - Later only: Topaz, frame interpolation, research agents, agent-assisted queues and wider automation. No new purchases authorized.
 
 ## Deferred work from [addendum v1.3](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.3.md)
 
 - **E · Export privacy.** Test descriptive EXIF, IPTC and XMP cleanup separately from signal watermarks, visible marks and platform disclosures. Preserve originals, quality, technical properties and audit links.
-- **E · SynthID removal request.** Assess authorization, provenance requirements, feasibility, quality and verification separately. Metadata cleanup alone never counts as watermark removal.
+- **E · SynthID removal request.** Resolved by [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md): every exported copy receives a light scrub and reports "SynthID scrub applied (unverified)". Downstream verification remains external; metadata cleanup alone never counts as watermark removal.
 - **G · UI/UX redesign.** After core functionality, complete the cross-module desktop and mobile redesign before final regression and release. Keep presentation modular during ongoing development. See the [milestone plan](milestones-e-g.md).
 
 [Addendum v1.4](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.4.md) applies across future workflows. Legal tracking stays external. Retain optional source links only.
@@ -129,3 +129,5 @@ Section 8 items may now proceed incrementally without changing publication or re
 ## Operational interface
 
 [Approved v1.11](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.11.md) advances the shared redesign. See [SOPs](operations.md). Source only from Instagram and TikTok. Facebook is publishing-only. Live Upload-Post delivery remains disabled pending separate authorization.
+
+[Approved v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md) governs export copies: JPEG stills, H.264/AAC MP4 videos, fixed iPhone 17 Pro Max profile, all AI provenance and descriptive metadata removed, and a SynthID scrub applied (unverified). No new UI or settings; originals stay unchanged.

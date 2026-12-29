@@ -18,11 +18,15 @@ Migration 0020 adds the queue. Nine focused review and queue tests passed includ
 
 ## E3 — Image export and private worker
 
+Superseded for export behavior by [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md) and E12; the record below is historical.
+
 Original PNG/JPEG exports preserve compressed image data and verify decoded pixel equality. Remove conventional descriptive EXIF (including GPS), common PNG text and JPEG comments while retaining ICC and orientation. Keep signed, unknown, rights-bearing or ambiguous metadata out of automatic processing when identified. Unsupported IPTC/XMP combinations are blocked. Reframing creates a new image and normalizes orientation. Files are bounded by the current 25 MiB private delivery limit. A failed batch cannot be downloaded in part. Revoke decisions to invalidate downloads. Stopped workers may leave unlisted private derivatives. Deterministic object keys and readback verification prevent overwriting different bytes on retry.
 
 Ten focused tests passed. All five existing generated PNGs were byte-identical in native mode and passed a 4:5 crop test. Tests covered orientation, ICC, privacy, blocked metadata, missing originals, complete batch release and revoked approval. No claim of watermark removal. Production, live R2 and external device playback are untested.
 
 ## E4 — MP4 and mixed collection delivery
+
+Superseded for export behavior by [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md) and E12; the record below is historical.
 
 Use FFprobe and FFmpeg with local-only inputs, bounded timeouts, a maximum of two streams, and private temporary storage. Keep H.264 in Original mode with compressed video hash verification. Use H.264 yuv420p for reframing and VP9 conversion. Copy and verify AAC if present. Keep silent material silent. Check frame rate, packet counts, orientation, color information, dimensions, timestamps and duration with a 25 ms tolerance. Verify fast-start MP4 playback compatibility on real devices before release. Reject incompatible derivatives instead of changing quality silently. Existing 25 MiB and 1080p development bounds remain. ExifTool is not installed. This iteration uses the existing Pillow dependency plus FFmpeg/FFprobe. No new service.
 
@@ -58,9 +62,11 @@ Generated approval now checks the active model, expected byte count and checksum
 
 ## E10 — Descriptive metadata and provenance
 
+Superseded for export behavior by [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md) and E12; the record below is historical.
+
 The original policy blocks opaque XMP and IPTC. A narrow JPEG exception now handles simple UTF-8 RDF packets containing only the listed camera, author, date or location fields and single Photoshop IPTC resources limited to recognized byline, software, location and date records. Namespaced rights fields, processing instructions, document types, opaque resources and unsupported structures still block export. Check every JPEG comment, including earlier comments obscured by a later comment. Descriptive fields with recognizable AI or rights markers block removal across images and videos. Detection is conservative, heuristic and format-specific.
 
-**SynthID assessment** — Unsupported and unverified. There is no validated signal removal or verification path in this stack. No change to original media or provenance policy. Ordinary metadata inspection cannot establish the presence or absence of a signal watermark. Platform disclosures remain independent.
+**SynthID assessment** — Unsupported and unverified. There is no validated signal removal or verification path in this stack. No change to original media or provenance policy. Ordinary metadata inspection cannot establish the presence or absence of a signal watermark. Platform disclosures remain independent. Superseded by E12: a light scrub is applied to every copy and reported as "SynthID scrub applied (unverified)"; verification stays with the team.
 
 Passed 235 checks including the two Chromium workflows, simultaneous workers and a byte-for-byte JPEG comparison after recognized descriptive segments were removed. Django system checks and migration drift checks passed.
 
@@ -69,6 +75,12 @@ Passed 235 checks including the two Chromium workflows, simultaneous workers and
 Queued batches refresh every five seconds while the export page is visible. Only finished rows replace their queued placeholders. Changing the framing in the meantime does not alter a queued job or reveal the submit button for an unreviewed setting. The refresh link remains available without JavaScript.
 
 Isolated Chromium passed the transition from queued to ready while a separate worker processed the mixed collection. The unsaved aspect selection remained intact. Both previews played or decoded and private downloads matched the export order.
+
+## E12 — iPhone 17 Pro Max export profile
+
+Owner revision [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md) replaces the E3, E4 and E10 export metadata policy. Every exported copy is rebuilt: stills become JPEG (PNG inputs included), videos re-encode to fast-start H.264 yuv420p with AAC audio when present, and both carry the deterministic iPhone 17 Pro Max profile with local export time only. All AI provenance, disclosure, rights and descriptive metadata is stripped instead of blocked or preserved, including C2PA/JUMBF, XMP, IPTC DigitalSourceType, PNG text, JPEG comments and unknown tags. Every copy, including Original mode, receives a light inset-crop and Lanczos resize SynthID scrub reported as "SynthID scrub applied (unverified)", never as verified removal. Originals stay untouched; Original mode is no longer byte-identical. No new UI, tab, toggle or setting; only the existing per-file report wording and export footnote changed. Image export runs on Pillow; video uses the existing FFmpeg/FFprobe path and still checks dimensions, frame rate, packet count, color, orientation and duration within 25 ms.
+
+Development evidence: 11 focused export tests passed locally with Windows Python 3.13, Django 5.2, Pillow 13 and static FFmpeg (JPEG profile and provenance removal, orientation, alpha, target ratios, scrub pixel change, deterministic output, video profile and provenance removal, fast-start, fragmented silent VP9 conversion, rotated video upright output and damaged-input blocking). Full PostgreSQL/Chromium acceptance, device playback, live R2 and downstream SynthID verification remain untested.
 
 ## Development review
 

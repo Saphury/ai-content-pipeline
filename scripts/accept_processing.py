@@ -57,7 +57,7 @@ class ProcessingAcceptance(LiveServerTestCase):
         self.browser("queue")
         batch = MediaExport.objects.get()
         self.assertEqual(batch.status, "ready", batch.reason)
-        self.assertEqual([row["mime"] for row in batch.files], ["video/mp4", "image/png"])
+        self.assertEqual([row["mime"] for row in batch.files], ["video/mp4", "image/jpeg"])
         self.assertEqual(len({row["key"] for row in batch.files}), 2)
         from publishing.models import Caption, Draft
         self.client.post("/drafts/captions/", dict(title="Sample", body="collection", profile=1))

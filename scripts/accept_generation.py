@@ -113,7 +113,7 @@ class GenerationAcceptance(LiveServerTestCase):
                     self.assertEqual(preview.status_code, 206)
                     self.assertEqual(preview.content, response.content[:20])
             self.assertEqual(MediaExport.objects.count(), 2)
-            self.assertEqual({b.files[0]["mime"] for b in MediaExport.objects.all()}, {"image/png", "video/mp4"})
+            self.assertEqual({b.files[0]["mime"] for b in MediaExport.objects.all()}, {"image/jpeg", "video/mp4"})
             self.assertEqual(SourceUse.objects.count(), 2)
             self.assertEqual(SpendEntry.objects.count(), 3)
             api.assert_not_called()

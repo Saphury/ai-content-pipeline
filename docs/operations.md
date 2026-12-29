@@ -42,7 +42,7 @@ Under **Create → Video**, load the model and source. Describe motion, timing a
 
 ## 5. Review and processing
 
-Filter **Media Review** by origin, model and decision. Compare candidates or inspect all slides in sequence. Adjust order before approving a carousel. Approve or reject deliberately. Open **Preview and export**, select framing and update the preview. Export private copies. A queued export is still processing.
+Filter **Media Review** by origin, model and decision. Compare candidates or inspect all slides in sequence. Adjust order before approving a carousel. Approve or reject deliberately. Open **Preview and export**, select framing and update the preview. Export private copies. A queued export is still processing. Every exported copy is a new JPEG or MP4 carrying the fixed iPhone 17 Pro Max profile (export time only), with AI provenance and descriptive metadata removed and a SynthID scrub applied (unverified). Originals stay unchanged. See [v1.14](requirements/AI_Content_Pipeline_Functional_Requirements_Addendum_v1.14.md).
 
 ![Review](ui/review1440.png)
 

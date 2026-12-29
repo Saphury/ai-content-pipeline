@@ -109,7 +109,8 @@ class DirectReviewTests(TestCase):
             url = f"/exports/{batch.pk}/{i}/"
             original = Source.objects.get(position=i).original
             self.assertNotEqual(row["key"], original.object_key)
-            self.assertEqual(self.client.get(url).content, private_store().read(original.object_key))
+            self.assertEqual(row["mime"], "image/jpeg")
+            self.assertEqual(self.client.get(url).content, private_store().read(row["key"]))
             self.assertEqual(Client().get(url).status_code, 302)
         self.submit(self.ticket(), "rejected")
         self.assertEqual(self.client.get(url).status_code, 404)

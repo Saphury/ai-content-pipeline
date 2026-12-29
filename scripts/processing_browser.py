@@ -39,7 +39,7 @@ def exercise(page, base, stage):
         with page.expect_download() as event:
             page.get_by_text("Download all in order (ZIP)", exact=True).click()
         with ZipFile(event.value.path()) as collection:
-            assert collection.namelist() == ["01.mp4", "02.png"]
+            assert collection.namelist() == ["01.mp4", "02.jpg"]
             assert collection.testzip() is None
         links = page.locator("#exports a[download]:not([href$='/collection/'])")
         assert links.count() == 2
@@ -47,7 +47,7 @@ def exercise(page, base, stage):
         page.locator("#exports video").evaluate("async v=>{v.muted=true;await v.play();v.pause()}")
         page.get_by_text("Preview exported copy 2", exact=True).click()
         page.locator("#exports img").evaluate("img=>img.decode()")
-        for index, suffix in enumerate(("-01.mp4", "-02.png")):
+        for index, suffix in enumerate(("-01.mp4", "-02.jpg")):
             with page.expect_download() as event:
                 links.nth(index).click()
             assert event.value.suggested_filename.endswith(suffix)
