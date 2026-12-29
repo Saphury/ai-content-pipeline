@@ -212,6 +212,7 @@ document.querySelectorAll("[data-copy-profile]").forEach(button => {
       await navigator.clipboard.writeText(field.value);
       message.textContent = "Link copied";
     } catch {
+      field.hidden = false;
       field.select();
       message.textContent = "Link selected. Copy with Ctrl+C or ⌘C.";
     }
@@ -388,4 +389,27 @@ if (picker) {
 }
 document.addEventListener("submit", event => {
   if (!event.defaultPrevented && event.submitter) event.submitter.setAttribute("aria-busy", "true");
+});
+
+document.querySelectorAll("[data-bookmarks]").forEach(group => {
+  const form = group.closest("form");
+  const { platform, account } = form.elements;
+  const model = group.querySelector("#bookmark-model");
+  const picker = group.querySelector("#bookmark-account");
+  const options = Array.from(picker.options).slice(1);
+  function refresh() {
+    const network = platform?.value || "instagram";
+    const matches = options.filter(option => option.dataset.platform === network &&
+      (!model.value || option.dataset.tags.split(" ").includes(model.value)));
+    if (picker.value) account.value = "";
+    picker.replaceChildren(picker.options[0], ...matches);
+    picker.selectedIndex = 0;
+    picker.options[0].textContent = matches.length ? "Enter manually" : "None saved · Enter manually";
+  }
+  platform?.addEventListener("change", refresh);
+  model.addEventListener("change", refresh);
+  picker.addEventListener("change", () => { account.value = picker.value; });
+  account.addEventListener("input", () => { picker.selectedIndex = 0; });
+  refresh();
+  group.hidden = false;
 });

@@ -56,6 +56,7 @@ urlpatterns = [
     re_path(original_path + "preview/$", media.retrieve, name="reference_preview"),
     re_path(original_path + "download/$", media.retrieve, {"download": True}, name="reference_download"),
     re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/reference-profiles/$", saved_accounts, name="saved_accounts"),
+    path("models/reference-profiles/", saved_accounts, name="reference_library"),
     path("models/", workspace, name="profiles"),
     re_path(r"^models/(?P<pk>[1-9][0-9]{0,17})/$", workspace, name="profile"),
     path("settings/", views.system_settings, name="system_settings"),

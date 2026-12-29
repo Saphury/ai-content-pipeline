@@ -12,7 +12,7 @@
   <h2>Search an account</h2>
   <form method="post" action="#estimate" id="discovery">{% csrf_token %}
     {{ form.non_field_errors }}
-    {% for field in form %}<div {% if field.name == 'start' or field.name == 'end' %}data-range{% endif %}>{{ field.as_field_group }}</div>{% endfor %}
+    {% for field in form %}{% if field.name == "account" %}{% include "bookmark_picker.html" %}{% endif %}<div {% if field.name == 'start' or field.name == 'end' %}data-range{% endif %}>{{ field.as_field_group }}</div>{% endfor %}
     {% if sourcing_enabled %}<button class="submit" name="mode" value="live">Review live search</button>{% endif %}
 {% if not production %}    <button class="signout" name="mode" value="sample">Offline samples</button>{% endif %}
   </form>

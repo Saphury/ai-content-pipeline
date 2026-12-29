@@ -489,3 +489,33 @@ main .editor a.download { justify-content:center }
 main .editor form [hidden], [hidden] { display:none !important }
 #discovery div:has(select[name=kind]) { grid-row:1; grid-column:2 }
 @media(max-width:560px) { #discovery div:has(select[name=kind]) { grid-row:auto; grid-column:auto } }
+
+/* Shared account library and local sourcing picker */
+@media(min-width:1051px) {
+  main .preferences.bookmarks { grid-template-columns:minmax(0,1fr) minmax(0,3fr) }
+}
+main .bookmarks .editor { padding:16px }
+.bookmarks .page-title { flex-wrap:wrap }
+.bookmarks label,.bookmarks legend { margin:10px 0 5px; font-size:14px }
+.bookmarks .submit { margin-top:12px }
+.bookmarks :is(.page-title form,select) { min-width:0; max-width:100% }
+.bookmarks .page-title form select { flex:1; width:auto; max-width:240px }
+.bookmark-row { display:grid; grid-template-columns: minmax(130px,1fr) minmax(0,1.3fr) auto auto auto; gap:6px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); margin-top:10px; font-size:14px }
+.bookmark-row:target { border-color:var(--accent) }
+.bookmark-actions,.bookmark-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.bookmark-tags .badge::before { display:none }
+.bookmark-tags .badge { margin:0; white-space:normal; overflow-wrap:anywhere; max-width:100% }
+main .bookmarks .bookmark-actions :is(a,button):nth-child(n) { margin:0; padding:8px 10px }
+.bookmark-actions output:not(:empty) { flex-basis:100%; color:var(--accent) }
+.bookmark-row details[open] { grid-column:1/-1 }
+.bookmark-row details[open] form { padding:10px; background:var(--raised); border-radius:8px }
+.bookmark-row details:last-child summary,.bookmark-row button[value=delete] { color:var(--danger) }
+.bookmark-picker { grid-column:1/-1 }
+@media(max-width:1320px) {
+  .bookmark-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .bookmark-row .bookmark-actions { grid-column:1/-1 }
+}
+@media(max-width:560px) {
+  .bookmark-row { gap:4px 8px }
+  .bookmarks .page-title form { width:100% }
+}

@@ -19,6 +19,7 @@ REQUIRED_TABLES = (
     "media_assets_filerecord", "media_assets_source", "media_assets_sourceuse", "audit_auditevent",
     "profiles_profile", "profiles_profilechange", "profiles_referenceversion",
     "profiles_uploadprofile", "profiles_settingsevent",
+    "profiles_referenceprofile", "profiles_referenceprofile_profiles",
 )
 
 

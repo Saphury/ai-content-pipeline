@@ -15,6 +15,7 @@
   </nav>
   {% if current %}<p>Public stories from the last 24 hours, up to 100 per account. Recent searches are reused for 15 minutes.</p>{% endif %}
   <form method="post">{% csrf_token %}
+    {% include "bookmark_picker.html" %}
     {{ form.account.as_field_group }}
     <button class="submit" name="mode" value="live">{% if current %}Review current stories{% else %}Review Highlights{% endif %}</button>
     {% if not current and not production %}<button class="signout" name="mode" value="sample">Offline samples</button>{% endif %}

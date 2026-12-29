@@ -1,0 +1,11 @@
+<div class="input-pair bookmark-picker" data-bookmarks hidden>
+  <div><label for="bookmark-model">Filter by model</label>
+    <select id="bookmark-model">{% include "bookmark_filters.html" with choices=bookmark_models %}</select>
+  </div>
+  <div><label for="bookmark-account">Saved reference profile</label>
+    <select id="bookmark-account">
+      <option value="">Enter manually</option>
+      {% for entry in bookmarks %}<option value="{{ entry.username }}" data-platform="{{ entry.platform }}" data-tags="{% for tag in entry.profiles.all %}{{ tag.pk }} {% empty %}unassigned{% endfor %}">@{{ entry.username }}</option>{% endfor %}
+    </select>
+  </div>
+</div>

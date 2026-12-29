@@ -1,30 +1,55 @@
 {% extends "index.html" %}
-{% block title %}Reference profiles · {{ profile.name }}{% endblock %}
+{% block title %}Reference profiles{% endblock %}
 {% block content %}
-<nav class="profile-nav"><a href="{% url 'profile' profile.pk %}">← {{ profile.code }} · {{ profile.name }}</a></nav>
-<section class="reference-heading">
-  <h1>Reference profiles</h1>
-  <p>Save Instagram and TikTok accounts for {{ profile.name }}. Saving is free and never starts a search.</p>
-</section>
-<div class="preferences">
+<nav class="profile-nav">{% if profile %}<a href="{% url 'profile' profile.pk %}">← {{ profile.code }} · {{ profile.name }}</a>{% else %}<a href="{% url 'profiles' %}">← Models</a>{% endif %}</nav>
+<section class="reference-heading"><h1>Reference profiles</h1></section>
+<div class="preferences bookmarks">
 <section class="services editor">
   <h2>Add a profile</h2>
   <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Save profile</button></form>
 </section>
 <section class="services editor">
-  <h2>Saved accounts</h2>
+  <div class="page-title">
+    <h2>Saved accounts ({{ accounts|length }})</h2>
+    <form method="get" class="bookmark-actions">
+      <select name="model" aria-label="Filter saved accounts by model">
+        {% include "bookmark_filters.html" with choices=models %}
+      </select>
+      <button>Filter</button>
+    </form>
+  </div>
+  {% if result == "existing" %}<p role="status">Already saved. Any selected models were added. Use Edit models to remove tags.</p>
+  {% elif result == "saved" %}<p role="status">Profile saved.</p>{% endif %}
   {% for entry in accounts %}
-  <form method="post">{% csrf_token %}
-    <label for="link-{{ entry.pk }}">{{ entry.get_platform_display }} · @{{ entry.username }}</label>
-    <input id="link-{{ entry.pk }}" readonly value="{{ entry.url }}">
-    <div class="profile-nav">
-      <a href="{{ entry.url }}" rel="noopener noreferrer" target="_blank">Open ↗</a>
-      <button class="signout" type="button" data-copy-profile="link-{{ entry.pk }}">Copy link</button>
-      <button class="signout" name="remove" value="{{ entry.pk }}">Remove</button>
-    </div>
-    <output aria-live="polite"></output>
-  </form>
-  {% empty %}<p>No reference profiles saved for this model.</p>{% endfor %}
+  <article id="account-{{ entry.pk }}" class="bookmark-row">
+    <div><small>{{ entry.get_platform_display }}</small><br><strong>@{{ entry.username }}</strong></div>
+    <div class="bookmark-tags">{% for tag in entry.profiles.all %}<span class="badge">{{ tag.code }} · {{ tag.name }}</span>{% empty %}<small>Unassigned</small>{% endfor %}</div>
+    <form class="bookmark-actions">
+      <a href="{{ entry.url }}" rel="noopener noreferrer" target="_blank">Open</a>
+      <button type="button" data-copy-profile="link-{{ entry.pk }}">Copy link</button>
+      <input id="link-{{ entry.pk }}" aria-label="Profile link" hidden readonly value="{{ entry.url }}">
+      <output aria-live="polite"></output>
+    </form>
+    <details>
+      <summary>Edit models</summary>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="entry" value="{{ entry.pk }}">
+        <fieldset><legend>Uncheck to remove a tag and keep the account.</legend>
+        {% for model in models %}<label><input type="checkbox" name="profiles" value="{{ model.pk }}" {% if model in entry.profiles.all %}checked{% endif %}> {{ model.code }} · {{ model.name }}</label>{% endfor %}
+        </fieldset>
+        <button class="submit" name="action" value="assign">Save models</button>
+      </form>
+    </details>
+    <details>
+      <summary>Remove profile</summary>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="entry" value="{{ entry.pk }}">
+        <label><input type="checkbox" required name="confirm" value="global"> Delete @{{ entry.username }} from the library and all models.</label>
+        <button name="action" value="delete">Delete globally</button>
+      </form>
+    </details>
+  </article>
+  {% empty %}<p>No saved accounts{% if filter_key %} for this filter{% endif %}.</p>{% endfor %}
 </section>
 </div>
 {% endblock %}

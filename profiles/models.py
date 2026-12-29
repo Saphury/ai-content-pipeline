@@ -104,14 +104,19 @@ class SettingsEvent(models.Model):
 
 
 class ReferenceProfile(models.Model):
-    profile = models.ForeignKey(Profile, related_name="reference_profiles", on_delete=models.CASCADE)
+    profiles = models.ManyToManyField(Profile, related_name="reference_profiles", blank=True)
     platform = models.CharField(max_length=9, choices=[("instagram", "Instagram"), ("tiktok", "TikTok")])
     username = models.CharField(max_length=30)
 
     class Meta:
         ordering = ["platform", "username"]
         constraints = [
-            models.UniqueConstraint(fields=["profile", "platform", "username"], name="unique_reference_account")
+            models.UniqueConstraint(fields=["platform", "username"], name="unique_saved_account"),
+            models.CheckConstraint(
+                condition=models.Q(platform__in=["instagram", "tiktok"], username=Lower(Trim("username")))
+                & ~models.Q(username__startswith="@") & ~models.Q(username=""),
+                name="canonical_saved_account",
+            ),
         ]
 
     @property

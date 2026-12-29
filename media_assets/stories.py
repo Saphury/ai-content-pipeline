@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe, require_http_methods
 
+from profiles.saved_accounts import picker_context
 from . import apify_access
 from .highlights import live
 from .sample_results import sample_files
@@ -47,7 +48,7 @@ def stories(request):
     if apify_access.disabled():
         raise Http404
     form = HighlightSearch(request.POST if request.method == "POST" else None)
-    ctx = {"form": form, "current": request.GET.get("tab") == "current"}
+    ctx = {"form": form, **picker_context("instagram"), "current": request.GET.get("tab") == "current"}
     if form.is_valid():
         if settings.PRODUCTION or ctx["current"] or request.POST.get("mode") == "live":
             ctx["account"] = form.cleaned_data["account"]

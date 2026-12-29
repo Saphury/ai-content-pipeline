@@ -8,9 +8,21 @@ Use the sidebar or **Menu** on small screens. Times are Eastern. Screenshots sho
 
 Choose **Models**, then match the permanent model code and name. Open **Master references**. Choose a PNG or JPEG in the correct category and save. Check the preview before replacing a version. Face close-up supplies the thumbnail. The initial appears when no face is available. Linked accounts are separate from reference profiles, which are bookmarks.
 
+### Reference profiles
+
+Open **Models → a model → Reference profiles**. The shared list starts filtered to that model. Choose **All profiles**, **Unassigned profiles** or another model and press **Filter**. The count follows the filter.
+
+Choose a platform, enter a handle or HTTPS profile URL, check any models and press **Save profile**. Clear the preselected model to save without tags. Re-saving the same account adds checked tags and keeps existing ones. **Open** visits the account and **Copy link** copies its URL.
+
+Use **Edit models → Save models** to change tags. Clearing all tags keeps the bookmark under Unassigned. It may disappear from the current filter. **Remove profile → Delete globally** requires confirmation and removes the bookmark for every model. Imported media and publishing accounts stay intact.
+
+![Shared reference profiles](ui/reference-profiles1440.png)
+
 ## 2. Discovery and imports
 
 Facebook is publishing-only. Open **Content Sourcing**. Choose Instagram or TikTok, account, format, dates and maximum. Review the estimated cost before retrieval. Instagram live searches must end today. Ranking covers the retrieved sample. Select only the desired results, destination model and route. Reuse an existing search for local changes.
+
+In Discovery, choose the platform first. Optionally narrow **Filter by model**, then choose a **Saved reference profile** or type an account manually. Both Instagram tabs offer the same picker with Instagram accounts only. Selecting a bookmark fills the editable account field locally. Check the username before submitting. Review the estimate and confirm retrieval separately.
 
 Use **Stories & Highlights** for Instagram collections or current stories. Use **URL Import** for one link. Check saved results and the estimate before retrieving. Unavailable posts may still incur charges. For local files choose **Manual Upload**, check order, select Generation or direct review, then **Import privately**. Verify under **Source Library** before retrying an uncertain import.
 

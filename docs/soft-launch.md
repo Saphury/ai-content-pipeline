@@ -79,3 +79,11 @@ validation spending ceiling separate from recurring operating limits.
 The [operator guide](operations.md) replaces dashboard-based navigation instructions. The app remains owner-only. The web release includes the additive profiles 0008 mapping table. No storage migration or worker changes. Roll back the web revision to eb37c51 if health checks fail, retaining the unused table and original data.
 
 Development verification used isolated PostgreSQL and synthetic files. 263 suite checks passed, followed by 44 focused checks including the new large upload test and Chromium at 1440 and 390 pixels. Tested 20 destinations per width, the drawer, source selection and authorized thumbnail decoding. No live publishing, provider requests or new subscriptions. Physical phone playback, live provider operations and worker liveness remain separate checks.
+
+### Shared reference profiles · v1.12
+
+Run the web release from main using Deploy latest commit with the existing migrate --noinput pre-deploy command. Avoid bookmark edits between migration and web cutover. Atomic profiles 0009 retains the lowest account ID per normalized key and transfers every model relationship. No worker or storage change. Check /health/, application assets, owner access and picker behavior without submitting a search.
+
+If the migration fails, PostgreSQL rolls back the transaction. If it succeeds and a prior web version is required, pause bookmark edits and use the new image to run python manage.py migrate profiles 0008 before restoring b7f38f4. The reverse migration expands shared accounts per model and refuses to discard unassigned bookmarks. If any exist, prefer a forward fix. Never fake migration state.
+
+Development evidence: 271 PostgreSQL regression tests passed and 33 focused checks passed including the migration round trip and isolated Chromium at 1440, 1052 and 390 pixels. Model and platform selection made zero network requests. No paid tests.

@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from profiles.saved_accounts import picker_context
 from . import apify_access
 from .discovery_live import account
 from .sample_results import preview
@@ -84,7 +85,7 @@ def discovery(request):
     if apify_access.disabled():
         raise Http404
     form = DiscoveryForm(request.POST if request.method == "POST" else None)
-    context = {"form": form}
+    context = {"form": form, **picker_context()}
     if form.is_valid():
         d = form.cleaned_data
         platform, kind, cap = d["platform"], d["kind"], d["limit"]
