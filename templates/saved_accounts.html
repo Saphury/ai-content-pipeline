@@ -5,51 +5,72 @@
 <section class="reference-heading"><h1>Reference profiles</h1></section>
 <div class="preferences bookmarks">
 <section class="services editor">
-  <h2>Add a profile</h2>
-  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="submit">Save profile</button></form>
+  <h2 id="creator-heading">{% if entry %}Edit profile{% else %}Add a profile{% endif %}</h2>
+  <form method="post" id="creator-form">{% csrf_token %}
+    <input type="hidden" name="action" value="save">
+    <input type="hidden" name="entry" value="{{ entry|default:'' }}">
+    {{ form.as_div }}
+    <button class="submit">Save profile</button>
+    <button type="button" id="cancel-edit" {% if not entry %}hidden{% endif %}>Cancel</button>
+  </form>
 </section>
 <section class="services editor">
-  <div class="page-title">
-    <h2>Saved accounts ({{ accounts|length }})</h2>
-    <form method="get" class="bookmark-actions">
-      <select name="model" aria-label="Filter saved accounts by model">
-        {% include "bookmark_filters.html" with choices=models %}
-      </select>
-      <button>Filter</button>
-    </form>
+  <h2 aria-live="polite">Saved profiles (<span id="matches">{{ accounts|length }}</span>)</h2>
+  <div class="creator-filters" id="creator-filters">
+    <label>Model<select name="model">{% include "bookmark_filters.html" with choices=models %}</select></label>
+    <label>Platform<select name="platform">
+      <option value="">All platforms</option><option value="instagram">Instagram</option>
+      <option value="tiktok">TikTok</option><option value="both">Both platforms</option>
+    </select></label>
+    <label>Sort by<select name="sort">
+      <option value="recent">Recently added</option><option value="oldest">Oldest added</option>
+      <option value="az">A–Z</option><option value="za">Z–A</option>
+    </select></label>
+    <label>Search<input type="search" name="q" placeholder="Name or @username" maxlength="100"></label>
+    <button type="button">Reset</button>
   </div>
-  {% if result == "existing" %}<p role="status">Already saved. Any selected models were added. Use Edit models to remove tags.</p>
-  {% elif result == "saved" %}<p role="status">Profile saved.</p>{% endif %}
-  {% for entry in accounts %}
-  <article id="account-{{ entry.pk }}" class="bookmark-row">
-    <div><small>{{ entry.get_platform_display }}</small><br><strong>@{{ entry.username }}</strong></div>
-    <div class="bookmark-tags">{% for tag in entry.profiles.all %}<span class="badge">{{ tag.code }} · {{ tag.name }}</span>{% empty %}<small>Unassigned</small>{% endfor %}</div>
-    <form class="bookmark-actions">
-      <a href="{{ entry.url }}" rel="noopener noreferrer" target="_blank">Open</a>
-      <button type="button" data-copy-profile="link-{{ entry.pk }}">Copy link</button>
-      <input id="link-{{ entry.pk }}" aria-label="Profile link" hidden readonly value="{{ entry.url }}">
-      <output aria-live="polite"></output>
-    </form>
-    <details>
-      <summary>Edit models</summary>
-      <form method="post">{% csrf_token %}
-        <input type="hidden" name="entry" value="{{ entry.pk }}">
-        <fieldset><legend>Uncheck to remove a tag and keep the account.</legend>
-        {% for model in models %}<label><input type="checkbox" name="profiles" value="{{ model.pk }}" {% if model in entry.profiles.all %}checked{% endif %}> {{ model.code }} · {{ model.name }}</label>{% endfor %}
-        </fieldset>
-        <button class="submit" name="action" value="assign">Save models</button>
-      </form>
-    </details>
-    <details>
-      <summary>Remove profile</summary>
-      <form method="post">{% csrf_token %}
-        <input type="hidden" name="entry" value="{{ entry.pk }}">
-        <label><input type="checkbox" required name="confirm" value="global"> Delete @{{ entry.username }} from the library and all models.</label>
-        <button name="action" value="delete">Delete globally</button>
-      </form>
-    </details>
-  </article>
-  {% empty %}<p>No saved accounts{% if filter_key %} for this filter{% endif %}.</p>{% endfor %}
+  {% if result == "saved" %}<p role="status">Profile saved.</p>{% endif %}
+  <div id="creator-list">
+  {% for creator in accounts %}
+    <article class="bookmark-row" data-id="{{ creator.pk }}" data-name="{{ creator.name }}"
+             data-instagram="{{ creator.instagram }}" data-tiktok="{{ creator.tiktok }}"
+             data-tags="{% for tag in creator.profiles.all %}{{ tag.pk }} {% empty %}unassigned{% endfor %}">
+      <div class="creator-identity">
+        {% if creator.name %}<strong>{{ creator.name }}</strong>{% endif %}
+        <div class="creator-links">
+        {% for platform, username, url in creator.links %}
+          <div class="bookmark-actions">
+            <a href="{{ url }}" rel="noopener noreferrer" target="_blank" title="Open {{ platform }} @{{ username }}" aria-label="Open {{ platform }} @{{ username }}">
+              {% if platform == 'Instagram' %}
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              {% else %}
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3a5 5 0 0 0 5 5v4a9 9 0 0 1-5-1.5V16a7 7 0 1 1-8-7v4a3 3 0 1 0 4 3V2Z"/></svg>
+              {% endif %}
+              <span>@{{ username }}</span>
+            </a>
+            <button type="button" data-copy-profile="link-{{ creator.pk }}-{{ platform }}" aria-label="Copy {{ platform }} link for @{{ username }}" title="Copy {{ platform }} link">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></svg>
+            </button>
+            <input id="link-{{ creator.pk }}-{{ platform }}" aria-label="{{ platform }} link" hidden readonly value="{{ url }}">
+            <output aria-live="polite"></output>
+          </div>
+        {% endfor %}
+        </div>
+      </div>
+      <div class="bookmark-tags">{% for tag in creator.profiles.all %}<span class="badge">{{ tag.code }} · {{ tag.name }}</span>{% empty %}<small>Unassigned</small>{% endfor %}</div>
+      <button type="button" data-edit>Edit profile</button>
+      <details>
+        <summary>Remove profile</summary>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="entry" value="{{ creator.pk }}">
+          <label><input type="checkbox" required name="confirm" value="global"> Remove {{ creator.display_name }} with all linked usernames and model tags from the library.</label>
+          <button name="action" value="delete">Delete globally</button>
+        </form>
+      </details>
+    </article>
+  {% endfor %}
+  </div>
+  <p id="no-creators" {% if accounts %}hidden{% endif %}>No matching profiles.</p>
 </section>
 </div>
 {% endblock %}

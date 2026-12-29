@@ -146,13 +146,13 @@ def exercise(stage, port):
     from django.test import override_settings
     if stage == "seed":
         from uuid import uuid4
-        profile.reference_profiles.create(platform="instagram", username="fixture")
+        profile.reference_profiles.create(instagram="fixture")
         with override_settings(DAILY_SPEND_USD="1", MONTHLY_SPEND_USD="2"):
             settled = reserve_search(uuid4(), "instagram", 50)
             reconcile(settled.pk, "succeeded", "0.01")
             pending = reserve_search(uuid4(), "tiktok", 50)
             reconcile(pending.pk, "unknown")
-    reference_ids.append(profile.reference_profiles.get(platform="instagram").url)
+    reference_ids.append(list(profile.reference_profiles.get(instagram="fixture").links))
     require(SpendEntry.objects.filter(result="unknown", actual=None).count() == 1,
             "Unconfirmed submission lost")
     require(SpendEntry.objects.filter(result="succeeded", actual="0.01").count() == 1,

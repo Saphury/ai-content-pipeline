@@ -5,7 +5,7 @@
   <div><label for="bookmark-account">Saved reference profile</label>
     <select id="bookmark-account">
       <option value="">Enter manually</option>
-      {% for entry in bookmarks %}<option value="{{ entry.username }}" data-platform="{{ entry.platform }}" data-tags="{% for tag in entry.profiles.all %}{{ tag.pk }} {% empty %}unassigned{% endfor %}">@{{ entry.username }}</option>{% endfor %}
+      {% for entry in bookmarks %}<option value="{{ entry.username }}" data-platform="{{ entry.platform }}" data-tags="{{ entry.tags }}">@{{ entry.username }}</option>{% endfor %}
     </select>
   </div>
 </div>

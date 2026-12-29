@@ -10,11 +10,13 @@ Choose **Models**, then match the permanent model code and name. Open **Master r
 
 ### Reference profiles
 
-Open **Models → a model → Reference profiles**. The shared list starts filtered to that model. Choose **All profiles**, **Unassigned profiles** or another model and press **Filter**. The count follows the filter.
+Open **Models → a model → Reference profiles**. The shared list starts filtered to that model. Select **All profiles** to see everyone. Model, platform, search and sorting update the count immediately. Search by part of a name or handle, with or without @. Instagram and TikTok each include dual accounts. **Both platforms** shows only dual accounts. **Reset** clears all filters and shows newest first.
 
-Choose a platform, enter a handle or HTTPS profile URL, check any models and press **Save profile**. Clear the preselected model to save without tags. Re-saving the same account adds checked tags and keeps existing ones. **Open** visits the account and **Copy link** copies its URL.
+Enter one or both usernames or HTTPS profile URLs, optionally name the creator and check any models. Clear the preselected model to leave the creator unassigned. Press **Save profile**. Without a name, Instagram takes priority over TikTok for alphabetical sorting. Editing never changes creation order. Earlier profiles use original ID order because their save dates were not recorded.
 
-Use **Edit models → Save models** to change tags. Clearing all tags keeps the bookmark under Unassigned. It may disappear from the current filter. **Remove profile → Delete globally** requires confirmation and removes the bookmark for every model. Imported media and publishing accounts stay intact.
+Click a handle to open it or the adjacent copy icon to copy that profile URL. Choose **Edit profile** to change names, accounts or shared tags in the left form. Clear one handle to remove it, keeping the other. **Remove profile** requires confirmation and removes the whole creator from the library and every model. Imported media and publishing accounts stay intact.
+
+If a handle is already saved, find its existing profile. To combine manually, first note the redundant profile's username and tags. Remove that profile only if you intend to delete it. Edit the retained profile to add the username and any missing tags. No accounts are linked automatically.
 
 ![Shared reference profiles](ui/reference-profiles1440.png)
 

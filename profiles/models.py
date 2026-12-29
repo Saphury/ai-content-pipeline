@@ -105,25 +105,32 @@ class SettingsEvent(models.Model):
 
 class ReferenceProfile(models.Model):
     profiles = models.ManyToManyField(Profile, related_name="reference_profiles", blank=True)
-    platform = models.CharField(max_length=9, choices=[("instagram", "Instagram"), ("tiktok", "TikTok")])
-    username = models.CharField(max_length=30)
+    name = models.CharField(max_length=100, blank=True)
+    instagram = models.CharField(max_length=30, blank=True)
+    tiktok = models.CharField(max_length=24, blank=True)
+    # Accounts created before 0010 have no recorded date.
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
 
     class Meta:
-        ordering = ["platform", "username"]
+        ordering = [models.F("created_at").desc(nulls_last=True), "-pk"]
         constraints = [
-            models.UniqueConstraint(fields=["platform", "username"], name="unique_saved_account"),
-            models.CheckConstraint(
-                condition=models.Q(platform__in=["instagram", "tiktok"], username=Lower(Trim("username")))
-                & ~models.Q(username__startswith="@") & ~models.Q(username=""),
-                name="canonical_saved_account",
-            ),
+            models.CheckConstraint(condition=~models.Q(instagram="", tiktok=""), name="creator_has_account"),
+            models.UniqueConstraint(Lower("instagram"), condition=~models.Q(instagram=""),
+                                    name="creator_unique_instagram"),
+            models.UniqueConstraint(Lower("tiktok"), condition=~models.Q(tiktok=""),
+                                    name="creator_unique_tiktok"),
         ]
 
     @property
-    def url(self):
-        if self.platform == "instagram":
-            return f"https://www.instagram.com/{self.username}/"
-        return f"https://www.tiktok.com/@{self.username}"
+    def display_name(self):
+        return self.name or self.instagram or self.tiktok
+
+    @property
+    def links(self):
+        if self.instagram:
+            yield "Instagram", self.instagram, f"https://www.instagram.com/{self.instagram}/"
+        if self.tiktok:
+            yield "TikTok", self.tiktok, f"https://www.tiktok.com/@{self.tiktok}"
 
 
 class UploadProfile(models.Model):

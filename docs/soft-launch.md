@@ -87,3 +87,13 @@ Run the web release from main using Deploy latest commit with the existing migra
 If the migration fails, PostgreSQL rolls back the transaction. If it succeeds and a prior web version is required, pause bookmark edits and use the new image to run python manage.py migrate profiles 0008 before restoring b7f38f4. The reverse migration expands shared accounts per model and refuses to discard unassigned bookmarks. If any exist, prefer a forward fix. Never fake migration state.
 
 Development evidence: 271 PostgreSQL regression tests passed and 33 focused checks passed including the migration round trip and isolated Chromium at 1440, 1052 and 390 pixels. Model and platform selection made zero network requests. No paid tests.
+
+### Creator profiles · v1.13
+
+Release the web service from main via Deploy latest commit, with the existing Django pre-deploy migration. Pause edits to reference profiles during cutover. Atomic migration profiles 0010 populates one handle per existing row in place and leaves tag relationships untouched. There were no creation dates in 0009. Existing records retain their ID order. New records sort by timestamp then ID. No worker, media, credential or provider changes.
+
+If a migration fails, check the PostgreSQL transaction result before taking action. After success, prefer a forward fix. Before any new creator data is entered, the new image can run python manage.py migrate profiles 0009 before reverting web to 7bf2a69. Reversal fails safely if names, new timestamps or dual-platform records would be lost. Do not fake or force it.
+
+Offline validation included a PostgreSQL migration round trip with identical usernames on separate platforms, shared tags and duplicate rejection. Chromium checked 1440, 1052 and 390 pixel widths, all four orders, combined filters and Reset, edit persistence, clipboard and both sourcing pickers without provider requests. The old shared submit listener left aria-busy set if the page stayed open. GET forms now skip it. Interrupted POST and progress indicators clear after 12 seconds without resubmitting.
+
+The full PostgreSQL regression suite passed 273 tests.

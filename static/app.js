@@ -207,7 +207,7 @@ if (discovery) {
 document.querySelectorAll("[data-copy-profile]").forEach(button => {
   button.addEventListener("click", async () => {
     const field = document.getElementById(button.dataset.copyProfile);
-    const message = button.form.querySelector("output");
+    const message = button.closest(".bookmark-actions").querySelector("output");
     try {
       await navigator.clipboard.writeText(field.value);
       message.textContent = "Link copied";
@@ -220,14 +220,16 @@ document.querySelectorAll("[data-copy-profile]").forEach(button => {
 });
 
 document.querySelectorAll("[data-progress]").forEach(button => {
+  const restore = () => {
+    button.disabled = false;
+    button.textContent = "Check progress";
+  };
   button.form.addEventListener("submit", () => {
     button.disabled = true;
     button.textContent = "Checking…";
+    window.setTimeout(restore, 12000);
   });
-  window.addEventListener("pageshow", () => {
-    button.disabled = false;
-    button.textContent = "Check progress";
-  });
+  window.addEventListener("pageshow", restore);
 });
 
 document.querySelectorAll(".discovery-player").forEach(player => {
@@ -388,7 +390,11 @@ if (picker) {
   mark();
 }
 document.addEventListener("submit", event => {
-  if (!event.defaultPrevented && event.submitter) event.submitter.setAttribute("aria-busy", "true");
+  // A GET filter, cancelled navigation or download may leave this document open.
+  const button = event.submitter;
+  if (!button || event.defaultPrevented || event.target.method !== "post") return;
+  button.setAttribute("aria-busy", "true");
+  window.setTimeout(() => button.removeAttribute("aria-busy"), 12000);
 });
 
 document.querySelectorAll("[data-bookmarks]").forEach(group => {
@@ -413,3 +419,74 @@ document.querySelectorAll("[data-bookmarks]").forEach(group => {
   refresh();
   group.hidden = false;
 });
+
+const creatorList = document.querySelector("#creator-list");
+if (creatorList) {
+  const controls = document.querySelector("#creator-filters");
+  const fields = [...controls.querySelectorAll("select,input")];
+  const [model, platform, order, search] = fields;
+  const form = document.querySelector("#creator-form");
+  const cancel = document.querySelector("#cancel-edit");
+  const heading = document.querySelector("#creator-heading");
+  // Server order is newest first, then legacy records by descending stable ID.
+  const rows = [...creatorList.children].map((row, index) => {
+    const {name, instagram, tiktok, tags, id} = row.dataset;
+    return {row, index, name, instagram, tiktok, tags: tags.trim().split(" "), id,
+      label: name || instagram || tiktok};
+  });
+  const collator = new Intl.Collator("en", {sensitivity: "accent"});
+  const state = new URLSearchParams(location.hash.slice(1));
+  for (const field of fields) {
+    if (state.has(field.name)) field.value = state.get(field.name);
+    if (field.selectedIndex === -1) field.selectedIndex = 0;
+  }
+  function refreshCreators() {
+    const needle = search.value.trim().replace(/^@/, "").toLowerCase();
+    let count = 0;
+    for (const item of rows) {
+      const {row, name, instagram, tiktok, tags} = item;
+      const network = platform.value;
+      const matches = (!model.value || tags.includes(model.value)) &&
+        (!network || (network === "both" ? instagram && tiktok : item[network])) &&
+        [name, instagram, tiktok].some(text => text.toLowerCase().includes(needle));
+      row.hidden = !matches;
+      if (matches) count++;
+    }
+    if (creatorList.dataset.sort !== order.value) {
+      rows.sort((a,b) => {
+        if (order.value === "recent") return a.index - b.index;
+        if (order.value === "oldest") return b.index - a.index;
+        const diff = collator.compare(a.label,b.label);
+        return (order.value === "az" ? diff : -diff) || a.index - b.index;
+      });
+      creatorList.append(...rows.map(item => item.row));
+      creatorList.dataset.sort = order.value;
+    }
+    document.querySelector("#matches").textContent = count;
+    document.querySelector("#no-creators").hidden = count !== 0;
+  }
+  controls.addEventListener("input", refreshCreators);
+  controls.querySelector("button").onclick = () => {
+    for (const field of fields) field.value = field.name === "sort" ? "recent" : "";
+    refreshCreators();
+  };
+  // Carry filters through POST redirects without sending search terms to the server.
+  document.querySelector(".bookmarks").addEventListener("submit", event => {
+    const hash = new URLSearchParams(fields.map(field => [field.name, field.value]));
+    event.target.action = location.pathname + "#" + hash;
+  });
+  function edit(item) {
+    form.querySelectorAll(".errorlist").forEach(error => error.remove());
+    form.querySelectorAll("[aria-invalid]").forEach(input => input.removeAttribute("aria-invalid"));
+    for (const key of ["name","instagram","tiktok"]) form.elements[key].value = item?.[key] || "";
+    form.elements.entry.value = item?.id || "";
+    const tags = item ? item.tags : [model.value];
+    form.querySelectorAll("[name=profiles]").forEach(box => { box.checked = tags.includes(box.value); });
+    heading.textContent = item ? "Edit profile" : "Add a profile";
+    cancel.hidden = !item;
+    form.elements.namedItem("name").focus();
+  }
+  for (const item of rows) item.row.querySelector("[data-edit]").onclick = () => edit(item);
+  cancel.onclick = () => edit(null);
+  refreshCreators();
+}

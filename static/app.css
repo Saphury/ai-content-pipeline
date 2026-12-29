@@ -498,24 +498,35 @@ main .bookmarks .editor { padding:16px }
 .bookmarks .page-title { flex-wrap:wrap }
 .bookmarks label,.bookmarks legend { margin:10px 0 5px; font-size:14px }
 .bookmarks .submit { margin-top:12px }
-.bookmarks :is(.page-title form,select) { min-width:0; max-width:100% }
-.bookmarks .page-title form select { flex:1; width:auto; max-width:240px }
-.bookmark-row { display:grid; grid-template-columns: minmax(130px,1fr) minmax(0,1.3fr) auto auto auto; gap:6px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); margin-top:10px; font-size:14px }
-.bookmark-row:target { border-color:var(--accent) }
-.bookmark-actions,.bookmark-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.bookmarks .submit { padding:10px }
+.creator-filters { display:grid; grid-template-columns:1fr 1fr 1fr 1.25fr auto; align-items:end; gap:8px; margin:6px 0 14px }
+.creator-filters label { min-width:0; margin:0; font-size:13px; color:var(--muted) }
+main .bookmarks .creator-filters :is(select,input):not([type=checkbox],[type=radio],[type=hidden]) {
+  font:400 14px system-ui; color:var(--text); margin-top:5px; padding:7px; min-height:40px
+}
+.bookmark-row { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto; gap:8px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); font-size:14px }
+.creator-links,.bookmark-actions,.bookmark-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.creator-identity strong { display:block; margin-bottom:6px }
+.bookmark-actions { max-width:100%; gap:3px }
 .bookmark-tags .badge::before { display:none }
-.bookmark-tags .badge { margin:0; white-space:normal; overflow-wrap:anywhere; max-width:100% }
-main .bookmarks .bookmark-actions :is(a,button):nth-child(n) { margin:0; padding:8px 10px }
+.bookmark-tags .badge { margin:0; white-space:normal; overflow-wrap:anywhere; max-width:100%; padding:5px 8px }
+main .bookmarks .bookmark-actions :is(a,button):nth-child(n) { margin:0; padding:7px; min-height:36px; max-width:100%; display:inline-flex; align-items:center }
+.bookmark-actions a span { min-width:0 }
+.bookmark-actions svg { width:17px; height:17px; flex-shrink:0 }
+.bookmark-actions a svg { color:var(--accent) }
 .bookmark-actions output:not(:empty) { flex-basis:100%; color:var(--accent) }
 .bookmark-row details[open] { grid-column:1/-1 }
 .bookmark-row details[open] form { padding:10px; background:var(--raised); border-radius:8px }
-.bookmark-row details:last-child summary,.bookmark-row button[value=delete] { color:var(--danger) }
+.bookmark-row summary,.bookmark-row button[value=delete] { color:var(--danger) }
 .bookmark-picker { grid-column:1/-1 }
-@media(max-width:1320px) {
+@media(max-width:1220px) {
+  .creator-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .creator-filters button { justify-self:start }
   .bookmark-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
-  .bookmark-row .bookmark-actions { grid-column:1/-1 }
+  .bookmark-row [data-edit] { justify-self:start }
 }
 @media(max-width:560px) {
-  .bookmark-row { gap:4px 8px }
-  .bookmarks .page-title form { width:100% }
+  .bookmark-row { gap:6px }
+  .creator-identity,.bookmark-tags { grid-column:1/-1 }
+  main .bookmarks .bookmark-actions :is(a,button):nth-child(n) { min-height:40px }
 }
